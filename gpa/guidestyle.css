@@ -1,0 +1,199 @@
+/* ================= RESET ================= */
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+
+body {
+  min-height:100vh;
+  background:#020c1b;
+  color:#87CEEB;
+  overflow-x:hidden;
+}
+
+/* ================= BACKGROUND ================= */
+.bg-base {
+  position:fixed; inset:0; z-index:-3;
+  background:linear-gradient(160deg,#020c1b 0%,#041630 50%,#020c1b 100%);
+}
+
+.bg-blobs {
+  position:fixed; inset:0; z-index:-2;
+  background:
+    radial-gradient(ellipse 60% 50% at 10% 10%, rgba(0,80,200,0.28), transparent 65%),
+    radial-gradient(ellipse 50% 45% at 90% 80%, rgba(50,0,180,0.2), transparent 60%),
+    radial-gradient(ellipse 45% 35% at 65% 25%, rgba(0,110,255,0.12), transparent 55%);
+  animation:bgDrift 16s ease-in-out infinite alternate;
+}
+
+@keyframes bgDrift {
+  0% {
+    background:
+      radial-gradient(ellipse 60% 50% at 10% 10%, rgba(0,80,200,0.28), transparent 65%),
+      radial-gradient(ellipse 50% 45% at 90% 80%, rgba(50,0,180,0.2), transparent 60%),
+      radial-gradient(ellipse 45% 35% at 65% 25%, rgba(0,110,255,0.12), transparent 55%);
+  }
+  100% {
+    background:
+      radial-gradient(ellipse 60% 50% at 85% 20%, rgba(0,80,200,0.25), transparent 65%),
+      radial-gradient(ellipse 50% 45% at 10% 75%, rgba(50,0,180,0.18), transparent 60%),
+      radial-gradient(ellipse 45% 35% at 40% 55%, rgba(0,110,255,0.1), transparent 55%);
+  }
+}
+
+.bg-stars {
+  position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background-image:radial-gradient(white 1px, transparent 1px);
+  background-size:40px 40px;
+  opacity:0.15;
+}
+
+/* ================= NAV ================= */
+nav {
+  position:fixed; top:0; width:100%; z-index:200;
+  display:flex; justify-content:space-between; align-items:center;
+  padding:12px 32px;
+  background:rgba(2,14,35,0.45);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(66,149,245,0.1);
+}
+
+.logo {
+  font-size:1.2rem;
+  font-weight:700;
+  color:#4295f5;
+  text-decoration:none;
+}
+
+.logo span { color:#87CEEB; }
+
+.nav-links {
+  display:flex;
+  gap:22px;
+  list-style:none;
+}
+
+.nav-links a {
+  font-size:0.8rem;
+  color:#4295f5;
+  text-decoration:none;
+  transition:0.2s;
+}
+
+.nav-links a:hover {
+  color:#87CEEB;
+  text-shadow:0 0 9px rgba(255,255,255,0.8);
+}
+
+.nav-login {
+  background:#4295f5;
+  color:#fff !important;
+  padding:6px 16px;
+  border-radius:8px;
+}
+
+/* ================= PAGE ================= */
+.page {
+  max-width:820px;
+  margin:0 auto;
+  padding:110px 28px 70px;
+}
+
+/* ================= HERO ================= */
+.tag {
+  font-size:0.65rem;
+  letter-spacing:0.2em;
+  color:#4295f5;
+  display:block;
+  margin-bottom:10px;
+}
+
+.page-title {
+  font-size:2.2rem;
+  color:#e8f4ff;
+  margin-bottom:10px;
+}
+
+.page-title .blue { color:#4295f5; }
+
+.page-sub {
+  font-size:0.85rem;
+  color:rgba(135,206,235,0.7);
+  margin-bottom:40px;
+}
+
+/* ================= GUIDE SECTION ================= */
+.step-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+
+.step-box {
+  background:rgba(10,30,65,0.35);
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(66,149,245,0.12);
+  border-radius:14px;
+  padding:20px;
+  transition:0.25s;
+}
+
+.step-box:hover {
+  transform:translateY(-3px);
+  box-shadow:0 0 20px rgba(66,149,245,0.2);
+}
+
+.step-num {
+  font-size:0.65rem;
+  letter-spacing:0.2em;
+  color:#4295f5;
+}
+
+.step-box h5 {
+  margin:6px 0;
+  color:#e8f4ff;
+}
+
+.step-box p {
+  font-size:0.8rem;
+  color:rgba(135,206,235,0.7);
+}
+
+/* ================= TIP ================= */
+.tip-box {
+  margin-top:20px;
+  padding:15px;
+  border-left:3px solid #4295f5;
+  background:rgba(10,30,65,0.4);
+}
+
+/* ================= FOOTER ================= */
+footer {
+  padding:20px 32px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  border-top:1px solid rgba(66,149,245,0.1);
+  margin-top:60px;
+  flex-wrap:wrap;
+}
+
+.footer-logo {
+  color:#4295f5;
+  font-weight:700;
+  text-decoration:none;
+}
+
+.footer-links {
+  display:flex;
+  gap:15px;
+  list-style:none;
+}
+
+.footer-links a {
+  color:rgba(135,206,235,0.6);
+  font-size:0.75rem;
+  text-decoration:none;
+}
+
+.footer-copy {
+  font-size:0.7rem;
+  color:rgba(135,206,235,0.4);
+}

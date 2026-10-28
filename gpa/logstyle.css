@@ -1,0 +1,320 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+#bg-video {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  z-index: -1;
+  transform: translate(-50%, -50%);
+}
+
+.main-container {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 300px;
+  height: 350px;
+  z-index: 100;
+  perspective: 1000px;
+}
+
+.form-box {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(0deg) scale(1);
+  transition: transform 3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(1px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+  border-radius: 30px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
+}
+
+.form-box.active {
+  transform: rotateY(180deg) scale(1.05);
+}
+
+.top-tag {
+  position: absolute; 
+  top: 10px;
+  left: 35px;
+  z-index: 200;
+}
+ 
+.top-tag h1 {
+  font-size: 3rem;
+  letter-spacing: 1px;
+  font-weight: 5000;
+  color: #4295f5;
+}
+
+.top-tag h1 span {
+  display: inline-block;
+  transition: 2s; 
+  animation: bounce-effect 7s ease infinite;
+}
+
+@keyframes bounce-effect {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); } /* Jump height */
+}
+
+.top-tag h1:hover span {
+  filter: blur(20px); /* The "ghost" blurry look */
+  opacity: 0;         /* Makes the text disappear */
+  transform: scale(2); /* Optional: letters expand as they fade */
+}
+
+.top-tag h1 span:nth-child(1) { animation-delay: 0.1s; }
+.top-tag h1 span:nth-child(2) { animation-delay: 0.2s; }
+.top-tag h1 span:nth-child(3) { animation-delay: 0.3s; }
+.top-tag h1 span:nth-child(4) { animation-delay: 0.4s; }
+.top-tag h1 span:nth-child(5) { animation-delay: 0.5s; }
+.top-tag h1 span:nth-child(6) { animation-delay: 0.6s; }
+.top-tag h1 span:nth-child(7) { animation-delay: 0.7s; }
+.top-tag h1 span:nth-child(8) { animation-delay: 0.8s; }
+
+.top-tag-side {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 20px;
+}
+
+.glass-tag {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 60px;
+
+  width: auto;
+  min-width: 150px;
+  height: 30px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
+
+  box-shadow: 0 4px 15px rgba(255, 255, 255, 0.2);
+}
+
+.glass-tag h4 span {
+  margin: 0 5px;
+  display: inline-block;
+  transition: transform 0.1s;
+}
+
+.glass-tag a {
+  color: #4295f5;
+  text-decoration: none;
+  text-weight: 600;
+}
+
+.glass-tag h4 {
+  letter-spacing: 0.1px;
+  font-weight: 50;
+  color: #4295f5;
+  margin: 15px;
+}
+
+.glass-tag:hover h4 span {
+  animation: bounce-effect 0.5s ease;
+}
+
+@keyframes bounce-effect {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-15px); } /* Bounce height */
+}
+
+.glass-tag:hover h4 span:nth-child(1) { animation-delay: 0.05s; }
+.glass-tag:hover h4 span:nth-child(2) { animation-delay: 0.1s; }
+.glass-tag:hover h4 span:nth-child(3) { animation-delay: 0.15s; }
+.glass-tag:hover h4 span:nth-child(4) { animation-delay: 0.2s; }
+
+.form-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  /*transform: translateZ(0); */
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+
+  will-change: transform;
+  /*transform-style: preserve-3d; */
+}
+
+.form-content.login-side {
+  transform: rotateY(0deg) translateZ(1px);
+  z-index: 2;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.form-content.register-side {
+  transform: rotateY(180deg) translateZ(1px);
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.form-box.active .form-content.login-side {
+  z-index: 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: rotateY(0deg) translateZ(1px);
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.form-box.active .form-content.register-side {
+  z-index: 2;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: scaleX(-1) translateZ(20px);
+  transition: opacity 0.3s ease 0.2s, visibility 0.3s ease 0.2s;
+}
+
+/* --- ADDED: ONLY TRANSPARENT INPUT STYLES --- */
+
+ 
+.input-check {
+  display: flex;
+  width: 100%;
+  height: 40px;
+  background: transparent;
+  margin: 15px 0;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.input-check input {
+  flex: 1;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 40px;
+  padding: 0 50px 0 20px;
+  color: #fff;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.input-check input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+  font-weigth: 300;
+  letter-spacing: 0.5px;
+}
+
+.input-check i {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #4295f5;
+  pointer-events: none;
+}
+
+.form-box h2 {
+  font-size: 30px;
+  text-align: center;
+  margin-top: 30px;
+  margin-bottom: 10px;
+  color: #0e0ec4;
+}
+
+.form-box .remember-forgot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14.5px;
+  margin: 12px 0 15px;
+  color: #4295f5;
+}
+
+.remember-forgot label input {
+  accent-color: #fff;
+  margin-right: 3px;
+}
+
+.remember-forgot a {
+  color: #fff;
+  text-decoration: none;
+}
+
+.remember-forgot a:hover {
+  text-decoration: underline;
+}
+
+.form-box .btn {
+  width: 100%;
+  height: 45px;
+  border: none;
+  outline: none;
+  border-radius: 40px;
+  font-size: 16px;
+  color: #05015c;
+  font-weight: 600;
+}
+
+.form-box .register-link {
+  color: #4295f5;
+  font-size: 14.5px;
+  text-align: center;
+  margin-top: 10px;
+}
+
+.register-link a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.register-link a:hover {
+  text-decoration: underline;
+}
+
+.form-box.active {
+  border: 1px solid rgba(66, 149, 245, 0.5); /* Subtle blue glow on flip */
+}
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px transparent inset !important;
+  -webkit-text-fill-color: #ffffff !important; /* Keeps your text white */
+  transition: background-color 5000s ease-in-out 0s;
+}
+

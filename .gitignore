@@ -1,0 +1,10 @@
+# keep local database settings out of Git
+gpa/config.php
+.env
+.env.*
+!.env.example
+
+# Ignore database exports and backups, except the sanitized schema
+*.sql
+!gradeiq_sanitized.sql
+*.zip
