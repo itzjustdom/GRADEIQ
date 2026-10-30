@@ -8,3 +8,6 @@ gpa/config.php
 *.sql
 !gradeiq_sanitized.sql
 *.zip
+
+# Local-only test account list for the gradeiq_test database
+docs/test-accounts.local.md

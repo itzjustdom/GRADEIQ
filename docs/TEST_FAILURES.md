@@ -1,0 +1,412 @@
+# GRADEIQ — Test Failures and Findings
+
+Consolidated from all testing completed on 2026-10-30. No new tests were run to produce this version.
+No passwords or secrets are recorded. `gpa/config.php` was never opened. Passed checks are in `docs/TEST_PASSED.md`.
+
+## Status definitions
+
+| Status | Meaning |
+|---|---|
+| **Confirmed** | Reproduced in the browser against the running app. Reproduction steps and the relevant file/line are given. |
+| **Suspected** | Seen in the code or inferred from results, but not reproduced. |
+| **Unverified** | Behaviour was observed, but whether it is correct can't be judged — no official source, no specification, or no way to check (e.g. no direct database access). |
+
+## Test basis
+
+| Run | What was done | Database |
+|---|---|---|
+| Run 1 | Code and schema review; `php -l`; read-only browser checks (static pages, links, logged-out redirects, validation that stops before the database); video `503` investigation | Not touched |
+| Run 2 | Scenarios S1–S10 | `gradeiq_test` (owner-confirmed) |
+| Run 3 | Scenarios S11–S20; responsiveness check of all 7 pages | `gradeiq_test` |
+
+**Scope note:** 20 database scenarios (S1–S20) were completed, plus Run 1's read-only checks and one responsiveness check. This report uses only those results.
+
+**Environment:** `http://localhost/gradeiq-dev/` (Apache alias to this workspace's `gpa/`), Apache 2.4.58, PHP 8.2.12, Chrome via Claude in Chrome. Records were checked through the app only; there was no direct database access.
+
+### Scenarios, users and records
+
+| # | Scenario | Users | Semester IDs | Subject IDs |
+|---|---|---|---|---|
+| S1 | Registration, logout, wrong password, login | qa_user_01 | 1 | — |
+| S2 | Duplicate account details | qa_user_02 | 2 | — |
+| S3 | US scale: add, convert, GPA, edit, delete | qa_user_03 | 3 | 1–5 (4 deleted) |
+| S4 | Hungarian scale; switching US → HU | qa_user_04 | 4 | 6–14 |
+| S5 | Semesters: add, switch, delete, edge names | qa_user_05 | 5–9 (all deleted) | 15, 16, 17 (still exist) |
+| S6 | Target GPA | qa_user_06 | 10 | 18–19 (inferred from ID sequence) |
+| S7 | Account isolation (07 owner, 08 other user) | qa_user_07, qa_user_08 | 11, 12 | 20, 21 |
+| S8 | Settings: credits, account, password | qa_user_09 → qa_user_09b | 13 | — |
+| S9 | Subject input edge cases | qa_user_10 | 14 | 22–28 |
+| S10 | Logged-in navigation; actions after logout | qa_user_02 | 2 | 29 |
+| S11 | Three semesters; delete the open one | qa_user_11 | 15, 16 (deleted), 17 | 30–34 |
+| S12 | Edit across semesters; Cancel | qa_user_12 | 18, 19 | 35, 36 |
+| S13 | Hungarian first; switch HU → US | qa_user_13 | 20 | 37, 38 |
+| S14 | Double submissions | qa_user_14 | 21–24 | 39, 40 |
+| S15 | Special characters; `+` email; accented username | `qa_ügyfél_15` (`gradeiq-test-15+tag@example.com`) | 25 + 1 (ID not captured) | 41–45 |
+| S16 | Spaces around passwords | qa_user_16 (**locked out**, F-24) | 1 (ID not captured) | — |
+| S17 | Session ID; switching accounts | qa_user_17, qa_user_18 | 28, 29 | 46 |
+| S18 | Rename lifecycle; username reuse | qa_user_19 → qa_user_19_renamed; 20th user (email `-20`) now `qa_user_20` | 30 (inferred), 31 | — |
+| S19 | US grade boundaries | qa_user_11 | 32 | 47–68 |
+| S20 | Unexpected settings values; logged-out deep links | qa_user_12 | — | — |
+
+All users use `gradeiq-test-NN@example.com` unless noted. Every record except subject 4 and semesters 5–9 and 16 remains in `gradeiq_test`. **These records are kept on purpose and reused in later test runs (owner decision, 2026-10-30) — do not clean them up.**
+
+---
+
+## Findings by priority
+
+| Priority | ID | Finding | Status | Severity |
+|---|---|---|---|---|
+| **1 Security & account access** | F-24 | Password set in Settings with surrounding spaces locks the account | Confirmed | High |
+| | F-25 | Session ID never changes; session cookie readable by scripts | Confirmed | Medium |
+| | F-10 | A user can attach a subject to another user's semester | Confirmed | Medium |
+| | F-09 | Server accepts deleting the last semester, which the UI hides | Confirmed | Medium |
+| | S-10 | No CSRF protection on any form | Suspected | — |
+| **2 Data integrity** | F-08 | Deleting a semester leaves its subjects | Confirmed | High |
+| | F-21 | Deleted semester's subjects shown right after deletion | Confirmed | Medium |
+| | F-14 | Switching US → Hungarian doesn't convert grades | Confirmed | Medium |
+| | F-22 | Switching Hungarian → US doesn't convert; GPA and target exceed 4.0 | Confirmed | Medium |
+| | F-11 | Target GPA lost on logout | Confirmed | Medium |
+| | F-12 | No grade history | Confirmed | Medium |
+| | F-19 | Editing a subject can save a blank name | Confirmed | Low |
+| | F-18 | Blank semester names accepted | Confirmed | Low |
+| | F-20 | Credits above 10 accepted | Confirmed | Low |
+| | F-23 | Emoji saved as "????" | Confirmed | Low |
+| **3 Core functionality** | F-27 | Dashboard unusable on phones | Confirmed | Critical |
+| | F-28 | Dashboard cut off on tablets | Confirmed | High |
+| | F-29 | Landing page: Login hidden; page can't scroll on phones | Confirmed | High |
+| | F-06 | Username blank after registration | Confirmed | Medium |
+| | F-07 | Username blank after login | Confirmed | Medium |
+| | F-30 | Guide: Login button cut off on phones | Confirmed | Medium |
+| | F-31 | Settings: Log Out unreachable on phones | Confirmed | Medium |
+| | F-01 | Guide "Get Started Free" → 404 | Confirmed | Medium |
+| | F-04 | Dead placeholder links (incl. "Forgot password?") | Confirmed | Low–Medium |
+| | F-05 | "Remember me" does nothing | Confirmed | Low |
+| **4 Grades & GPA display** | F-15 | Hungarian failing grade styled as a top grade | Confirmed | Medium |
+| | F-13 | US reference table contradicts the saved grade | Confirmed | Medium |
+| | F-26 | Displayed percentage contradicts the letter | Confirmed | Low |
+| | F-16 | Hungarian saved labels differ from preview | Confirmed | Low |
+| | F-17 | Hungarian reference text broken ("Jeles — lent") | Confirmed | Low |
+| **5 Layout & content** | F-32 | Login page: logo overlaps link bar on phones | Confirmed | Low |
+| | F-02 | Footer "About" → 404 | Confirmed | Low |
+| | F-03 | Creator page requests missing `shared.css` | Confirmed | Low |
+| | S-11 | Help text describes features the app lacks | Suspected | — |
+
+Suspected causes and unverified items are listed after the confirmed failures.
+
+---
+
+## 1. Security and account access — confirmed
+
+### F-24 — Password set in Settings with surrounding spaces locks the account
+- **Status:** Confirmed · **Severity:** High · **Scenario:** S16 · **Account:** qa_user_16
+- **Steps:**
+  1. Register a user and log in.
+  2. Settings → Change Password: enter the current password; enter a new password with one space before and after it, in both New and Confirm.
+  3. Save → "Password changed successfully."
+  4. Log out. Log in with the new password exactly as typed; then without the spaces; then with the old password.
+- **Expected:** One of the first two logins works. **Actual:** All three rejected ("Invalid username or password."). No password reset exists (F-04), so the account can't be recovered through the app.
+- **Reproduced:** Once, three login attempts.
+- **File/line:** [gpa/settings.php:54-56](../gpa/settings.php#L54-L56) reads the passwords untrimmed and [gpa/settings.php:67-69](../gpa/settings.php#L67-L69) stores the hash; [gpa/login.php:6](../gpa/login.php#L6) trims before `password_verify`. Registration also trims ([gpa/register.php:7](../gpa/register.php#L7)) and is unaffected.
+
+### F-25 — Session ID never changes; session cookie readable by scripts
+- **Status:** Confirmed · **Severity:** Medium · **Scenario:** S17 · **Accounts:** qa_user_17, qa_user_18
+- **Steps:**
+  1. Logged out, read a short hash of the `PHPSESSID` cookie from page JavaScript. (Only 4-byte hashes were compared; no values recorded.)
+  2. Log in as qa_user_17; compare. Log in as qa_user_18 without logging out; compare. Log out; compare.
+- **Expected:** A new session ID on each login (prevents session fixation); cookie marked HttpOnly so scripts can't read it.
+- **Actual:** Same ID at all four points; cookie readable by JavaScript.
+- **Reproduced:** Four comparisons.
+- **File/line:** No `session_regenerate_id()` at [gpa/login.php:18-21](../gpa/login.php#L18-L21) or [gpa/register.php:44-46](../gpa/register.php#L44-L46); [gpa/logout.php:2-4](../gpa/logout.php#L2-L4) destroys the session data but keeps the cookie. HttpOnly flag: see suspected cause C-02.
+
+### F-10 — A user can attach a subject to another user's semester
+- **Status:** Confirmed · **Severity:** Medium · **Scenario:** S7 · **Accounts:** qa_user_07 (owner), qa_user_08
+- **Steps:**
+  1. As qa_user_07, note semester ID 11.
+  2. As qa_user_08, send an Add Subject request with `semester_id=11`.
+  3. As qa_user_08, open `dash.php?sem=11`. As qa_user_07, open the dashboard.
+- **Expected:** Request rejected. **Actual:** Subject 21 saved with semester 11; qa_user_08 sees it under a blank heading. qa_user_07 does not see it and their data was unchanged (no data leak).
+- **Reproduced:** Once.
+- **File/line:** [gpa/dash.php:34-46](../gpa/dash.php#L34-L46) (no check that `semester_id` belongs to the user).
+
+### F-09 — Server accepts deleting the last semester; new subjects then disappear
+- **Status:** Confirmed · **Severity:** Medium · **Scenario:** S5 · **Account:** qa_user_05
+- **Steps:**
+  1. With only one semester left (5), send a delete-semester request for it (the UI hides the × in this case).
+  2. Open the dashboard; add subject "QA S5 No-Semester".
+  3. Open `dash.php?edit=17`.
+- **Expected:** Server refuses, as the UI implies. **Actual:** Semester deleted; dashboard has no tabs and heading "Subjects —". Subject 17 is saved but never listed; only reachable by its edit link.
+- **Reproduced:** Once.
+- **File/line:** [gpa/dash.php:28-31](../gpa/dash.php#L28-L31) (no last-semester check; × hidden at [gpa/dash.php:185](../gpa/dash.php#L185)); [gpa/dash.php:34-46](../gpa/dash.php#L34-L46).
+
+## 2. Data integrity — confirmed
+
+### F-08 — Deleting a semester leaves its subjects
+- **Status:** Confirmed · **Severity:** High · **Scenarios:** S5, S11 · **Accounts:** qa_user_05, qa_user_11
+- **Steps:**
+  1. Add a semester and a subject in it (qa_user_05: semester 6, subject 16).
+  2. Click the semester's ×; the confirmation reads "Delete this semester and all its subjects?"; accept.
+  3. Open `dash.php?edit=16` and `dash.php?sem=6`.
+- **Expected:** Subject deleted with the semester. **Actual:** Subject 16 still opens in the edit form and lists under `?sem=6`.
+- **Reproduced:** Yes — semester 5 → subject 15 remained; semester 16 → subjects 32, 33 remained.
+- **File/line:** [gpa/dash.php:28-31](../gpa/dash.php#L28-L31) deletes only the `semesters` row; `gradeiq_sanitized.sql` lines 123-124 and 177-198: no foreign key from `subjects` to `semesters`.
+
+### F-21 — Deleted semester's subjects shown right after deletion
+- **Status:** Confirmed · **Severity:** Medium · **Scenario:** S11 · **Account:** qa_user_11
+- **Steps:** Open semester 16; click its ×; confirm.
+- **Expected:** A remaining semester is shown. **Actual:** Page still lists subjects 32, 33 and GPA 2.44 under a blank heading, no tab highlighted.
+- **Reproduced:** Once (same mechanism seen in S5 via `?sem=6`).
+- **File/line:** [gpa/dash.php:80](../gpa/dash.php#L80) takes the active semester from the posted `semester_id`, even after deleting it.
+
+### F-14 — Switching US → Hungarian doesn't convert grades
+- **Status:** Confirmed · **Severity:** Medium · **Scenario:** S4 · **Account:** qa_user_04
+- **Steps:** On US scale add a subject at 90%; Settings → Hungarian 5.0 → Save; open dashboard.
+- **Expected:** Grades converted, or a warning. **Actual:** "A- — 90.0/5", 3.7 points counted in a /5 GPA; progress bar width 1800%.
+- **Reproduced:** Once (subject 6).
+- **File/line:** [gpa/settings.php:17-24](../gpa/settings.php#L17-L24) updates only the setting; [gpa/dash.php:127-129](../gpa/dash.php#L127-L129) bar width.
+
+### F-22 — Switching Hungarian → US doesn't convert; GPA and target exceed 4.0
+- **Status:** Confirmed · **Severity:** Medium · **Scenario:** S13 · **Account:** qa_user_13
+- **Steps:** Hungarian scale; add grade 4 (3cr) and 5 (2cr); set target 6 (clamped to 5.00); switch to US.
+- **Expected:** Values within 0–4. **Actual:** "B — 4.0%" (4.0 pts), "A — 5.0%" (5.0 pts); **GPA 4.40** and **target 5.00** with "Max: 4".
+- **Reproduced:** Once (subjects 37, 38).
+- **File/line:** [gpa/settings.php:17-24](../gpa/settings.php#L17-L24); target clamped only when set ([gpa/dash.php:71](../gpa/dash.php#L71)), not when read ([gpa/dash.php:96](../gpa/dash.php#L96)).
+
+### F-11 — Target GPA lost on logout
+- **Status:** Confirmed · **Severity:** Medium · **Scenario:** S6 · **Account:** qa_user_06
+- **Steps:** Set target 3.60; log out; log in.
+- **Expected:** 3.60. **Actual:** 3.50 (default).
+- **Reproduced:** Once.
+- **File/line:** [gpa/dash.php:70-73](../gpa/dash.php#L70-L73), [gpa/dash.php:96](../gpa/dash.php#L96) (session only; `target_gpa` table unused).
+
+### F-12 — No grade history
+- **Status:** Confirmed (no history in the app) · **Severity:** Medium · **Scenario:** S3 · **Account:** qa_user_03
+- **Steps:** Edit subject 3 from 72% to 88%; look for any record of the old grade.
+- **Expected:** Previous grade kept (the schema has a `grade_history` table). **Actual:** Grade overwritten; no history anywhere in the app. Table contents: unverified (U-04).
+- **Reproduced:** Once.
+- **File/line:** [gpa/dash.php:56-67](../gpa/dash.php#L56-L67) (no write to `grade_history`).
+
+### F-19 — Editing a subject can save a blank name
+- **Status:** Confirmed · **Severity:** Low · **Scenario:** S9 · **Account:** qa_user_10
+- **Steps:** Edit subject 22; set name to spaces only (passes the browser's required check); Save.
+- **Expected:** Rejected. **Actual:** Saved with an empty name.
+- **Reproduced:** Once.
+- **File/line:** [gpa/dash.php:56-67](../gpa/dash.php#L56-L67); Add has the check at [gpa/dash.php:43](../gpa/dash.php#L43), Edit doesn't.
+
+### F-18 — Blank semester names accepted
+- **Status:** Confirmed · **Severity:** Low · **Scenarios:** S5, S14 · **Accounts:** qa_user_05, qa_user_14
+- **Steps:** Click the semester "Add" button with the name empty or only spaces.
+- **Expected:** Rejected or a default name. **Actual:** Semester with an empty tab label.
+- **Reproduced:** Yes — semester 7 (spaces) and semester 24 (empty, via a real double-click).
+- **File/line:** [gpa/dash.php:21-25](../gpa/dash.php#L21-L25) (`?? 'New Semester'` only applies when the field is missing).
+
+### F-20 — Credits above 10 accepted
+- **Status:** Confirmed · **Severity:** Low · **Scenario:** S9 · **Account:** qa_user_10
+- **Steps:** Send Add Subject with 99 credits.
+- **Expected:** Limited to 10 (form `max="10"`; Settings clamps to 10). **Actual:** 99 saved (subject 23).
+- **Reproduced:** Once.
+- **File/line:** [gpa/dash.php:37](../gpa/dash.php#L37), [gpa/dash.php:59](../gpa/dash.php#L59) (lower bound only).
+
+### F-23 — Emoji saved as "????"
+- **Status:** Confirmed · **Severity:** Low · **Scenario:** S15 · **Account:** qa_ügyfél_15
+- **Steps:** Add subject "QA 📚 Reading"; view the list and edit form.
+- **Expected:** Name kept. **Actual:** "QA ???? Reading" (subject 44). Accents and Chinese characters were kept.
+- **Reproduced:** Once.
+- **File/line:** Not confirmed in the files reviewed. See suspected cause C-01.
+
+## 3. Core functionality — confirmed
+
+Responsiveness was measured by loading each page in a fixed-width frame in desktop Chrome (the window couldn't be resized). **Common cause (confirmed in code):** no CSS file contains an `@media` rule, and `body { overflow-x: hidden }` stops sideways scrolling, so anything past the right edge is unreachable.
+
+### F-27 — Dashboard unusable on phones
+- **Status:** Confirmed · **Severity:** Critical · **Width:** 375 px · **Account:** qa_user_11 (semester 32)
+- **Steps:** Open `dash.php?sem=32` at 375 px wide; look for the Add Subject form, Target GPA, and a subject's edit/delete buttons.
+- **Expected:** Single-column layout. **Actual:** Content 918 px wide in a 360 px view. Add Subject button at x 589–888, delete buttons at x 470–498, Target GPA, 3rd/4th stat cards and the Progress/GPA/Actions columns are off-screen and can't be scrolled to.
+- **Reproduced:** Yes (measured twice; screenshots `screenshot-1793377747740-19.png`, `screenshot-1793377747743-20.png`).
+- **File/line:** [gpa/dashstyle.css:3](../gpa/dashstyle.css#L3) (`overflow-x:hidden`), [gpa/dashstyle.css:76-77](../gpa/dashstyle.css#L76-L77) (4-column stats), [gpa/dashstyle.css:96-97](../gpa/dashstyle.css#L96-L97) (`1fr 360px` main grid).
+
+### F-28 — Dashboard cut off on tablets
+- **Status:** Confirmed · **Severity:** High · **Width:** 768 px · **Account:** qa_user_11
+- **Steps:** Open `dash.php?sem=32` at 768 px.
+- **Expected:** Everything reachable. **Actual:** Content 918 px in a 753 px view; Add Subject form and Target GPA "Set" button (x 836–888) unreachable.
+- **Reproduced:** Yes (twice; `screenshot-1793377747745-22.png`). Fits at 1024 px and above.
+- **File/line:** [gpa/dashstyle.css:3](../gpa/dashstyle.css#L3), [gpa/dashstyle.css:96-97](../gpa/dashstyle.css#L96-L97).
+
+### F-29 — Landing page: Login hidden and page can't scroll on phones
+- **Status:** Confirmed · **Severity:** High · **Sizes:** 375×667, 320×568, 667×375
+- **Steps:** Open `index.html` at each size; look for Login and Get Started.
+- **Expected:** Both reachable. **Actual:** Login off-screen at 375 and 320 px (x 362–510); page can't scroll, so the hero card is cut off; Get Started cut off at 320×568 and 667×375.
+- **Reproduced:** Yes (three sizes; `screenshot-1793377730432-14.png`).
+- **File/line:** [gpa/instyle.css:8-13](../gpa/instyle.css#L8-L13) (`html, body { overflow: hidden }`); nav at [gpa/instyle.css:109](../gpa/instyle.css#L109), [gpa/instyle.css:169](../gpa/instyle.css#L169) (`.nav-right`).
+
+### F-06 — Username blank after registration
+- **Status:** Confirmed · **Severity:** Medium · **Scenarios:** S1 and every registration · **Accounts:** qa_user_01 … 20
+- **Steps:** Register a new user; look at the dashboard greeting and nav.
+- **Expected:** "Welcome back, <username>". **Actual:** "Welcome back," with an empty nav name.
+- **Reproduced:** Yes (every registration).
+- **File/line:** [gpa/register.php:45](../gpa/register.php#L45) (`$user_Sname` is never defined).
+
+### F-07 — Username blank after login
+- **Status:** Confirmed · **Severity:** Medium · **Scenarios:** S1, S6, S7, S10 · **Accounts:** qa_user_01, 06, 07, 02
+- **Steps:** Log out; log in; look at the dashboard and Settings nav.
+- **Expected:** Username shown. **Actual:** Empty (Settings nav stays empty until account details are saved).
+- **Reproduced:** Yes (four accounts).
+- **File/line:** [gpa/login.php:20](../gpa/login.php#L20) (`$user['user_name']`; the query returns `username`).
+
+### F-30 — Guide: Login button cut off on phones
+- **Status:** Confirmed · **Severity:** Medium · **Width:** 375 px
+- **Steps:** Open `guide.html` at 375 px.
+- **Expected:** Login reachable. **Actual:** Login at x 343–417 in a 360 px view; unreachable.
+- **Reproduced:** Yes (twice; `screenshot-1793377730440-17.png`).
+- **File/line:** [gpa/guidestyle.css:8](../gpa/guidestyle.css#L8) (`overflow-x:hidden`), [gpa/guidestyle.css:49](../gpa/guidestyle.css#L49) (nav), [gpa/guidestyle.css:85](../gpa/guidestyle.css#L85) (`.nav-login`).
+
+### F-31 — Settings: Log Out unreachable on phones
+- **Status:** Confirmed · **Severity:** Medium · **Width:** 375 px · **Account:** qa_user_11
+- **Steps:** Open `settings.php` at 375 px.
+- **Expected:** Log Out reachable. **Actual:** At x 339–390 in a 360 px view; unreachable.
+- **Reproduced:** Yes (twice; `screenshot-1793377747744-21.png`).
+- **File/line:** [gpa/settingstyle.css:5](../gpa/settingstyle.css#L5) (`overflow-x:hidden`), [gpa/settingstyle.css:41](../gpa/settingstyle.css#L41) (nav), [gpa/settingstyle.css:51](../gpa/settingstyle.css#L51), [gpa/settingstyle.css:54](../gpa/settingstyle.css#L54).
+
+### F-01 — Guide "Get Started Free" leads to a missing page
+- **Status:** Confirmed · **Severity:** Medium
+- **Steps:** Open `guide.html` → "Get Started Free".
+- **Expected:** Register/login page. **Actual:** `signup.html` → 404.
+- **Reproduced:** Yes (twice).
+- **File/line:** [gpa/guide.html:110](../gpa/guide.html#L110).
+
+### F-04 — Dead placeholder links
+- **Status:** Confirmed · **Severity:** Low (Medium for "Forgot password?", since there is no account recovery)
+- **Steps:** Check link targets on `about.html`, `creator.html`, `login.html`.
+- **Expected:** Links go somewhere. **Actual:** `#` or empty `href`:
+  - `about.html` footer Guide, Creator → [gpa/about.html:146-147](../gpa/about.html#L146-L147)
+  - `creator.html` GitHub, Email → [gpa/creator.html:49-50](../gpa/creator.html#L49-L50)
+  - `login.html` TikTok (empty) → [gpa/login.html:32](../gpa/login.html#L32)
+  - `login.html` "Forgot password?" → [gpa/login.html:57](../gpa/login.html#L57)
+- **Reproduced:** Yes (DOM check and source).
+
+### F-05 — "Remember me" does nothing
+- **Status:** Confirmed · **Severity:** Low
+- **Steps:** Inspect the checkbox; compare with `login.php`.
+- **Expected:** Longer login. **Actual:** Checkbox has no `name`, so it's never sent; `login.php` has no handling.
+- **Reproduced:** Yes.
+- **File/line:** [gpa/login.html:56](../gpa/login.html#L56); [gpa/login.php](../gpa/login.php) (no handling).
+
+## 4. Grades and GPA display — confirmed
+
+Which grading rules are correct is **unverified** (U-01). These failures are internal contradictions or display errors, not judgements about the rules.
+
+### F-15 — Hungarian failing grade styled as a top grade
+- **Status:** Confirmed · **Severity:** Medium · **Scenario:** S4 · **Account:** qa_user_04
+- **Steps:** Hungarian scale; add a subject with grade 1 (or send 0, clamped to 1).
+- **Expected:** Fail styling. **Actual:** Label "Fail" with the `grade-a` style.
+- **Reproduced:** Yes (subjects 11, 12).
+- **File/line:** [gpa/dash.php:119](../gpa/dash.php#L119) (`str_contains($letter, 'a')` matches "fail").
+
+### F-13 — US reference table contradicts the saved grade
+- **Status:** Confirmed · **Severity:** Medium · **Scenarios:** S3, S19 · **Account:** qa_user_03, qa_user_11
+- **Steps:** Add a subject at 67%; compare with the on-page Grade Reference table.
+- **Expected:** Same result. **Actual:** Saved **D+ (1.3)**; table says 60–69% = **D (1.0)** and has no D+.
+- **Reproduced:** Yes (subject 4 in S3; 67% and 69.99% in S19).
+- **File/line:** Table [gpa/dash.php:490-500](../gpa/dash.php#L490-L500); preview [gpa/dash.php:544](../gpa/dash.php#L544). Server mapping is in code not reviewed (C-03).
+
+### F-26 — Displayed percentage contradicts the letter
+- **Status:** Confirmed · **Severity:** Low · **Scenario:** S19 · **Account:** qa_user_11
+- **Steps:** Add grades just below US boundaries (e.g. 59.99, 69.99, 96.99).
+- **Expected:** Shown % within the letter's range. **Actual:** "F — 60.0%", "D+ — 70.0%", "A — 97.0%".
+- **Reproduced:** Yes (11 rows, subjects 47–68).
+- **File/line:** [gpa/dash.php:268](../gpa/dash.php#L268) (`number_format(..., 1)`).
+
+### F-16 — Hungarian saved labels differ from preview and reference
+- **Status:** Confirmed · **Severity:** Low · **Scenario:** S4 · **Account:** qa_user_04
+- **Steps:** Type grades 5–1 (watch the preview), then save each.
+- **Expected:** Same labels. **Actual:** Preview/reference "Jeles (5)", "Jó (4)" …; saved "A", "B", "C", "D", "Fail".
+- **Reproduced:** Yes (subjects 7–11).
+- **File/line:** Preview [gpa/dash.php:532-539](../gpa/dash.php#L532-L539); saved labels from code not reviewed (C-03).
+
+### F-17 — Hungarian reference text broken
+- **Status:** Confirmed · **Severity:** Low · **Scenario:** S4
+- **Steps:** Open the dashboard on Hungarian scale; read the Grade Reference table.
+- **Expected:** "Jeles — Excellent". **Actual:** "Jeles — lent".
+- **Reproduced:** Yes (every load).
+- **File/line:** [gpa/dash.php:476-479](../gpa/dash.php#L476-L479).
+
+## 5. Layout and content — confirmed
+
+### F-32 — Login page: logo overlaps the link bar on phones
+- **Status:** Confirmed · **Severity:** Low · **Widths:** 320, 375 px
+- **Steps:** Open `login.html` at 375 px.
+- **Expected:** No overlap. **Actual:** Heading (y 10–82) overlaps the Home/social bar (y 0–50); "Home" partly covered. The forms themselves fit (P-56).
+- **Reproduced:** Yes (both widths).
+- **File/line:** [gpa/logstyle.css:61](../gpa/logstyle.css#L61) (`.top-tag`), [gpa/logstyle.css:101](../gpa/logstyle.css#L101) (`.top-tag-side`).
+
+### F-02 — Footer "About" leads to a missing page
+- **Status:** Confirmed · **Severity:** Low
+- **Steps:** `guide.html` or `creator.html` → footer "About".
+- **Expected:** `about.html`. **Actual:** `about2.html` → 404.
+- **Reproduced:** Yes (both pages).
+- **File/line:** [gpa/guide.html:118](../gpa/guide.html#L118), [gpa/creator.html:99](../gpa/creator.html#L99).
+
+### F-03 — Creator page requests a missing stylesheet
+- **Status:** Confirmed · **Severity:** Low
+- **Steps:** Open `creator.html`; check stylesheet requests (or Apache `access.log`).
+- **Expected:** All load. **Actual:** `shared.css` → 404 (also in `access.log`). Visual impact not assessed.
+- **Reproduced:** Yes (link check, direct request, access log).
+- **File/line:** [gpa/creator.html:10](../gpa/creator.html#L10).
+
+---
+
+## Suspected
+
+| ID | Finding | Evidence | What would confirm it |
+|---|---|---|---|
+| S-10 | No CSRF protection on any form | No token fields in `dash.php` or `settings.php` forms | A page on another origin submitting a form to the app for a logged-in test user |
+| S-11 | Help text describes features the app lacks | `about.html`/`guide.html` mention percentage and letter-grade systems and grading weights; Settings offers only US 4.0 and Hungarian 5.0 | Owner decision on intended features |
+| C-01 | Cause of F-23: the database connection uses a 3-byte character set, while the tables are `utf8mb4` | Accents and Chinese kept; emoji (4-byte) lost | Checking the connection setup in `config.php` (owner permission required) |
+| C-02 | Cause of F-25's readable cookie: PHP's `session.cookie_httponly` is off | Cookie readable in JavaScript; no setting in the reviewed files | Checking `php.ini` or `config.php` |
+| C-03 | Server-side grade mapping lives in `config.php` | `percentToPoints`, `percentToLetter`, `calcGPA`, `neededGrade` are called but not defined in reviewed files | Owner permission to review that code |
+
+## Unverified
+
+| ID | Item | What was observed | Why unverified |
+|---|---|---|---|
+| U-01 | US and Hungarian grade scales, points, rounding | US: 97+ A+ 4.0 … 67 D+ 1.3, 60 D 1.0, <60 F. Hungarian 3.5 → 3 points | No official institutional grading policy provided |
+| U-02 | "What you need" prediction | Always assumes 15 remaining credits ([gpa/dash.php:333](../gpa/dash.php#L333), [gpa/dash.php:455](../gpa/dash.php#L455)); says "approximately 100%" when the target is unreachable | No specification of the intended formula |
+| U-03 | Weighted GPA formula | Shown GPA always matched (credits × points) ÷ credits | Formula matches the Guide, but the rules feeding it are U-01 |
+| U-04 | Database state | Orphaned and cross-user records confirmed through the app; `grade_history` contents unknown | No direct database access |
+| U-05 | Real-device responsiveness | Measured in desktop Chrome frames | No real phone, tablet or Safari tested |
+| U-06 | Touch target size | Many nav links under 24 px tall (e.g. "Home" 40×18) | Not a full accessibility audit; WCAG spacing exception not assessed |
+| U-07 | Behaviour with no defined expectation | Parallel duplicate requests create duplicates (subjects 39/40; semesters 22/23); long names cut silently (semester 50, subject 255 chars); empty subject name ignored with no message; non-numeric grade → 0%, target → 0.00, credits → 1; GPA is per semester while the Guide says "cumulative"; after editing from another semester you land on that semester; login page doesn't detect a logged-in user; usernames accept any characters (shown safely) | No specification |
+
+## Not a failure — video `noon.mp4` "503" (confirmed)
+
+The browser tool logged 503 for the first video request on each load and for a page `HEAD` request. For the same `HEAD` request the page received 200, and Apache's `access.log` recorded only 200/206 for the video, with **zero** 503 lines in the whole log. The 503 is the tool's reporting artifact; the video loads and plays (P-16).
+
+## Coverage summary
+
+| Result | Count | Notes |
+|---|---|---|
+| Passed | 57 | P-01 – P-57 in `docs/TEST_PASSED.md` |
+| Failed — confirmed | 32 | F-01 – F-32 |
+| Suspected | 2 findings + 3 causes | S-10, S-11; C-01 – C-03 |
+| Unverified | 7 | U-01 – U-07 |
+| Blocked | 0 | — |
+| Not tested | — | Real devices and Safari/Mac; touch and pinch-zoom; full accessibility audit; CSRF (S-10); direct database checks; email verification (doesn't exist in the code) |
+
+This report does not claim every bug has been found.
+
+---
+
+## First recommended fix: F-24 (password lockout)
+
+**Why first:** It's the highest-severity security/account-access finding. It permanently locks a user out, and there's no recovery path. It's also the smallest and lowest-risk change: one file, a few lines, no database change.
+
+**Recommended change (not made):** In [gpa/settings.php:54-56](../gpa/settings.php#L54-L56), handle the current, new and confirm passwords the same way login ([gpa/login.php:6](../gpa/login.php#L6)) and registration ([gpa/register.php:7](../gpa/register.php#L7)) do, by trimming them, so all three paths agree. The length check at line 62 then applies to the trimmed password.
+
+**Note:** this prevents new lockouts but does not unlock `qa_user_16`, whose stored password already contains spaces. Keep it, but treat it as unusable for login tests.
+
+**Checks to verify the fix** (after approval, using a new synthetic user such as `qa_user_21` / `gradeiq-test-21@example.com` in `gradeiq_test`):
+1. `php -l gpa/settings.php` reports no syntax errors.
+2. **The bug:** register `qa_user_21`; in Settings set a new password with a leading and trailing space → "Password changed successfully."; log out; log in with the password as typed → dashboard; log out; log in without the spaces → dashboard; log in with the old password → rejected.
+3. **Regression (P-35):** wrong current password, mismatched confirmation, a new password shorter than 6 characters, and all-empty fields each still show their error message; a normal change still works and the old password is rejected afterwards.
+4. **Edge case:** a new password that is only spaces, or under 6 characters once trimmed (e.g. "  abc  "), is rejected.
+5. **Other paths unchanged:** registration and login with and without surrounding spaces still work (P-48); an existing account (e.g. `qa_user_09b`) still logs in.
+6. Apache `access.log` shows no 5xx responses during the checks.

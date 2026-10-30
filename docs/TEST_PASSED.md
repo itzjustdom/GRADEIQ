@@ -1,0 +1,101 @@
+# GRADEIQ — Tests Passed
+
+Consolidated from all testing completed on 2026-10-30 (Run 1 read-only checks, scenarios S1–S20, and the responsiveness check). No new tests were run to produce this version.
+Only checks Claude actually ran and saw pass are listed. Failed, suspected and unverified findings are in `docs/TEST_FAILURES.md`. No passwords or secrets are recorded.
+
+**Status:** every item below is a **confirmed pass** — the expected result was observed in the running app. Where a pass involves grades or GPA, it confirms the app is *internally consistent*; whether the grading rules themselves are correct is **unverified** (no official institutional policy; see U-01 in `TEST_FAILURES.md`).
+
+**Environment and records:** see "Test basis" in `docs/TEST_FAILURES.md`. Database scenarios used `gradeiq_test`; records were checked through the app only.
+
+---
+
+## 1. Security and access control
+
+| ID | Check | Steps | Expected | Observed | Records |
+|---|---|---|---|---|---|
+| P-08 | `logout.php` with no session | Open `logout.php` | Redirect to login | Ended on `login.html` | — |
+| P-09 | Dashboard while logged out | Log out; open `dash.php` | Redirect; no data | Ended on `login.html` | — |
+| P-10 | Settings while logged out | Log out; open `settings.php` | Redirect; no data | Ended on `login.html` | — |
+| P-11 | Direct GET to form handlers | Open `login.php` and `register.php` directly | Redirect to `login.html` | Both redirected | — |
+| P-53 | Logged-out deep links | After logout, request a dashboard edit link, a semester link and `settings.php` | Redirect; no data | All → `login.html`; responses contained no subject data | qa_user_12 (S20) |
+| P-38 | Actions after logout | After logout, send add-subject, add-semester and settings requests | Redirect; nothing saved | All → `login.html`; on re-login only subject 29 (added before logout) existed | qa_user_02 (S10) |
+| P-39 | Back button after logout | Log out; press Back | No dashboard data | Chrome's form-resubmission error page; no data shown | qa_user_02 (S10) |
+| P-31 | Account isolation | As qa_user_08: open `?sem=11` and `?edit=20`; send edit, delete-subject and delete-semester requests for qa_user_07's records | Nothing seen or changed | No qa_user_07 data shown; qa_user_07 later saw subject 20 and semester 11 unchanged (attaching a subject *was* possible — F-10) | qa_user_07, 08; semester 11; subject 20 (S7) |
+| P-49 | Switching accounts without logout | Log in as 17, add a subject, log in as 18 from the login page | Only 18's data | 18's own semester only; nothing from 17 | qa_user_17, 18; subject 46 (S17) |
+| P-29 | HTML in semester name | Add a semester named with an `<img onerror>` tag | Shown as text; nothing runs | Plain text; no image element; console showed nothing | Semester 9, later deleted (S5) |
+
+## 2. Accounts and authentication
+
+| ID | Check | Steps | Expected | Observed | Records |
+|---|---|---|---|---|---|
+| P-18 | Registration | Register through the visible form | Account created; logged in; default semester | Dashboard with "Semester 1" for every new user | qa_user_01 … 20 |
+| P-22 | Duplicate account details | Register with same username; same email; username in other case; email in other case; username with surrounding spaces; and once via the visible form | Rejected; nothing created | All six → `error=exists`, "Username or email already taken.", Register side shown | qa_user_02 (S2) |
+| P-45 | Simultaneous registration | Send two identical registrations at once | One account | One logged in; the other `error=exists`; one semester (21) | qa_user_14 (S14) |
+| P-12 | Register — server validation | Send: all fields empty; spaces-only username; email `not-an-email`; 4-character password | Rejected before any database call | `error=empty`, `empty`, `email`, `short` (all with Register side); Apache logged 302s | `qa_val_01` (not stored; Run 1) |
+| P-13 | Register — browser validation | Check form validity with empty fields and a bad email | Browser blocks submission | Both invalid (a 4-character password passes in the browser; the server rejects it — P-14) | Run 1 |
+| P-14 | Register — visible short-password flow | Register side; synthetic username/email; 4-character password; submit | Stay on Register side with error | "Password must be at least 6 characters." on Register side | Run 1; `screenshot-1793374780452-1.jpg` |
+| P-15 | Login — server validation | Send both fields empty; password empty | Rejected before any lookup | Both `error=empty` | Run 1 |
+| P-48 | Spaces around password at registration | Register with surrounding spaces; log in with and without them | Both work | Both logged in | qa_user_16 (S16, before F-24) |
+| P-19 | Logout | Click "Log Out" in the dashboard nav; then open `dash.php` | Back to login; dashboard blocked | `login.html` both times | qa_user_01 (S1) |
+| P-20 | Wrong password | Correct username, wrong password | Rejected | `error=invalid`, "Invalid username or password." | qa_user_01 (S1) |
+| P-21 | Login | Log in with the username typed in upper case | Logged in | Dashboard with the user's semester | qa_user_01 (S1) |
+| P-33 | Account details validation | Send taken username, taken email, bad email, blank username | Rejected with message | "already taken" ×2; "Please enter a valid email address."; "cannot be empty" | qa_user_09 (S8) |
+| P-34 | Rename account | Settings → new username → Save | Saved; nav updated | "Account details updated."; nav shows new name | qa_user_09b (S8) |
+| P-35 | Change password | Send wrong current, mismatch, too short, all empty; then change via the form; log in with old password, old username and new details | Errors for bad input; only new details work | Four correct error messages; "Password changed successfully."; old password and old username rejected; new details log in | qa_user_09b (S8) |
+| P-50 | Rename lifecycle | Rename 19; register a new user with the freed name; try another user's name in different case; change own name's case; set an HTML username | Freed name reusable; others blocked; HTML shown as text | All as expected; nav showed `<i>qa_user_20</i>` as text; renamed back to `qa_user_20` | qa_user_19_renamed, qa_user_20 (S18) |
+
+## 3. Records and data handling
+
+| ID | Check | Steps | Expected | Observed | Records |
+|---|---|---|---|---|---|
+| P-24 | Edit subject | Edit link → 72% to 88% → Save | Updated; GPA recalculated | B+ 3.3; GPA 2.55 matches recomputation | Subject 3 (S3) |
+| P-25 | Delete subject | Trash button → "Delete this subject?" → accept | Removed; GPA recalculated | Row gone; 4 subjects, 12 credits; `?edit=4` finds nothing | Subject 4 (S3) |
+| P-42 | Edit from another semester's view | Open `?sem=19&edit=35` (subject in semester 18); change grade; Save | Subject stays in its own semester | Subject 35 updated and still in semester 18 | qa_user_12 (S12) |
+| P-43 | Cancel edit | Open edit form; change fields; click Cancel | Nothing saved | Form back to "Add Subject"; subject unchanged | Subject 35 (S12) |
+| P-28 | Add and switch semesters | Add a semester; open its tab; add a subject; open Semester 1 | Subjects kept per semester | Each semester shows only its own subject; hidden semester field followed the tab | Semesters 5, 6; subjects 15, 16 (S5) |
+| P-46 | Real double-click | Double-click the semester "Add" button | One request | One semester created (24; blank name is F-18) | qa_user_14 (S14) |
+| P-36 | Subject input limits and escaping | Send grade 150 and -5; credits 0; a name with a `<b>` tag | Clamped; HTML shown as text | 150 → 100% A+; -5 → 0% F; credits 0 → 1; name shown as text, no bold element | Subjects 22, 24, 25, 27 (S9) |
+| P-47 | Special characters | Accented, quoted, `&`, HTML and Chinese names; `+` email; accented username; log in again | Shown safely; edit form round-trips | All kept as typed except emoji (F-23); edit form values identical; no HTML elements created; `+` email accepted; accented username logs in | qa_ügyfél_15; subjects 41–45 (S15) |
+| P-26 | Change grading system | Settings → Hungarian 5.0 → Save | Saved; dashboard switches | "Grading system updated."; Hungarian scale and 1–5 grade field shown | qa_user_04 (S4) |
+| P-32 | Default credits | Settings → 5 → Save; send 0, 99, "abc" | Saved; clamped 1–10; used on dashboard | "Default credits updated."; 0 → 1, 99 → 10; dashboard pre-fills 5 after re-login | qa_user_09 (S8) |
+| P-52 | Unexpected settings values | Send invalid and missing grading system; credits 4.7; email with spaces; own email in upper case | Safe defaults | Invalid/missing → US 4.0; 4.7 → 4; spaces trimmed; upper case accepted; restored afterwards | qa_user_12 (S20) |
+
+## 4. Grades and GPA (consistency only — rules unverified)
+
+| ID | Check | Steps | Expected | Observed | Records |
+|---|---|---|---|---|---|
+| P-23 | US subjects and weighted GPA | Add 95%/3cr, 85%/4cr, 72%/2cr, 67%/1cr, 59.9%/3cr | Saved with letter and points; GPA from credits | A 4.0, B 3.0, C- 1.7, D+ 1.3, F 0.0; GPA 2.21 matches recomputed 2.2077 | Subjects 1–5 (S3) |
+| P-51 | US boundaries | Save 22 values at and just below each boundary (97 … 59.99) | Saved letter matches the live preview | All 22 match (e.g. 89.99 → B+ 3.3, 90 → A- 3.7) | Subjects 47–68 (S19) |
+| P-27 | Hungarian grades | Add grades 5–1; send 0 and 6 | Saved; out-of-range clamped | Points 5–1; 0 → 1, 6 → 5; GPA 3.26 matches recomputed 3.2588 | Subjects 7–13 (S4) |
+| P-41 | Several semesters | 3 semesters with subjects; open each | Each shows its own GPA | 3.10, 2.44, 4.00 match recomputation | qa_user_11; semesters 15–17 (S11) |
+| P-30 | Target GPA (US) | Set 3.0 (below GPA), 3.6 (above); send 9 and -1 | Messages match; clamped to 0–4 | "On target / Already there!" at 3.0; "approximately 94%" at 3.6; 9 → 4.00; -1 → 0.00 | qa_user_06 (S6) |
+| P-44 | Target GPA (Hungarian) | Hungarian first; set 4.8 and 6 | Hungarian defaults and limits | Default 4.00; 4.8 accepted; 6 → 5.00 ("Max: 5"); needed grade "4.93/5" | qa_user_13 (S13) |
+
+## 5. Pages, navigation and layout
+
+| ID | Check | Steps | Expected | Observed | Records |
+|---|---|---|---|---|---|
+| P-01 | `index.html` | Load; check every link and local asset | Loads; links work | About, Creator, Guide, Login, Get Started → 200; `instyle.css` 200; no console errors | Run 1 |
+| P-02 | `about.html` | Load; check links | Main links work | Home and "Get Started Free" → 200 | Run 1 |
+| P-03 | `guide.html` | Load; check links | Nav links work | Home, About, Creator, Guide, Login → 200 | Run 1 |
+| P-04 | `creator.html` | Load; check links | Nav links work | Home, About, Guide, Login → 200; `cstyle.css` 200 | Run 1 |
+| P-05 | `login.html` | Load; inspect forms | Two forms | Login → `login.php`, Register → `register.php` (POST) | Run 1 |
+| P-06 | Login/Register toggle | Click "Register", then "Login" | Panel flips and back | Flipped both ways | Run 1 |
+| P-07 | Error messages on `login.html` | Open with `error=invalid`; with `error=exists` and `side=register` | Matching message and side | Both correct | Run 1 |
+| P-37 | Logged-in navigation | Follow Logo, Dashboard, Settings while logged in | Pages load | All 200 | qa_user_02 (S10) |
+| P-54 | Desktop layout | All 7 pages at 1024 and 1260 px | Nothing off-screen | No overflow or overlapping controls | qa_user_11 for logged-in pages |
+| P-55 | Pages that fit smaller screens | `about.html` at 375 and 768 px; guide, creator, login, settings, index at 768 px | Nothing off-screen | No off-screen controls (dashboard at 768 fails — F-28) | — |
+| P-56 | Login form on phones | `login.html` at 320×568, 375×667, 667×375 | Form and buttons visible | Form, Login button and Register link fully visible (logo overlap is F-32) | — |
+
+## 6. Server and build checks
+
+| ID | Check | Steps | Expected | Observed | Records |
+|---|---|---|---|---|---|
+| P-17 | PHP syntax | `php -l` on `login.php`, `register.php`, `logout.php`, `settings.php`, `dash.php` (not `config.php`) | No syntax errors | None in all five | Run 1 |
+| P-16 | Background video | Load pages with `noon.mp4`; compare with `access.log` | Video served and plays | Only 200/206 in the log; zero 503 lines; video advanced ~10 s in 10 s | Run 1 |
+| P-40 | Server stability, Run 2 | Check `access.log` | No server errors | 279 requests; no 5xx | S1–S10 |
+| P-57 | Server stability, Run 3 | Check `access.log` | No server errors | 360 requests; no 5xx | S11–S20 |
+
+---
+
+**Total: 57 confirmed passes** (P-01 – P-57).
