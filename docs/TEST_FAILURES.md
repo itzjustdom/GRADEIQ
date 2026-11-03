@@ -3,6 +3,8 @@
 Consolidated from all testing completed on 2026-10-30. No new tests were run to produce this version.
 No passwords or secrets are recorded. `gpa/config.php` was never opened. Passed checks are in `docs/TEST_PASSED.md`.
 
+**Update 2026-10-31:** with the owner's permission, Claude read `gpa/config.example.php` — the owner's copy of `config.php` with secrets replaced. The owner confirmed the same day that the real `config.php` matches it line for line (secrets aside), so line numbers apply to both. The real file was not read.
+
 ## Status definitions
 
 | Status | Meaning |
@@ -42,7 +44,7 @@ No passwords or secrets are recorded. `gpa/config.php` was never opened. Passed 
 | S13 | Hungarian first; switch HU → US | qa_user_13 | 20 | 37, 38 |
 | S14 | Double submissions | qa_user_14 | 21–24 | 39, 40 |
 | S15 | Special characters; `+` email; accented username | `qa_ügyfél_15` (`gradeiq-test-15+tag@example.com`) | 25 + 1 (ID not captured) | 41–45 |
-| S16 | Spaces around passwords | qa_user_16 (**locked out**, F-24) | 1 (ID not captured) | — |
+| S16 | Spaces around passwords | qa_user_16 (locked out by F-24; password reset by the owner on 2026-10-31) | 1 (ID not captured) | — |
 | S17 | Session ID; switching accounts | qa_user_17, qa_user_18 | 28, 29 | 46 |
 | S18 | Rename lifecycle; username reuse | qa_user_19 → qa_user_19_renamed; 20th user (email `-20`) now `qa_user_20` | 30 (inferred), 31 | — |
 | S19 | US grade boundaries | qa_user_11 | 32 | 47–68 |
@@ -56,11 +58,13 @@ All users use `gradeiq-test-NN@example.com` unless noted. Every record except su
 
 | Priority | ID | Finding | Status | Severity |
 |---|---|---|---|---|
-| **1 Security & account access** | F-24 | Password set in Settings with surrounding spaces locks the account | Confirmed | High |
+| **1 Security & account access** | <span style="color:green">✅ **F-24**</span> | <span style="color:green">Password set in Settings with surrounding spaces locks the account</span> | <span style="color:green">**Resolved 2026-10-31**</span> | High |
 | | F-25 | Session ID never changes; session cookie readable by scripts | Confirmed | Medium |
 | | F-10 | A user can attach a subject to another user's semester | Confirmed | Medium |
 | | F-09 | Server accepts deleting the last semester, which the UI hides | Confirmed | Medium |
 | | S-10 | No CSRF protection on any form | Suspected | — |
+| | S-13 | Disabled login-bypass code in `requireLogin` | **Not a failure — intentional** (owner decision, 2026-10-31) | — |
+| | S-14 | Database connection errors shown to visitors | Suspected (code) | Medium |
 | **2 Data integrity** | F-08 | Deleting a semester leaves its subjects | Confirmed | High |
 | | F-21 | Deleted semester's subjects shown right after deletion | Confirmed | Medium |
 | | F-14 | Switching US → Hungarian doesn't convert grades | Confirmed | Medium |
@@ -74,18 +78,20 @@ All users use `gradeiq-test-NN@example.com` unless noted. Every record except su
 | **3 Core functionality** | F-27 | Dashboard unusable on phones | Confirmed | Critical |
 | | F-28 | Dashboard cut off on tablets | Confirmed | High |
 | | F-29 | Landing page: Login hidden; page can't scroll on phones | Confirmed | High |
-| | F-06 | Username blank after registration | Confirmed | Medium |
-| | F-07 | Username blank after login | Confirmed | Medium |
+| | <span style="color:green">✅ **F-06**</span> | <span style="color:green">Username blank after registration</span> | <span style="color:green">**Resolved 2026-10-31**</span> | Medium |
+| | <span style="color:green">✅ **F-07**</span> | <span style="color:green">Username blank after login</span> | <span style="color:green">**Resolved 2026-10-31**</span> | Medium |
 | | F-30 | Guide: Login button cut off on phones | Confirmed | Medium |
 | | F-31 | Settings: Log Out unreachable on phones | Confirmed | Medium |
 | | F-01 | Guide "Get Started Free" → 404 | Confirmed | Medium |
 | | F-04 | Dead placeholder links (incl. "Forgot password?") | Confirmed | Low–Medium |
 | | F-05 | "Remember me" does nothing | Confirmed | Low |
+| | <span style="color:green">✅ **S-15**</span> | <span style="color:green">Inconsistent session key `user_name` vs `username`</span> | <span style="color:green">**Resolved 2026-10-31**</span> | Low |
 | **4 Grades & GPA display** | F-15 | Hungarian failing grade styled as a top grade | Confirmed | Medium |
 | | F-13 | US reference table contradicts the saved grade | Confirmed | Medium |
 | | F-26 | Displayed percentage contradicts the letter | Confirmed | Low |
 | | F-16 | Hungarian saved labels differ from preview | Confirmed | Low |
 | | F-17 | Hungarian reference text broken ("Jeles — lent") | Confirmed | Low |
+| | S-12 | "Needed %" uses a straight-line conversion that contradicts the US scale | Suspected (code) | Medium |
 | **5 Layout & content** | F-32 | Login page: logo overlaps link bar on phones | Confirmed | Low |
 | | F-02 | Footer "About" → 404 | Confirmed | Low |
 | | F-03 | Creator page requests missing `shared.css` | Confirmed | Low |
@@ -97,7 +103,8 @@ Suspected causes and unverified items are listed after the confirmed failures.
 
 ## 1. Security and account access — confirmed
 
-### F-24 — Password set in Settings with surrounding spaces locks the account
+### <span style="color:green">✅ F-24 — Password set in Settings with surrounding spaces locks the account (RESOLVED)</span>
+<span style="color:green">**Resolved 2026-10-31.** Fix and verification: see `docs/FIXED_RECORDED.md`.</span>
 - **Status:** Confirmed · **Severity:** High · **Scenario:** S16 · **Account:** qa_user_16
 - **Steps:**
   1. Register a user and log in.
@@ -116,7 +123,7 @@ Suspected causes and unverified items are listed after the confirmed failures.
 - **Expected:** A new session ID on each login (prevents session fixation); cookie marked HttpOnly so scripts can't read it.
 - **Actual:** Same ID at all four points; cookie readable by JavaScript.
 - **Reproduced:** Four comparisons.
-- **File/line:** No `session_regenerate_id()` at [gpa/login.php:18-21](../gpa/login.php#L18-L21) or [gpa/register.php:44-46](../gpa/register.php#L44-L46); [gpa/logout.php:2-4](../gpa/logout.php#L2-L4) destroys the session data but keeps the cookie. HttpOnly flag: see suspected cause C-02.
+- **File/line:** No `session_regenerate_id()` at [gpa/login.php:18-21](../gpa/login.php#L18-L21) or [gpa/register.php:44-46](../gpa/register.php#L44-L46); [gpa/logout.php:2-4](../gpa/logout.php#L2-L4) destroys the session data but keeps the cookie. [gpa/config.example.php:2](../gpa/config.example.php#L2) calls `session_start()` with no cookie options, so HttpOnly depends on PHP settings — see C-02.
 
 ### F-10 — A user can attach a subject to another user's semester
 - **Status:** Confirmed · **Severity:** Medium · **Scenario:** S7 · **Accounts:** qa_user_07 (owner), qa_user_08
@@ -211,7 +218,7 @@ Suspected causes and unverified items are listed after the confirmed failures.
 - **Steps:** Add subject "QA 📚 Reading"; view the list and edit form.
 - **Expected:** Name kept. **Actual:** "QA ???? Reading" (subject 44). Accents and Chinese characters were kept.
 - **Reproduced:** Once.
-- **File/line:** Not confirmed in the files reviewed. See suspected cause C-01.
+- **File/line:** [gpa/config.example.php:15](../gpa/config.example.php#L15) — the connection uses `charset=utf8`, MariaDB's 3-byte character set, which can't store emoji; the tables are `utf8mb4`. Cause C-01, confirmed in the sanitized copy.
 
 ## 3. Core functionality — confirmed
 
@@ -238,14 +245,16 @@ Responsiveness was measured by loading each page in a fixed-width frame in deskt
 - **Reproduced:** Yes (three sizes; `screenshot-1793377730432-14.png`).
 - **File/line:** [gpa/instyle.css:8-13](../gpa/instyle.css#L8-L13) (`html, body { overflow: hidden }`); nav at [gpa/instyle.css:109](../gpa/instyle.css#L109), [gpa/instyle.css:169](../gpa/instyle.css#L169) (`.nav-right`).
 
-### F-06 — Username blank after registration
+### <span style="color:green">✅ F-06 — Username blank after registration (RESOLVED)</span>
+<span style="color:green">**Resolved 2026-10-31.** Fix and verification: see `docs/FIXED_RECORDED.md`.</span>
 - **Status:** Confirmed · **Severity:** Medium · **Scenarios:** S1 and every registration · **Accounts:** qa_user_01 … 20
 - **Steps:** Register a new user; look at the dashboard greeting and nav.
 - **Expected:** "Welcome back, <username>". **Actual:** "Welcome back," with an empty nav name.
 - **Reproduced:** Yes (every registration).
 - **File/line:** [gpa/register.php:45](../gpa/register.php#L45) (`$user_Sname` is never defined).
 
-### F-07 — Username blank after login
+### <span style="color:green">✅ F-07 — Username blank after login (RESOLVED)</span>
+<span style="color:green">**Resolved 2026-10-31.** Fix and verification: see `docs/FIXED_RECORDED.md`.</span>
 - **Status:** Confirmed · **Severity:** Medium · **Scenarios:** S1, S6, S7, S10 · **Accounts:** qa_user_01, 06, 07, 02
 - **Steps:** Log out; log in; look at the dashboard and Settings nav.
 - **Expected:** Username shown. **Actual:** Empty (Settings nav stays empty until account details are saved).
@@ -299,14 +308,14 @@ Which grading rules are correct is **unverified** (U-01). These failures are int
 - **Steps:** Hungarian scale; add a subject with grade 1 (or send 0, clamped to 1).
 - **Expected:** Fail styling. **Actual:** Label "Fail" with the `grade-a` style.
 - **Reproduced:** Yes (subjects 11, 12).
-- **File/line:** [gpa/dash.php:119](../gpa/dash.php#L119) (`str_contains($letter, 'a')` matches "fail").
+- **File/line:** [gpa/dash.php:119](../gpa/dash.php#L119) (`str_contains($letter, 'a')` matches "fail"); the label comes from [gpa/config.example.php:58](../gpa/config.example.php#L58) (`'Fail (1)'`).
 
 ### F-13 — US reference table contradicts the saved grade
 - **Status:** Confirmed · **Severity:** Medium · **Scenarios:** S3, S19 · **Account:** qa_user_03, qa_user_11
 - **Steps:** Add a subject at 67%; compare with the on-page Grade Reference table.
 - **Expected:** Same result. **Actual:** Saved **D+ (1.3)**; table says 60–69% = **D (1.0)** and has no D+.
 - **Reproduced:** Yes (subject 4 in S3; 67% and 69.99% in S19).
-- **File/line:** Table [gpa/dash.php:490-500](../gpa/dash.php#L490-L500); preview [gpa/dash.php:544](../gpa/dash.php#L544). Server mapping is in code not reviewed (C-03).
+- **File/line:** Table [gpa/dash.php:490-500](../gpa/dash.php#L490-L500); preview [gpa/dash.php:544](../gpa/dash.php#L544). Server mapping: [gpa/config.example.php:46](../gpa/config.example.php#L46) (≥ 67 → 1.3 points) and [gpa/config.example.php:71](../gpa/config.example.php#L71) (≥ 67 → `'D+'`).
 
 ### F-26 — Displayed percentage contradicts the letter
 - **Status:** Confirmed · **Severity:** Low · **Scenario:** S19 · **Account:** qa_user_11
@@ -320,7 +329,7 @@ Which grading rules are correct is **unverified** (U-01). These failures are int
 - **Steps:** Type grades 5–1 (watch the preview), then save each.
 - **Expected:** Same labels. **Actual:** Preview/reference "Jeles (5)", "Jó (4)" …; saved "A", "B", "C", "D", "Fail".
 - **Reproduced:** Yes (subjects 7–11).
-- **File/line:** Preview [gpa/dash.php:532-539](../gpa/dash.php#L532-L539); saved labels from code not reviewed (C-03).
+- **File/line:** Preview [gpa/dash.php:532-539](../gpa/dash.php#L532-L539); saved labels [gpa/config.example.php:53-58](../gpa/config.example.php#L53-L58) return `'A '` … `'D '` (with a trailing space) and `'Fail (1)'`. `'Fail (1)'` is 8 characters but `letter_grade` is `varchar(5)` (`gradeiq_sanitized.sql` line 65), which is why "Fail" was displayed.
 
 ### F-17 — Hungarian reference text broken
 - **Status:** Confirmed · **Severity:** Low · **Scenario:** S4
@@ -360,17 +369,26 @@ Which grading rules are correct is **unverified** (U-01). These failures are int
 |---|---|---|---|
 | S-10 | No CSRF protection on any form | No token fields in `dash.php` or `settings.php` forms | A page on another origin submitting a form to the app for a logged-in test user |
 | S-11 | Help text describes features the app lacks | `about.html`/`guide.html` mention percentage and letter-grade systems and grading weights; Settings offers only US 4.0 and Hungarian 5.0 | Owner decision on intended features |
-| C-01 | Cause of F-23: the database connection uses a 3-byte character set, while the tables are `utf8mb4` | Accents and Chinese kept; emoji (4-byte) lost | Checking the connection setup in `config.php` (owner permission required) |
-| C-02 | Cause of F-25's readable cookie: PHP's `session.cookie_httponly` is off | Cookie readable in JavaScript; no setting in the reviewed files | Checking `php.ini` or `config.php` |
-| C-03 | Server-side grade mapping lives in `config.php` | `percentToPoints`, `percentToLetter`, `calcGPA`, `neededGrade` are called but not defined in reviewed files | Owner permission to review that code |
+| S-12 | "Needed %" uses a straight-line conversion that contradicts the US scale | `neededGrade` turns needed points into a percentage with points × 25, capped at 0–100 ([gpa/config.example.php:98](../gpa/config.example.php#L98)), but the app's own scale isn't linear ([gpa/config.example.php:37-48](../gpa/config.example.php#L37-L48)). Arithmetic: needing 3.00 points would show "75%", which the same scale grades as C (2.0 points, line 44). Consistent with S6, where 3.76 needed points showed "approximately 94%" (3.76 × 25). The 100% cap explains the impossible-target message (U-02). | A browser test where the needed points come to about 3.0 |
+| S-13 | Disabled login-bypass code left in `requireLogin` | [gpa/config.example.php:102-106](../gpa/config.example.php#L102-L106): a `dev` URL parameter would set `user_id` 1 without a password. It is switched off because `false & isset(...)` is always false (`&` binds tighter than `&&`). If `false` were changed, anyone knowing the value could log in as user 1. | **Owner decision, 2026-10-31: intentional, not a failure.** The bypass is a deliberate developer shortcut and is switched off (`false &`) in both files. Note for later: remove or keep it disabled before any deployment outside the owner's machine. |
+| S-14 | Database connection errors shown to visitors | [gpa/config.example.php:21](../gpa/config.example.php#L21) prints `$e->getMessage()`, which can include the host and username | Stopping MariaDB and loading a page (not done) |
+| <span style="color:green">✅ S-15</span> | <span style="color:green">Inconsistent session key (RESOLVED 2026-10-31)</span> | The bypass set `$_SESSION['user_name']` ([gpa/config.example.php:104](../gpa/config.example.php#L104)); pages read `username`. Same naming mix-up as F-07. | <span style="color:green">**Resolved:** line 104 now uses `username`; confirmed by code reading. See `docs/FIXED_RECORDED.md`.</span> |
+| C-02 | Cause of F-25's readable cookie: PHP's `session.cookie_httponly` is off | Cookie readable in JavaScript; `session_start()` is called with no cookie options ([gpa/config.example.php:2](../gpa/config.example.php#L2)), so the PHP default applies | Checking `php.ini` |
+
+### Causes confirmed by code (`config.example.php`)
+
+| ID | Cause | Code | Explains |
+|---|---|---|---|
+| C-01 | The database connection uses `charset=utf8` (3-byte in MariaDB) while the tables are `utf8mb4` | [gpa/config.example.php:15](../gpa/config.example.php#L15) | F-23 (emoji → "????") |
+| C-03 | Server-side grade mapping and GPA formulas live in the config file | `percentToPoints` [lines 27-49](../gpa/config.example.php#L27-L49), `percentToLetter` [lines 52-74](../gpa/config.example.php#L52-L74), `calcGPA` [lines 76-83](../gpa/config.example.php#L76-L83), `neededGrade` [lines 85-99](../gpa/config.example.php#L85-L99) | F-13, F-15, F-16, U-01 – U-03, S-12 |
 
 ## Unverified
 
 | ID | Item | What was observed | Why unverified |
 |---|---|---|---|
-| U-01 | US and Hungarian grade scales, points, rounding | US: 97+ A+ 4.0 … 67 D+ 1.3, 60 D 1.0, <60 F. Hungarian 3.5 → 3 points | No official institutional grading policy provided |
-| U-02 | "What you need" prediction | Always assumes 15 remaining credits ([gpa/dash.php:333](../gpa/dash.php#L333), [gpa/dash.php:455](../gpa/dash.php#L455)); says "approximately 100%" when the target is unreachable | No specification of the intended formula |
-| U-03 | Weighted GPA formula | Shown GPA always matched (credits × points) ÷ credits | Formula matches the Guide, but the rules feeding it are U-01 |
+| U-01 | US and Hungarian grade scales, points, rounding | US: 97+ A+ 4.0 … 67 D+ 1.3, 60 D 1.0, <60 F. Hungarian 3.5 → 3 points, because fractional grades are rounded down ([gpa/config.example.php:30-34](../gpa/config.example.php#L30-L34)) | No official institutional grading policy provided |
+| U-02 | "What you need" prediction | Always assumes 15 remaining credits ([gpa/dash.php:333](../gpa/dash.php#L333), [gpa/dash.php:455](../gpa/dash.php#L455)); says "approximately 100%" when the target is unreachable because the result is capped at 100% (US) or 5 (Hungarian) ([gpa/config.example.php:94-98](../gpa/config.example.php#L94-L98)). See also S-12. | No specification of the intended formula |
+| U-03 | Weighted GPA formula | Shown GPA always matched (credits × points) ÷ credits. Code confirms it divides by **all** credits, including failed courses, rounded to 2 decimals ([gpa/config.example.php:76-83](../gpa/config.example.php#L76-L83)) — not the Hungarian national STA, which excludes fails (see `docs/GradeRule-guide.md`) | Which formula GRADEIQ *should* use is an owner decision; the rules feeding it are U-01 |
 | U-04 | Database state | Orphaned and cross-user records confirmed through the app; `grade_history` contents unknown | No direct database access |
 | U-05 | Real-device responsiveness | Measured in desktop Chrome frames | No real phone, tablet or Safari tested |
 | U-06 | Touch target size | Many nav links under 24 px tall (e.g. "Home" 40×18) | Not a full accessibility audit; WCAG spacing exception not assessed |
@@ -386,7 +404,7 @@ The browser tool logged 503 for the first video request on each load and for a p
 |---|---|---|
 | Passed | 57 | P-01 – P-57 in `docs/TEST_PASSED.md` |
 | Failed — confirmed | 32 | F-01 – F-32 |
-| Suspected | 2 findings + 3 causes | S-10, S-11; C-01 – C-03 |
+| Suspected | 4 findings + 1 cause | S-10, S-11, S-12, S-14; C-02 (C-01 and C-03 confirmed by code; S-13 intentional per owner; S-15 resolved) |
 | Unverified | 7 | U-01 – U-07 |
 | Blocked | 0 | — |
 | Not tested | — | Real devices and Safari/Mac; touch and pinch-zoom; full accessibility audit; CSRF (S-10); direct database checks; email verification (doesn't exist in the code) |
@@ -401,7 +419,7 @@ This report does not claim every bug has been found.
 
 **Recommended change (not made):** In [gpa/settings.php:54-56](../gpa/settings.php#L54-L56), handle the current, new and confirm passwords the same way login ([gpa/login.php:6](../gpa/login.php#L6)) and registration ([gpa/register.php:7](../gpa/register.php#L7)) do, by trimming them, so all three paths agree. The length check at line 62 then applies to the trimmed password.
 
-**Note:** this prevents new lockouts but does not unlock `qa_user_16`, whose stored password already contains spaces. Keep it, but treat it as unusable for login tests.
+**Note:** this prevents new lockouts but would not unlock accounts already affected. `qa_user_16` was unlocked separately on 2026-10-31: the owner stored a new password hash in phpMyAdmin. The F-24 bug itself is still unfixed.
 
 **Checks to verify the fix** (after approval, using a new synthetic user such as `qa_user_21` / `gradeiq-test-21@example.com` in `gradeiq_test`):
 1. `php -l gpa/settings.php` reports no syntax errors.

@@ -51,9 +51,9 @@ if (isset($_POST['save_account'])) {
 
 // ── HANDLE: password change ──
 if (isset($_POST['save_password'])) {
-    $current = $_POST['current_password'] ?? '';
-    $new     = $_POST['new_password']     ?? '';
-    $confirm = $_POST['confirm_password'] ?? '';
+    $current = trim($_POST['current_password'] ?? '');
+    $new     = trim($_POST['new_password']     ?? '');
+    $confirm = trim($_POST['confirm_password'] ?? '');
 
     if (!$current || !$new || !$confirm) {
         $error = 'Please fill in all password fields.';

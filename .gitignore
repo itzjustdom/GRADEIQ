@@ -3,6 +3,7 @@ gpa/config.php
 .env
 .env.*
 !.env.example
+gpa/config.example.php
 
 # Ignore database exports and backups, except the sanitized schema
 *.sql

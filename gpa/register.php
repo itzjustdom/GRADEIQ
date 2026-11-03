@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // log them in straight away
     $_SESSION['user_id']  = $userId;
-    $_SESSION['username'] = $user_Sname;
+    $_SESSION['username'] = $username;
     header('Location: dash.php');
     exit;
 }

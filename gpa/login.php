@@ -17,7 +17,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($user && password_verify($password, $user['password'])) {
         $_SESSION['user_id']  = $user['id'];
-        $_SESSION['username'] = $user['user_name'];
+        $_SESSION['username'] = $user['username'];
         header('Location: dash.php');
         exit;
     } else {
