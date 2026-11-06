@@ -15,7 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: login.html?error=email&side=register');
         exit;
     }
-    if (strlen($password) < 6) {
+    if (strlen($password) < 8) {
         header('Location: login.html?error=short&side=register');
         exit;
     }
@@ -40,7 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt = $db->prepare('INSERT INTO semesters (user_id, name) VALUES (?, ?)');
     $stmt->execute([$userId, 'Semester 1']);
 
-    // log them in straight away
+    // log them in straight away, with a new session ID
+    session_regenerate_id(false);
     $_SESSION['user_id']  = $userId;
     $_SESSION['username'] = $username;
     header('Location: dash.php');

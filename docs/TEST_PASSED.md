@@ -98,4 +98,23 @@ Only checks Claude actually ran and saw pass are listed. Failed, suspected and u
 
 ---
 
-**Total: 57 confirmed passes** (P-01 – P-57).
+## 7. Fix verifications (2026-10-31 – 2026-11-04)
+
+Checks run after fixes; full details in `docs/FIXED_RECORDED.md`.
+
+| ID | Fix | Check | Expected | Observed | Records |
+|---|---|---|---|---|---|
+| P-58 | F-24 | Settings: change password with edge spaces (current typed with spaces too); log in as typed, then without spaces, then with the old password | Both new forms work; old rejected | ✅ Dashboard, dashboard, rejected | qa_user_16 (restored to owner's password) |
+| P-59 | F-24 | Settings errors: wrong current, mismatch, too short once trimmed, only spaces, all empty | Correct message each | ✅ All five correct | qa_user_16 |
+| P-60 | F-24 | Register with edge spaces; log in with and without them; wrong password | Both work; wrong rejected | ✅ As expected | qa_user_21 (semester 33) |
+| P-61 | F-06 | Register a new user | Name in greeting, nav and Settings | ✅ "Welcome back, qa_user_22" | qa_user_22 (semester 34) |
+| P-62 | F-07 | Log out and log in; also existing `qa_user_01` and accented `qa_ügyfél_15` | Name shown everywhere | ✅ All three names shown, accents intact | qa_user_22, 01, 15 |
+| P-63 | S-15 | Read `config.example.php` line 104; search it for `user_name` | Uses `username`; none left | ✅ As expected (code reading; owner confirmed `config.php`) | — |
+| P-64 | F-25 A | Victim logs in carrying the attacker's session ID; attacker opens `dash.php` with the old ID | New ID issued; attacker sent to login | ✅ New ID; attacker → `login.html`; victim → dashboard | qa_user_22 |
+| P-65 | F-25 A | Register while carrying a planted session ID | New ID; old ID rejected | ✅ As expected; greeting `qa_user_23` | qa_user_23 |
+| P-66 | F-25 A | Chrome: session-ID hash before login, after login, after Log Out; replay old ID after logout | Changes twice; replay rejected | ✅ Changed twice; replay → `login.html` | qa_user_22 |
+| P-67 | F-25 B | Session cookie from every PHP page; `document.cookie` in Chrome | `HttpOnly`; not visible to scripts | ✅ `path=/; HttpOnly` on all five pages; `PHPSESSID` not visible on login, dashboard, Settings | qa_user_22 |
+| P-68 | F-25 | Log in, log out, then old session on `dash.php` | Cookie deleted with matching path; old session rejected | ✅ `Max-Age=0; path=/`; → `login.html` | qa_user_22 |
+| P-69 | CH-01 | Register and Settings with a 7-character password; existing account login | Both rejected; existing login works | ✅ `error=short`; "at least 8 characters"; dashboard | qa_user_22 |
+
+**Total: 69 confirmed passes** (P-01 – P-69).

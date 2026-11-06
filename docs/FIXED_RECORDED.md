@@ -4,6 +4,119 @@ One entry per resolved failure, newest first. Failure IDs match `docs/TEST_FAILU
 
 ---
 
+## F-25 — Session ID never changes; session cookie readable by scripts
+
+| | |
+|---|---|
+| **Status** | ✅ Resolved (both parts) |
+| **Date fixed** | 2026-11-04 |
+| **Fixed by** | Part A in `login.php`/`register.php`: Claude, at the owner's request. `logout.php` and part B in `config.php`: project owner. Verified by Claude. |
+| **Severity / area** | Medium · Security & account access |
+| **Original evidence** | Scenario S17 (session-ID hashes unchanged; cookie readable by JavaScript), `docs/TEST_FAILURES.md` |
+
+### The failure
+- **Part A — session fixation:** the session ID (`PHPSESSID`) stayed the same before login, after login, after switching user and after logout. **Owner's demo, 2026-11-04:** an Incognito "attacker" window copied its session ID into a normal "victim" window; the victim logged in as `qa_user_17`; the attacker window then opened `qa_user_17`'s dashboard **without a password**.
+- **Part B — no HttpOnly:** `document.cookie` showed `PHPSESSID`, and `session_get_cookie_params()` reported `httponly => false`, so any script on a page could read the session ticket.
+
+### Root cause (confirmed)
+- No new session ID was issued when a user logged in or registered (no `session_regenerate_id()`).
+- `logout.php` emptied the session on the server (`session_destroy()`) but left the cookie in the browser.
+- The session was started with PHP's defaults (`session_start()` with no options), where HttpOnly is off.
+
+### The fix
+
+**Part A — new ID at every login door, before `user_id` is stored** (owner chose `false`: the old, logged-out session is left for PHP to clean up, which avoids lost sessions on unstable connections; it stays harmless because it never held a login):
+
+```php
+// login.php — first line inside the success branch (line 19)
+session_regenerate_id(false);
+
+// register.php — just before $_SESSION['user_id'] is set (line 45)
+session_regenerate_id(false);
+```
+
+**Logout — also remove the browser's cookie, and start the session the same way as every page:**
+
+```php
+// logout.php
+require_once 'config.php';          // was: session_start();
+session_destroy();
+$params = session_get_cookie_params();
+setcookie(session_name(), '', time() - 3600, $params['path']);   // same path as the session cookie
+header('Location: login.php');
+```
+
+**Part B — HttpOnly set in the app's code, not in `php.ini`** (owner's reasoning: `php.ini` stays on the machine and isn't shipped; a code setting travels to the Mac and to any hosting server):
+
+```php
+// config.php line 2 (mirrored in config.example.php)
+// was: session_start();
+session_start(['cookie_httponly' => true]);
+```
+
+**Design rule adopted:** every PHP page loads `config.php`, so session settings live in **one place** (single source of truth).
+
+### Verification — 2026-11-04, `gradeiq_test`
+
+| # | Check | Result |
+|---|---|---|
+| 1 | `php -l` on `login.php`, `register.php`, `logout.php` | ✅ No syntax errors |
+| 2 | HTTP replay of the attack: victim logs in carrying the attacker's ID | ✅ Server issues a **new** ID |
+| 3 | Attacker opens `dash.php` with the old ID | ✅ Sent to `login.html` (before the fix: victim's dashboard) |
+| 4 | Victim uses the new ID | ✅ Dashboard (200) |
+| 5 | Register `qa_user_23` while carrying a planted ID | ✅ New ID issued; old ID sent to `login.html`; dashboard greets `qa_user_23` |
+| 6 | Chrome: session-ID hash before login → after login → after Log Out | ✅ Changed at login, changed again at logout |
+| 7 | Chrome: replay the old logged-in ID after logout, open `dash.php` | ✅ Sent to `login.html` |
+| 8 | `logout.php` response | ✅ Deletes the cookie: `expires=1970…; Max-Age=0; path=/` (matching path) |
+| 9 | Session cookie from `login.php`, `dash.php`, `settings.php`, `register.php`, `logout.php` | ✅ `path=/; HttpOnly` |
+| 10 | Chrome: `document.cookie` on login page, dashboard and Settings | ✅ `PHPSESSID` not visible |
+| 11 | Chrome: log in as `qa_user_22`, Settings, Log Out, then `dash.php` | ✅ Works; after logout sent to `login.html` |
+| 12 | Attack replay re-run after the HttpOnly and logout changes | ✅ Still passes |
+
+**Test records:** `qa_user_22` (logins only); **new** `qa_user_23` / `gradeiq-test-23@example.com` (registration test). Session IDs were compared only as short hashes; no IDs were recorded.
+
+### Not verified
+- Browsers other than Chrome.
+- `session.use_strict_mode` (rejecting session IDs the server didn't create) is **not** enabled — an optional extra layer, now a one-line addition to `config.php`'s `session_start([...])`.
+- `config.example.php` can't be syntax-checked because its placeholders (`'can'tsay'`, lines 5, 7, 8) contain an apostrophe; this doesn't affect `config.php`.
+
+### What we learned
+- The danger is a session ID that **survives login**: issue a new one at every place a user becomes logged in, before storing `user_id`.
+- `session_destroy()` empties the server side but leaves the browser's cookie; deleting a cookie needs `setcookie()` with a past expiry **and the same path**.
+- **Page scripts** (JavaScript in the browser) can read any cookie that isn't HttpOnly.
+- Security settings belong in the app's code, so they travel with it; reading a setting (`session_get_cookie_params()`) is not the same as setting it (`session_start([...])`).
+- A standalone test script doesn't load the app's settings; a misspelled variable (`$param`) passes `php -l`; when nothing responds, check Apache is running.
+
+---
+
+## CH-01 — Minimum password length raised from 6 to 8 characters
+
+| | |
+|---|---|
+| **Type** | Owner-requested change (not a test failure) |
+| **Date** | 2026-11-04 |
+| **Changed by** | Project owner; verified by Claude |
+
+### What changed
+All places that state or enforce the rule now agree on **8**:
+
+| Place | Now |
+|---|---|
+| [gpa/register.php:18](../gpa/register.php#L18) | `strlen($password) < 8` |
+| [gpa/settings.php:62-63](../gpa/settings.php#L62-L63) | `< 8`, "New password must be at least 8 characters." |
+| [gpa/settings.php:203](../gpa/settings.php#L203) | Placeholder "Min. 8 characters" |
+| [gpa/login.html:120](../gpa/login.html#L120) | "Password must be at least 8 characters." |
+
+### Verification — 2026-11-04
+| # | Check | Result |
+|---|---|---|
+| 1 | `php -l` on `register.php` and `settings.php` | ✅ No syntax errors |
+| 2 | Register with a 7-character password | ✅ `error=short` (rejected before any database call; nothing saved) |
+| 3 | Settings: change to a 7-character password (`qa_user_22`) | ✅ "New password must be at least 8 characters."; placeholder "Min. 8 characters" |
+| 4 | Existing account `qa_user_22` still logs in | ✅ Dashboard — login doesn't check length, so accounts with shorter passwords keep working |
+
+---
+
 ## S-15 — Inconsistent session key `user_name` vs `username`
 
 | | |

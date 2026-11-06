@@ -16,6 +16,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $user = $stmt->fetch();
 
     if ($user && password_verify($password, $user['password'])) {
+        // new session ID on login so an old (possibly planted) one can't be reused
+        session_regenerate_id(false);
         $_SESSION['user_id']  = $user['id'];
         $_SESSION['username'] = $user['username'];
         header('Location: dash.php');

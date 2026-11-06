@@ -59,8 +59,8 @@ if (isset($_POST['save_password'])) {
         $error = 'Please fill in all password fields.';
     } elseif (!password_verify($current, $user['password'])) {
         $error = 'Current password is incorrect.';
-    } elseif (strlen($new) < 6) {
-        $error = 'New password must be at least 6 characters.';
+    } elseif (strlen($new) < 8) {
+        $error = 'New password must be at least 8 characters.';
     } elseif ($new !== $confirm) {
         $error = 'New passwords do not match.';
     } else {
@@ -200,7 +200,7 @@ if (isset($_POST['save_credits'])) {
         <div class="form-row">
           <div class="form-group">
             <label>New Password</label>
-            <input type="password" name="new_password" placeholder="Min. 6 characters">
+            <input type="password" name="new_password" placeholder="Min. 8 characters">
           </div>
           <div class="form-group">
             <label>Confirm New</label>

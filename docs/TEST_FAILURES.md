@@ -59,7 +59,7 @@ All users use `gradeiq-test-NN@example.com` unless noted. Every record except su
 | Priority | ID | Finding | Status | Severity |
 |---|---|---|---|---|
 | **1 Security & account access** | <span style="color:green">✅ **F-24**</span> | <span style="color:green">Password set in Settings with surrounding spaces locks the account</span> | <span style="color:green">**Resolved 2026-10-31**</span> | High |
-| | F-25 | Session ID never changes; session cookie readable by scripts | Confirmed | Medium |
+| | <span style="color:green">✅ **F-25**</span> | <span style="color:green">Session ID never changes; session cookie readable by scripts</span> | <span style="color:green">**Resolved 2026-11-04**</span> | Medium |
 | | F-10 | A user can attach a subject to another user's semester | Confirmed | Medium |
 | | F-09 | Server accepts deleting the last semester, which the UI hides | Confirmed | Medium |
 | | S-10 | No CSRF protection on any form | Suspected | — |
@@ -115,7 +115,8 @@ Suspected causes and unverified items are listed after the confirmed failures.
 - **Reproduced:** Once, three login attempts.
 - **File/line:** [gpa/settings.php:54-56](../gpa/settings.php#L54-L56) reads the passwords untrimmed and [gpa/settings.php:67-69](../gpa/settings.php#L67-L69) stores the hash; [gpa/login.php:6](../gpa/login.php#L6) trims before `password_verify`. Registration also trims ([gpa/register.php:7](../gpa/register.php#L7)) and is unaffected.
 
-### F-25 — Session ID never changes; session cookie readable by scripts
+### <span style="color:green">✅ F-25 — Session ID never changes; session cookie readable by scripts (RESOLVED)</span>
+<span style="color:green">**Resolved 2026-11-04.** Fix and verification: see `docs/FIXED_RECORDED.md`.</span>
 - **Status:** Confirmed · **Severity:** Medium · **Scenario:** S17 · **Accounts:** qa_user_17, qa_user_18
 - **Steps:**
   1. Logged out, read a short hash of the `PHPSESSID` cookie from page JavaScript. (Only 4-byte hashes were compared; no values recorded.)
@@ -373,7 +374,7 @@ Which grading rules are correct is **unverified** (U-01). These failures are int
 | S-13 | Disabled login-bypass code left in `requireLogin` | [gpa/config.example.php:102-106](../gpa/config.example.php#L102-L106): a `dev` URL parameter would set `user_id` 1 without a password. It is switched off because `false & isset(...)` is always false (`&` binds tighter than `&&`). If `false` were changed, anyone knowing the value could log in as user 1. | **Owner decision, 2026-10-31: intentional, not a failure.** The bypass is a deliberate developer shortcut and is switched off (`false &`) in both files. Note for later: remove or keep it disabled before any deployment outside the owner's machine. |
 | S-14 | Database connection errors shown to visitors | [gpa/config.example.php:21](../gpa/config.example.php#L21) prints `$e->getMessage()`, which can include the host and username | Stopping MariaDB and loading a page (not done) |
 | <span style="color:green">✅ S-15</span> | <span style="color:green">Inconsistent session key (RESOLVED 2026-10-31)</span> | The bypass set `$_SESSION['user_name']` ([gpa/config.example.php:104](../gpa/config.example.php#L104)); pages read `username`. Same naming mix-up as F-07. | <span style="color:green">**Resolved:** line 104 now uses `username`; confirmed by code reading. See `docs/FIXED_RECORDED.md`.</span> |
-| C-02 | Cause of F-25's readable cookie: PHP's `session.cookie_httponly` is off | Cookie readable in JavaScript; `session_start()` is called with no cookie options ([gpa/config.example.php:2](../gpa/config.example.php#L2)), so the PHP default applies | Checking `php.ini` |
+| <span style="color:green">✅ C-02</span> | <span style="color:green">Cause of F-25's readable cookie: PHP's `session.cookie_httponly` is off (RESOLVED 2026-11-04)</span> | Confirmed: `session_get_cookie_params()` reported `httponly => false` with PHP's default. | <span style="color:green">**Resolved:** `session_start(['cookie_httponly' => true])` in `config.php` (line 2); all pages load it. See F-25 in `docs/FIXED_RECORDED.md`.</span> |
 
 ### Causes confirmed by code (`config.example.php`)
 
@@ -404,7 +405,7 @@ The browser tool logged 503 for the first video request on each load and for a p
 |---|---|---|
 | Passed | 57 | P-01 – P-57 in `docs/TEST_PASSED.md` |
 | Failed — confirmed | 32 | F-01 – F-32 |
-| Suspected | 4 findings + 1 cause | S-10, S-11, S-12, S-14; C-02 (C-01 and C-03 confirmed by code; S-13 intentional per owner; S-15 resolved) |
+| Suspected | 4 findings | S-10, S-11, S-12, S-14 (C-01 and C-03 confirmed by code; C-02 resolved with F-25; S-13 intentional per owner; S-15 resolved) |
 | Unverified | 7 | U-01 – U-07 |
 | Blocked | 0 | — |
 | Not tested | — | Real devices and Safari/Mac; touch and pinch-zoom; full accessibility audit; CSRF (S-10); direct database checks; email verification (doesn't exist in the code) |
