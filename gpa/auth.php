@@ -1,9 +1,6 @@
 <?php
 require_once 'config.php';
-if (!empty($_SESSION['user_id'])){
-  header('location: dash.php');
-  exit;
-}
+requireGuest();
 ?>
 <!DOCTYPE html>
 <html lang="en">

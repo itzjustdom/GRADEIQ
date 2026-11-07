@@ -25,17 +25,27 @@ After logging in, pressing Back showed the login page while the user was still l
 ### The fix
 **Rename:** `login.html` became `auth.php`. `login.php` stays as the separate form handler. 13 references in 7 files now point to `auth.php`, including the `requireLogin()` redirect (the owner changed `config.php` and `config.example.php`).
 
-**Guest guard at the top of `auth.php`:**
+**Guest guard:** a shared `requireGuest()` function, placed next to `requireLogin()` in `config.php` (mirrored in `config.example.php`), is called at the top of `auth.php`. The check was first written directly in `auth.php`, then moved into the function so the rule lives in one place:
+
+```php
+// config.php (mirrored in config.example.php)
+function requireGuest() {
+    if (!empty($_SESSION['user_id'])){
+        header('location: dash.php');
+        exit;
+    }
+}
+```
 
 ```php
 <?php
+// top of auth.php
 require_once 'config.php';
-if (!empty($_SESSION['user_id'])){
-  header('location: dash.php');
-  exit;
-}
+requireGuest();
 ?>
 ```
+
+`config.php` is ignored by git, so any new copy of the project must include this function, or `auth.php` will fail with a fatal error.
 
 **Restore handler in the script at the bottom of `auth.php`:**
 
@@ -63,15 +73,18 @@ window.addEventListener('pageshow', (event) => {
 | 8 | Logged-out Back to a restored form | ✅ One reload, no loop, form remains |
 | 9 | Back after logout, 2 runs | ✅ Server redirected; no private data shown |
 | 10 | `php -l` on `auth.php`, `login.php`, `register.php`, `logout.php` | ✅ No syntax errors |
+| 11 | After moving the check into `requireGuest()`: `php -l` on `auth.php` and `config.example.php`; request `auth.php` logged out and logged in | ✅ No syntax errors; form with no warnings; logged-in user redirected to `dash.php` |
+
+Checks 1–10 ran before the check moved into `requireGuest()`. Check 11 used direct HTTP requests, not Chrome.
 
 ### Not verified
+- The Back button in Chrome since the move to `requireGuest()` (the logic is unchanged)
 - Safari, Firefox, Edge and mobile browsers
 - JavaScript turned off
 - Why real-click logins were not restored from memory while the scripted login was
 
 ### Behaviour left as it is
 - A login sent while already logged in switches accounts (see P-49). It needs valid credentials, and the form is no longer normally reachable while logged in.
-- The guard lives only in `auth.php`. A shared `requireGuest()` function would only be worthwhile with more guest-only pages.
 
 ---
 
