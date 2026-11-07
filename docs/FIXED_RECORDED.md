@@ -4,6 +4,77 @@ One entry per resolved failure, newest first. Failure IDs match `docs/TEST_FAILU
 
 ---
 
+## F-33 — Logged-in user could return to the login page with Back
+
+| | |
+|---|---|
+| **Status** | ✅ Resolved in Chrome on Windows (other browsers not tested) |
+| **Date fixed** | Code finished 2026-11-06; full test 2026-11-07 |
+| **Fixed by** | Project owner, coached by Claude. Verified by Claude and the owner. |
+| **Severity / area** | Low · Core functionality (usability) |
+| **Original evidence** | Owner's report, 2026-11-06. First noted in U-07 as "login page doesn't detect a logged-in user". |
+
+### The failure
+After logging in, pressing Back showed the login page while the user was still logged in, and Forward returned to the dashboard. No private data was exposed.
+
+### Root cause (confirmed)
+- Nothing kept logged-in users off the login page. `requireLogin()` only guards in the other direction.
+- The login page was `login.html`, and Apache serves `.html` files without running PHP, so it could not check the session.
+- Chrome can restore a page from memory (the back/forward cache) without asking the server, so a server check alone does not always run. This happens only some of the time, even though `auth.php` sends `Cache-Control: no-store`.
+
+### The fix
+**Rename:** `login.html` became `auth.php`. `login.php` stays as the separate form handler. 13 references in 7 files now point to `auth.php`, including the `requireLogin()` redirect (the owner changed `config.php` and `config.example.php`).
+
+**Guest guard at the top of `auth.php`:**
+
+```php
+<?php
+require_once 'config.php';
+if (!empty($_SESSION['user_id'])){
+  header('location: dash.php');
+  exit;
+}
+?>
+```
+
+**Restore handler in the script at the bottom of `auth.php`:**
+
+```js
+window.addEventListener('pageshow', (event) => {
+  if(event.persisted){
+    location.reload();
+  }
+});
+```
+
+**How it behaves:** Back either reaches the server directly, or restores the page and reloads. Either way PHP redirects to `dash.php`, and that history entry becomes the dashboard. A second Back goes to the page before login, such as `index.html`.
+
+### Verification — 2026-11-07, `gradeiq_test`, Chrome 158 on Windows 11
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Back after a real-click login, 2 measured runs | ✅ Server redirected to `dash.php`; no page restored |
+| 2 | Back after a real-click registration (`qa_user_24`) | ✅ Server redirected to `dash.php`; no page restored |
+| 3 | Back after a scripted login | ✅ Restored from memory for 193 ms (4 frames), reloaded, ended on `dash.php` |
+| 4 | Owner's manual test with the real Back button | ✅ Ended on the dashboard; second Back went to `index.html` |
+| 5 | Second Back and Forward after registration | ✅ `index.html`, then `dash.php` |
+| 6 | Login links on all 4 public pages | ✅ Reach the form logged out and `dash.php` logged in |
+| 7 | 8 login and registration rejection requests; all 5 error messages | ✅ Correct redirect and message; no data created |
+| 8 | Logged-out Back to a restored form | ✅ One reload, no loop, form remains |
+| 9 | Back after logout, 2 runs | ✅ Server redirected; no private data shown |
+| 10 | `php -l` on `auth.php`, `login.php`, `register.php`, `logout.php` | ✅ No syntax errors |
+
+### Not verified
+- Safari, Firefox, Edge and mobile browsers
+- JavaScript turned off
+- Why real-click logins were not restored from memory while the scripted login was
+
+### Behaviour left as it is
+- A login sent while already logged in switches accounts (see P-49). It needs valid credentials, and the form is no longer normally reachable while logged in.
+- The guard lives only in `auth.php`. A shared `requireGuest()` function would only be worthwhile with more guest-only pages.
+
+---
+
 ## F-25 — Session ID never changes; session cookie readable by scripts
 
 | | |

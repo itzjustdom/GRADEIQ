@@ -1,3 +1,10 @@
+<?php
+require_once 'config.php';
+if (!empty($_SESSION['user_id'])){
+  header('location: dash.php');
+  exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -103,7 +110,7 @@
       formBox.classList.remove('active'); 
     }
 
-// Replace your existing error script at the bottom of login.html with this
+// Replace your existing error script at the bottom of auth.php with this
 const params = new URLSearchParams(window.location.search);
 const error  = params.get('error');
 const side   = params.get('side');
@@ -134,6 +141,12 @@ if (error && messages[error]) {
     document.body.appendChild(div);
     setTimeout(() => div.remove(), 4000);
 }
+
+  window.addEventListener('pageshow', (event) => {
+    if(event.persisted){
+      location.reload();
+    }
+  });
   </script>
 
  </body>

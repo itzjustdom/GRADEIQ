@@ -8,15 +8,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // basic validation
     if (!$username || !$email || !$password) {
-        header('Location: login.html?error=empty&side=register');
+        header('Location: auth.php?error=empty&side=register');
         exit;
     }
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        header('Location: login.html?error=email&side=register');
+        header('Location: auth.php?error=email&side=register');
         exit;
     }
     if (strlen($password) < 8) {
-        header('Location: login.html?error=short&side=register');
+        header('Location: auth.php?error=short&side=register');
         exit;
     }
 
@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $stmt = $db->prepare('SELECT id FROM users WHERE username = ? OR email = ?');
     $stmt->execute([$username, $email]);
     if ($stmt->fetch()) {
-        header('Location: login.html?error=exists&side=register');
+        header('Location: auth.php?error=exists&side=register');
         exit;
     }
 
@@ -48,5 +48,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
-header('Location: login.html');
+header('Location: auth.php');
 exit;

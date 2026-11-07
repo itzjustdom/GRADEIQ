@@ -86,6 +86,7 @@ All users use `gradeiq-test-NN@example.com` unless noted. Every record except su
 | | F-04 | Dead placeholder links (incl. "Forgot password?") | Confirmed | Low–Medium |
 | | F-05 | "Remember me" does nothing | Confirmed | Low |
 | | <span style="color:green">✅ **S-15**</span> | <span style="color:green">Inconsistent session key `user_name` vs `username`</span> | <span style="color:green">**Resolved 2026-10-31**</span> | Low |
+| | <span style="color:green">✅ **F-33**</span> | <span style="color:green">Logged-in user could return to the login page with Back</span> | <span style="color:green">**Resolved 2026-11-07**</span> | Low |
 | **4 Grades & GPA display** | F-15 | Hungarian failing grade styled as a top grade | Confirmed | Medium |
 | | F-13 | US reference table contradicts the saved grade | Confirmed | Medium |
 | | F-26 | Displayed percentage contradicts the letter | Confirmed | Low |
@@ -300,6 +301,15 @@ Responsiveness was measured by loading each page in a fixed-width frame in deskt
 - **Reproduced:** Yes.
 - **File/line:** [gpa/login.html:56](../gpa/login.html#L56); [gpa/login.php](../gpa/login.php) (no handling).
 
+### <span style="color:green">✅ F-33 — Logged-in user could return to the login page with Back (RESOLVED)</span>
+<span style="color:green">**Resolved 2026-11-07 in Chrome on Windows.** Fix and verification: see `docs/FIXED_RECORDED.md`.</span>
+- **Status:** Confirmed · **Severity:** Low · **Found by:** project owner, 2026-11-06 · **Accounts:** qa_user_16, qa_user_24
+- **Steps:** Log in; press Back.
+- **Expected:** A logged-in user goes to the dashboard. **Actual:** The login page was shown while still logged in.
+- **Reproduced:** Yes.
+- **File/line:** `gpa/login.html` (no session check; since renamed to [gpa/auth.php](../gpa/auth.php)).
+- **Note:** `login.html` became `auth.php` with this fix. Older entries in this report keep the name and line numbers from when they were tested.
+
 ## 4. Grades and GPA display — confirmed
 
 Which grading rules are correct is **unverified** (U-01). These failures are internal contradictions or display errors, not judgements about the rules.
@@ -393,7 +403,7 @@ Which grading rules are correct is **unverified** (U-01). These failures are int
 | U-04 | Database state | Orphaned and cross-user records confirmed through the app; `grade_history` contents unknown | No direct database access |
 | U-05 | Real-device responsiveness | Measured in desktop Chrome frames | No real phone, tablet or Safari tested |
 | U-06 | Touch target size | Many nav links under 24 px tall (e.g. "Home" 40×18) | Not a full accessibility audit; WCAG spacing exception not assessed |
-| U-07 | Behaviour with no defined expectation | Parallel duplicate requests create duplicates (subjects 39/40; semesters 22/23); long names cut silently (semester 50, subject 255 chars); empty subject name ignored with no message; non-numeric grade → 0%, target → 0.00, credits → 1; GPA is per semester while the Guide says "cumulative"; after editing from another semester you land on that semester; login page doesn't detect a logged-in user; usernames accept any characters (shown safely) | No specification |
+| U-07 | Behaviour with no defined expectation | Parallel duplicate requests create duplicates (subjects 39/40; semesters 22/23); long names cut silently (semester 50, subject 255 chars); empty subject name ignored with no message; non-numeric grade → 0%, target → 0.00, credits → 1; GPA is per semester while the Guide says "cumulative"; after editing from another semester you land on that semester; login page didn't detect a logged-in user (became F-33, resolved 2026-11-07); usernames accept any characters (shown safely) | No specification |
 
 ## Not a failure — video `noon.mp4` "503" (confirmed)
 
@@ -403,8 +413,8 @@ The browser tool logged 503 for the first video request on each load and for a p
 
 | Result | Count | Notes |
 |---|---|---|
-| Passed | 57 | P-01 – P-57 in `docs/TEST_PASSED.md` |
-| Failed — confirmed | 32 | F-01 – F-32 |
+| Passed | 77 | P-01 – P-77 in `docs/TEST_PASSED.md` |
+| Failed — confirmed | 33 | F-01 – F-33 (resolved ones marked in green) |
 | Suspected | 4 findings | S-10, S-11, S-12, S-14 (C-01 and C-03 confirmed by code; C-02 resolved with F-25; S-13 intentional per owner; S-15 resolved) |
 | Unverified | 7 | U-01 – U-07 |
 | Blocked | 0 | — |

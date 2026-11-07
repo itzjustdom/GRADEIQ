@@ -6,7 +6,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $password = trim($_POST['password'] ?? '');
 
     if (!$username || !$password) {
-        header('Location: login.html?error=empty');
+        header('Location: auth.php?error=empty');
         exit;
     }
 
@@ -24,11 +24,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     } else {
         // wrong credentials — go back to login page with error flag
-        header('Location: login.html?error=invalid');
+        header('Location: auth.php?error=invalid');
         exit;
     }
 }
 
-// if someone visits login.php directly, send them to the html page
-header('Location: login.html');
+// if someone visits login.php directly, send them to the authentication page: auth.php
+header('Location: auth.php');
 exit;

@@ -98,9 +98,9 @@ Only checks Claude actually ran and saw pass are listed. Failed, suspected and u
 
 ---
 
-## 7. Fix verifications (2026-10-31 – 2026-11-04)
+## 7. Fix verifications (2026-10-31 – 2026-11-07)
 
-Checks run after fixes; full details in `docs/FIXED_RECORDED.md`.
+Checks run after fixes; full details in `docs/FIXED_RECORDED.md`. `login.html` became `auth.php` with F-33, so rows before P-70 keep the name used when they were tested.
 
 | ID | Fix | Check | Expected | Observed | Records |
 |---|---|---|---|---|---|
@@ -116,5 +116,13 @@ Checks run after fixes; full details in `docs/FIXED_RECORDED.md`.
 | P-67 | F-25 B | Session cookie from every PHP page; `document.cookie` in Chrome | `HttpOnly`; not visible to scripts | ✅ `path=/; HttpOnly` on all five pages; `PHPSESSID` not visible on login, dashboard, Settings | qa_user_22 |
 | P-68 | F-25 | Log in, log out, then old session on `dash.php` | Cookie deleted with matching path; old session rejected | ✅ `Max-Age=0; path=/`; → `login.html` | qa_user_22 |
 | P-69 | CH-01 | Register and Settings with a 7-character password; existing account login | Both rejected; existing login works | ✅ `error=short`; "at least 8 characters"; dashboard | qa_user_22 |
+| P-70 | F-33 | Log in with a real click; use Chrome's Back command, and `history.back()` | Ends on the dashboard | ✅ Server redirected to `dash.php` in both; no page restored | qa_user_16, 24 |
+| P-71 | F-33 | Register with real clicks; Back; Back again; Forward | Dashboard, previous page, dashboard | ✅ `dash.php`, `index.html`, `dash.php` | qa_user_24 |
+| P-72 | F-33 | Scripted login; `history.back()` so Chrome restores the page from memory | Page reloads; ends on the dashboard | ✅ Restored for 193 ms (4 frames), then `dash.php` | qa_user_24 |
+| P-73 | F-33 | Open `auth.php`, and follow the Login link on all 4 public pages, logged in and logged out | Logged in → dashboard; logged out → form | ✅ As expected; Index link clicked for real, others followed by script | qa_user_24 |
+| P-74 | F-33 | Send 8 bad login and registration requests; show all 5 error messages | Correct `error=` value and message; no account created | ✅ All correct; Register side opens for register errors | — |
+| P-75 | F-33 | Logged out: open `dash.php`, `settings.php`, `login.php`, `register.php`; click Log Out | All end on `auth.php` | ✅ As expected | qa_user_24 |
+| P-76 | F-33 | Logged out: leave `auth.php` for Home; press Back | Form returns; no reload loop | ✅ Restored from memory, reloaded once, form remains | — |
+| P-77 | F-33 | Click Log Out; press Back; 2 runs | No private data | ✅ Server redirected to `auth.php` both times | qa_user_24 |
 
-**Total: 69 confirmed passes** (P-01 – P-69).
+**Total: 77 confirmed passes** (P-01 – P-77).
