@@ -8,6 +8,7 @@ gpa/config.example.php
 # Ignore database exports and backups, except the sanitized schema
 *.sql
 !gradeiq_sanitized.sql
+!gradeiq_schema.sql
 *.zip
 
 # Local-only test account list for the gradeiq_test database
