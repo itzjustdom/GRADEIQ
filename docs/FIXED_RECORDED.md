@@ -4,6 +4,53 @@ One entry per resolved failure, newest first. Failure IDs match `docs/TEST_FAILU
 
 ---
 
+## F-10 — A user could attach a subject to another user's semester
+
+| | |
+|---|---|
+| **Status** | ✅ Resolved |
+| **Date fixed** | 2026-11-07 |
+| **Fixed by** | Project owner, coached by Claude. Verified by Claude. |
+| **Severity / area** | Medium · Security & account access |
+| **Original evidence** | Scenario S7, `docs/TEST_FAILURES.md` |
+
+### The failure
+`qa_user_08` sent an Add Subject request with `semester_id=11`, a semester owned by `qa_user_07`. Subject 21 was saved under semester 11. `qa_user_08` could see it under a blank heading. `qa_user_07` did not see it, and their data was unchanged, so nothing leaked.
+
+### Root cause (confirmed)
+The semester ID comes from a hidden form field, so the browser sends it and a user can change it. Add Subject saved that value without checking who owned the semester. Delete and Edit were already protected by `AND user_id = ?` in their `WHERE`, but an `INSERT` has no `WHERE`, so it needed a separate check first. This is a form of IDOR (insecure direct object reference).
+
+### The fix
+Before saving, `dash.php` asks the `semesters` table whether the semester belongs to the logged-in user. The subject is only saved if there is a name **and** a matching row:
+
+```php
+// dash.php, Add Subject block
+$stmt = $db -> prepare('SELECT id FROM semesters WHERE id = ? AND user_id = ?');
+$stmt -> execute([$semId, $userId]);
+$ownSemester = $stmt -> fetch();
+if ($subName && $ownSemester) {
+    // INSERT INTO subjects ... (unchanged)
+}
+```
+
+### Verification — 2026-11-07, `gradeiq_test`
+
+| # | Check | Result |
+|---|---|---|
+| 1 | `php -l gpa/dash.php` | ✅ No syntax errors |
+| 2 | `qa_user_08` adds a subject to `qa_user_07`'s semester 11 | ✅ Nothing saved |
+| 3 | `qa_user_08` adds a subject to a semester that doesn't exist | ✅ Nothing saved |
+| 4 | `qa_user_08` adds a subject to their own semester 12 | ✅ Saved ("QA F10 normal") |
+| 5 | `qa_user_07`'s semester 11 page before and after | ✅ Identical |
+
+Results were checked through the app's pages, not by reading the database directly.
+
+### Left as it is
+- The rejection is silent: the page reloads with no message. An error message is planned as PL-03 in `docs/PLANS.md`.
+- Subject 21 from the original test remains as test data.
+
+---
+
 ## F-33 — Logged-in user could return to the login page with Back
 
 | | |

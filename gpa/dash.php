@@ -40,10 +40,15 @@ if (isset($_POST['add_subject'])) {
                : min(100, max(0, (float)($_POST['grade_pct'] ?? 0)));
     $points  = percentToPoints($pct, $gradingSystem);
     $letter  = percentToLetter($pct, $gradingSystem);
-    if ($subName) {
+    $stmt = $db -> prepare('SELECT id FROM semesters WHERE id = ? AND user_id = ?');
+    $stmt -> execute([$semId, $userId]);
+    $ownSemester = $stmt -> fetch();
+    if ($subName && $ownSemester) {
         $stmt = $db->prepare('INSERT INTO subjects (user_id,semester_id,name,credits,grade_pct,letter_grade,grade_points) VALUES (?,?,?,?,?,?,?)');
         $stmt->execute([$userId, $semId, $subName, $credits, $pct, $letter, $points]);
     }
+header('Location: dash.php?sem='.$semId);
+exit;
 }
 
 // Delete subject

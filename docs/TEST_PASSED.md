@@ -124,5 +124,9 @@ Checks run after fixes; full details in `docs/FIXED_RECORDED.md`. `login.html` b
 | P-75 | F-33 | Logged out: open `dash.php`, `settings.php`, `login.php`, `register.php`; click Log Out | All end on `auth.php` | ✅ As expected | qa_user_24 |
 | P-76 | F-33 | Logged out: leave `auth.php` for Home; press Back | Form returns; no reload loop | ✅ Restored from memory, reloaded once, form remains | — |
 | P-77 | F-33 | Click Log Out; press Back; 2 runs | No private data | ✅ Server redirected to `auth.php` both times | qa_user_24 |
+| P-78 | F-10 | As qa_user_08, send Add Subject with `semester_id=11` (qa_user_07's semester) | Nothing saved | ✅ Subject not shown to qa_user_08 in semesters 11 or 12 | qa_user_07, 08 |
+| P-79 | F-10 | As qa_user_08, send Add Subject for semester 999999, which doesn't exist | Nothing saved | ✅ Subject not shown | qa_user_08 |
+| P-80 | F-10 | As qa_user_08, add a subject to their own semester | Saved | ✅ "QA F10 normal" shown in semester 12 | qa_user_08; semester 12 |
+| P-81 | F-10 | Compare qa_user_07's semester 11 page before and after the attack | Unchanged | ✅ Identical page hash; no attack text | qa_user_07; semester 11 |
 
-**Total: 77 confirmed passes** (P-01 – P-77).
+**Total: 81 confirmed passes** (P-01 – P-81).

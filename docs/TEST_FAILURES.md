@@ -60,7 +60,7 @@ All users use `gradeiq-test-NN@example.com` unless noted. Every record except su
 |---|---|---|---|---|
 | **1 Security & account access** | <span style="color:green">✅ **F-24**</span> | <span style="color:green">Password set in Settings with surrounding spaces locks the account</span> | <span style="color:green">**Resolved 2026-10-31**</span> | High |
 | | <span style="color:green">✅ **F-25**</span> | <span style="color:green">Session ID never changes; session cookie readable by scripts</span> | <span style="color:green">**Resolved 2026-11-04**</span> | Medium |
-| | F-10 | A user can attach a subject to another user's semester | Confirmed | Medium |
+| | <span style="color:green">✅ **F-10**</span> | <span style="color:green">A user can attach a subject to another user's semester</span> | <span style="color:green">**Resolved 2026-11-07**</span> | Medium |
 | | F-09 | Server accepts deleting the last semester, which the UI hides | Confirmed | Medium |
 | | S-10 | No CSRF protection on any form | Suspected | — |
 | | S-13 | Disabled login-bypass code in `requireLogin` | **Not a failure — intentional** (owner decision, 2026-10-31) | — |
@@ -75,6 +75,7 @@ All users use `gradeiq-test-NN@example.com` unless noted. Every record except su
 | | F-18 | Blank semester names accepted | Confirmed | Low |
 | | F-20 | Credits above 10 accepted | Confirmed | Low |
 | | F-23 | Emoji saved as "????" | Confirmed | Low |
+| | F-34 | Saving a form leaves old pages in history: Back and resubmission repeat or undo saves (dashboard and Settings) | Confirmed; **next fix** | High (provisional) |
 | **3 Core functionality** | F-27 | Dashboard unusable on phones | Confirmed | Critical |
 | | F-28 | Dashboard cut off on tablets | Confirmed | High |
 | | F-29 | Landing page: Login hidden; page can't scroll on phones | Confirmed | High |
@@ -99,6 +100,8 @@ All users use `gradeiq-test-NN@example.com` unless noted. Every record except su
 | | S-11 | Help text describes features the app lacks | Suspected | — |
 
 Suspected causes and unverified items are listed after the confirmed failures.
+
+**Fix order (owner decision, 2026-11-07):** F-34 is next.
 
 ---
 
@@ -127,7 +130,8 @@ Suspected causes and unverified items are listed after the confirmed failures.
 - **Reproduced:** Four comparisons.
 - **File/line:** No `session_regenerate_id()` at [gpa/login.php:18-21](../gpa/login.php#L18-L21) or [gpa/register.php:44-46](../gpa/register.php#L44-L46); [gpa/logout.php:2-4](../gpa/logout.php#L2-L4) destroys the session data but keeps the cookie. [gpa/config.example.php:2](../gpa/config.example.php#L2) calls `session_start()` with no cookie options, so HttpOnly depends on PHP settings — see C-02.
 
-### F-10 — A user can attach a subject to another user's semester
+### <span style="color:green">✅ F-10 — A user can attach a subject to another user's semester (RESOLVED)</span>
+<span style="color:green">**Resolved 2026-11-07.** Fix and verification: see `docs/FIXED_RECORDED.md`.</span>
 - **Status:** Confirmed · **Severity:** Medium · **Scenario:** S7 · **Accounts:** qa_user_07 (owner), qa_user_08
 - **Steps:**
   1. As qa_user_07, note semester ID 11.
@@ -221,6 +225,50 @@ Suspected causes and unverified items are listed after the confirmed failures.
 - **Expected:** Name kept. **Actual:** "QA ???? Reading" (subject 44). Accents and Chinese characters were kept.
 - **Reproduced:** Once.
 - **File/line:** [gpa/config.example.php:15](../gpa/config.example.php#L15) — the connection uses `charset=utf8`, MariaDB's 3-byte character set, which can't store emoji; the tables are `utf8mb4`. Cause C-01, confirmed in the sanitized copy.
+
+### F-34 — Saving a form leaves old pages in history: Back and resubmission repeat or undo saves
+- **Status:** Confirmed · **Severity:** High (provisional: it can silently change a password, create duplicates, undo edits and lose a new subject) · **Found by:** project owner, 2026-11-07 and 2026-11-08 · **Tested:** 2026-11-08, Chrome 158 on Windows, `gradeiq_test`, `qa_user_24`
+- **Fixed as one problem** (owner decision, 2026-11-08). Every item below shares the same cause.
+
+**Cause (confirmed by code and tests):**
+- No form on `dash.php` or `settings.php` redirects after saving. The server saves, then sends the result page directly, so every save becomes its own history entry. Pressing Back can land on an earlier save, and resubmitting sends it again.
+- `dash.php` takes the active semester from the submitted form (`$_POST['semester_id']`) when the address has no `?sem=`. After some saves, the page shows a different semester than the user expects.
+- After an edit is saved, the address keeps `edit=<id>`, so the edit form stays open and each further save adds another history entry.
+
+**Where:** [gpa/dash.php:20-76](../gpa/dash.php#L20-L76) (every form handler), [gpa/dash.php:83](../gpa/dash.php#L83) (active semester), [gpa/settings.php:16-81](../gpa/settings.php#L16-L81) (every form handler).
+
+**What was tested** (results through the app's pages; "resubmitted" means the earlier save's exact request was sent again, which is what Chrome's OK button on the resubmission prompt does):
+
+| # | Form or action | What happens | Result |
+|---|---|---|---|
+| 1 | Back after **one** save | Back goes to the page before the save | ✅ Fetched fresh; the new subject was shown |
+| 2 | Back after **two** saves in a row | Back lands on the first save | ❌ Chrome shows "Confirm Form Resubmission" |
+| 3 | Add Subject, resubmitted | Saves the same subject again | ❌ Duplicate created (NAV-B twice) |
+| 4 | Edit Subject, resubmitted | Restores the older values | ❌ Credits saved as 8 went back to 6 |
+| 5 | Edit form after Back | The table showed 8 credits; the edit field showed 6 | ❌ Chrome refills the field with the earlier value. Saving would overwrite 8 with 6. |
+| 6 | Edit form after Save | The edit form stays open (`edit=` stays in the address) | ❌ Each further save adds a history entry |
+| 7 | Set Target GPA, resubmitted | Restores the older target | ❌ 3.8 went back to 3.2 |
+| 8 | Add Semester, resubmitted | Adds the semester again | ❌ Duplicate semester created |
+| 9 | Add Semester | Page stays on the previous semester | ❌ The next subject goes into the old semester, not the new one |
+| 10 | Delete Semester, then Add Subject from that page | The Add form still points at the deleted semester | ❌ Subject silently not saved (the F-10 check rejects it). Same cause as F-21. |
+| 11 | Delete Subject, resubmitted | Nothing more is deleted | ✅ Harmless; an Edit link to the deleted subject opens no form |
+| 12 | Settings → Default Credits, resubmitted | Restores the older value | ❌ 6 went back to 4 |
+| 13 | Settings → Default Credits field after Back | Field showed 4; the server sent 6 | ❌ Same refill as #5 |
+| 14 | Settings → Grading System, resubmitted | Restores the older system | ❌ US went back to Hungarian |
+| 15 | Settings → Account Details, resubmitted | Restores the older username | ❌ `qa_user_24` became `qa_user_24_nav` again |
+| 16 | Settings → Change Password, resubmitted | Repeats the earlier password change | ❌ The password silently changed back to the earlier one, so the latest password stopped working |
+| 17 | Add Subject rejected (semester not the user's), after the first redirect was added | Redirects to `dash.php?sem=<the requested ID>` | ❌ Lands on an empty page for someone else's semester ID. No data is shown, but the user should go to plain `dash.php` when the semester isn't theirs (owner decision, 2026-11-08). |
+
+**Progress (2026-11-08):** Add Subject now redirects to `dash.php?sem=<id>` after saving. Tested: no resubmission prompt after two adds and Back twice, Refresh creates no duplicate, and a rejected request saves nothing. Still to do: #17, and every other form on the dashboard and Settings.
+
+**Owner's sessions (`access.log`, 2026-11-07 and 2026-11-08):** after a resubmission the dashboard page grew by about one subject's size, which matches #3. The owner also saw old credits after Back, which matches #4 and #5. Whether a subject the owner added was really missing is **not reproduced**; #9 and #10 are the likely explanations.
+
+**Not tested:**
+- Clicking Chrome's real OK button on the resubmission prompt. The same request was sent from a separate session instead, because the prompt is a browser dialog that blocks the test tools.
+- Pressing Refresh on a resubmission page. This is expected to resend the form too.
+- Typing values by hand (fields were filled by script), Safari, Firefox, Edge and phones.
+
+**Test data:** `qa_user_24` subjects 75–77 (NAV-A at 6 credits, NAV-B, NAV-C; duplicate 78 deleted), semester 37 "NAV Sem 2", two semesters named "NAV Sem R", and semester 38 (created and deleted). Settings, username and password were restored afterwards.
 
 ## 3. Core functionality — confirmed
 
@@ -413,8 +461,8 @@ The browser tool logged 503 for the first video request on each load and for a p
 
 | Result | Count | Notes |
 |---|---|---|
-| Passed | 77 | P-01 – P-77 in `docs/TEST_PASSED.md` |
-| Failed — confirmed | 33 | F-01 – F-33 (resolved ones marked in green) |
+| Passed | 81 | P-01 – P-81 in `docs/TEST_PASSED.md` |
+| Failed — confirmed | 34 | F-01 – F-34 (resolved ones marked in green) |
 | Suspected | 4 findings | S-10, S-11, S-12, S-14 (C-01 and C-03 confirmed by code; C-02 resolved with F-25; S-13 intentional per owner; S-15 resolved) |
 | Unverified | 7 | U-01 – U-07 |
 | Blocked | 0 | — |

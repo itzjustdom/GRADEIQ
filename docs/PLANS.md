@@ -8,6 +8,8 @@ Features planned for future versions. These are things GRADEIQ doesn't do yet, n
 |---|---|---|---|
 | PL-01 | Session timeout | Planned | 2026-11-07 |
 | PL-02 | Logged-in version of the home page | Planned | 2026-11-07 |
+| PL-03 | Message when a subject can't be saved | Planned | 2026-11-07 |
+| PL-04 | Undo and audit trail (soft delete) | Planned | 2026-11-08 |
 
 ---
 
@@ -47,3 +49,43 @@ The browser controls Back 3. If the user started in a new tab, there may be noth
 **To decide:**
 - What the logged-in version shows, for example a Dashboard button and Log Out in place of Login.
 - Whether the other public pages (`about.html`, `guide.html`, `creator.html`) need the same treatment, since they also show a Login button.
+
+---
+
+## PL-03 — Message when a subject can't be saved
+
+**What it adds:** a clear message when Add Subject is rejected, in place of the page simply reloading.
+
+**Why:** since the F-10 fix, a subject sent to a semester the user doesn't own is correctly not saved, but nothing tells the user. A real user could run into this, for example if their semester was deleted in another tab and they then add a subject from an old page.
+
+**To decide:**
+- The wording. It shouldn't reveal whether the semester exists or belongs to someone else.
+- Whether a blank subject name should show a message too, since that is also ignored silently today (noted in U-07).
+- Whether to build one shared way of showing messages on the dashboard, because other forms would benefit too.
+
+---
+
+## PL-04 — Undo and audit trail (soft delete)
+
+**What it adds:**
+- **Undo:** a deleted subject or semester can be brought back.
+- **Audit trail:** a record of what changed and when, such as a grade edited from 72 to 88, or a subject deleted.
+
+**Why:** today a delete removes the row for good. With the planned `ON DELETE CASCADE` keys (F-08), deleting a semester also removes its subjects and their grade history, with no way back.
+
+**How it is usually done:** a **soft delete**. Rows aren't removed; a column such as `deleted_at` records when they were deleted, and every query skips rows where it is set. Undo clears the column. The audit trail is a table with one row per change, which `grade_history` could grow into (see F-12).
+
+**What it needs:**
+- A `deleted_at` column on `subjects` and `semesters`.
+- Every `SELECT` updated to skip deleted rows. Missing one would show deleted data, so this needs careful testing.
+- Delete buttons changed to set `deleted_at` in place of `DELETE`.
+- An Undo button or a "recently deleted" list.
+- Code that writes a history row whenever a grade changes (also fixes F-12).
+
+**To decide:**
+- How long deleted items are kept before being removed for good, if ever.
+- Whether a full account deletion should skip soft delete and remove everything, so personal data really goes.
+- Which changes the audit trail records: grades only, or also names, credits and semesters.
+- Whether users can see the audit trail, or it's only for the developer.
+
+**Relationship to F-08:** the cascade keys still make sense once this is built. They protect against leftover rows, and only run when something is removed for good.
