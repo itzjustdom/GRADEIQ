@@ -22,12 +22,17 @@ if (isset($_POST['add_semester'])) {
     $semName = trim($_POST['sem_name'] ?? 'New Semester');
     $stmt = $db->prepare('INSERT INTO semesters (user_id, name) VALUES (?, ?)');
     $stmt->execute([$userId, $semName]);
+    $newsemId = $db->lastInsertId();
+    header('Location: dash.php?sem=' . $newsemId);
+    exit;
 }
 
 // Delete semester
 if (isset($_POST['delete_semester'])) {
     $sid = (int)$_POST['semester_id'];
     $db->prepare('DELETE FROM semesters WHERE id = ? AND user_id = ?')->execute([$sid, $userId]);
+    header('Location: dash.php');
+    exit;
 }
 
 // Add subject
@@ -47,18 +52,28 @@ if (isset($_POST['add_subject'])) {
         $stmt = $db->prepare('INSERT INTO subjects (user_id,semester_id,name,credits,grade_pct,letter_grade,grade_points) VALUES (?,?,?,?,?,?,?)');
         $stmt->execute([$userId, $semId, $subName, $credits, $pct, $letter, $points]);
     }
-header('Location: dash.php?sem='.$semId);
-exit;
+    if($ownSemester){
+    header('Location: dash.php?sem='.$semId);
+    exit;
+    }
+    else {
+    header('Location: dash.php');
+    exit;
+    }
 }
 
 // Delete subject
 if (isset($_POST['delete_subject'])) {
+    $semId = (int)$_POST['semester_id'];
     $subId = (int)$_POST['subject_id'];
     $db->prepare('DELETE FROM subjects WHERE id = ? AND user_id = ?')->execute([$subId, $userId]);
+    header('Location: dash.php?sem=' . $semId);
+    exit;
 }
 
 // Edit subject
 if (isset($_POST['edit_subject'])) {
+    $semId = (int)$_POST['semester_id'];
     $subId   = (int)$_POST['subject_id'];
     $subName = trim($_POST['sub_name'] ?? '');
     $credits = max(1, (int)($_POST['credits'] ?? $defaultCredits));
@@ -69,6 +84,8 @@ if (isset($_POST['edit_subject'])) {
     $letter  = percentToLetter($pct, $gradingSystem);
     $stmt = $db->prepare('UPDATE subjects SET name=?,credits=?,grade_pct=?,letter_grade=?,grade_points=? WHERE id=? AND user_id=?');
     $stmt->execute([$subName, $credits, $pct, $letter, $points, $subId, $userId]);
+    header('Location: dash.php?sem=' . $semId);
+    exit;
 }
 
 // Set target GPA
