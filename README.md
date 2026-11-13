@@ -31,8 +31,9 @@ PHP 8 (no framework) · MariaDB · HTML/CSS · XAMPP (Apache)
 ## Setup
 1. Install XAMPP; start Apache and MySQL.
 2. Create a database and import `gradeiq_schema.sql` (phpMyAdmin → Import).
-3. Serve the `gpa/` folder through Apache.
-4. Create `gpa/config.php`:
+3. Copy the `gpa/` folder into `C:\xampp\htdocs\`. 
+4. Create `C:\xampp\htdocs\gpa\config.php` with your database settings 
+      (on a fresh XAMPP install: host `localhost`, user `root`, empty password):
 
    ```php
    <?php
@@ -42,3 +43,5 @@ PHP 8 (no framework) · MariaDB · HTML/CSS · XAMPP (Apache)
    define('DB_PASS', 'your-password');
 
    require_once __DIR__ . '/bootstrap.php';
+   ```
+5. Open `http://localhost/gpa/index.html`.
