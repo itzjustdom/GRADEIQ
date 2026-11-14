@@ -151,18 +151,18 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 
 <div class="shell">
   <nav class="sidebar liquid is-thick" aria-label="GradeIQ">
-    <div class="sb-brand"><a class="wordmark" href="dash.html">Grade<span>IQ</span></a></div>
+    <div class="sb-brand"><a class="wordmark" href="dash.php">Grade<span>IQ</span></a></div>
     <div class="sb-group">
-      <a class="sb-link" href="dash.html"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Dashboard</a>
+      <a class="sb-link" href="dash.php"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Dashboard</a>
       <a class="sb-link" href="settings.html" aria-current="page"><i class="fa-solid fa-gear" aria-hidden="true"></i>Settings</a>
       <a class="sb-link" href="guide.html"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Help</a>
     </div>
     <div class="sb-group">
       <h2 class="sb-h">Semesters</h2>
       <ul>
-        <li><a class="sb-link" href="dash.html?sem=[SEM_ID]">2025/26 autumn <span class="sb-meta">Totals</span></a></li>
-        <li><a class="sb-link" href="dash.html?sem=[SEM_ID]">2025/26 spring <span class="sb-meta">Totals</span></a></li>
-        <li><a class="sb-link" href="dash.html?sem=[SEM_ID]">2026/27 autumn <span class="sb-meta">Now</span></a></li>
+        <li><a class="sb-link" href="dash.php?sem=[SEM_ID]">2025/26 autumn <span class="sb-meta">Totals</span></a></li>
+        <li><a class="sb-link" href="dash.php?sem=[SEM_ID]">2025/26 spring <span class="sb-meta">Totals</span></a></li>
+        <li><a class="sb-link" href="dash.php?sem=[SEM_ID]">2026/27 autumn <span class="sb-meta">Now</span></a></li>
       </ul>
     </div>
     <div class="sb-who"><i class="fa-solid fa-circle-user" aria-hidden="true"></i><span>[USERNAME]</span><a href="index.html">Log Out</a></div>
@@ -173,7 +173,7 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
       <button type="button" class="icon-btn sb-toggle liquid" data-sidebar-toggle hidden aria-expanded="true" aria-label="Hide Sidebar">
         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M7.5 3.5v13"/></svg>
       </button>
-      <a class="wordmark" href="dash.html">Grade<span>IQ</span></a>
+      <a class="wordmark" href="dash.php">Grade<span>IQ</span></a>
     </header>
 
     <main id="main" tabindex="-1" class="page">
@@ -301,7 +301,7 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 </div>
 
 <nav class="tabbar liquid is-interactive" aria-label="GradeIQ">
-  <a href="dash.html"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Dashboard</a>
+  <a href="dash.php"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Dashboard</a>
   <a href="settings.html" aria-current="page"><i class="fa-solid fa-gear" aria-hidden="true"></i>Settings</a>
   <a href="guide.html"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Help</a>
 </nav>

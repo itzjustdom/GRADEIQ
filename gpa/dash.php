@@ -180,7 +180,7 @@ $rulerGoal = number_format($targetGPA, 2, '.', '');
 ?>
 <!doctype html>
 <!--
-  DASHBOARD (dash.php), migrated from the design's dash.html on 2026-11-15.
+  DASHBOARD (dash.php), migrated from the design's dash.php on 2026-11-15.
   Shows only what the backend supports today (PLAN_1.0: step 7 ahead of 2–6).
   Not here yet, added by later steps: "Not Yet" grades, totals semesters,
   overall average, possible range, what you need, messages after saving.
