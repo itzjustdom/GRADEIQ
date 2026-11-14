@@ -4,6 +4,116 @@ One entry per resolved failure, newest first. Failure IDs match `docs/TEST_FAILU
 
 ---
 
+## F-34 and F-21 — Back and Refresh repeated or undid saves; a deleted semester's subjects stayed on screen
+
+| | |
+|---|---|
+| **Status** | ✅ Resolved in Chrome on Windows (other browsers not tested). One follow-up noted below. |
+| **Date fixed** | Dashboard handlers 2026-11-08 – 2026-11-10 (commits `8cd5c7f`, `bc389db`); Set Target and Settings 2026-11-14; full retest 2026-11-14 |
+| **Fixed by** | Dashboard handlers: project owner, coached by Claude. Set Target and Settings: Claude, with the owner's approval. Verified by Claude. |
+| **Severity / area** | F-34: High (provisional) · F-21: Medium · Data integrity |
+| **Original evidence** | F-34: owner's reports 2026-11-07 and 2026-11-08, 17-row test table. F-21: scenario S11. Both in `docs/TEST_FAILURES.md`. |
+
+### The failure
+After saving any form, Back or Refresh could send the same form again. That created duplicate subjects and semesters, put back older edits and targets, and could silently change a password back to the old one. Separately, right after deleting a semester, the page still listed that semester's subjects under a blank heading (F-21).
+
+### Root cause (confirmed)
+- No form on `dash.php` or `settings.php` redirected after saving. The server saved, then sent the result page in reply to the form, so each save became its own history entry, and going back to it meant sending the form again.
+- `dash.php` chose the semester to show from the submitted `semester_id`, even when that semester had just been deleted (F-21).
+- After an edit, the address kept `edit=<id>`, so the edit form stayed open.
+
+### The fix: Post/Redirect/Get
+Every form now saves, then tells the browser to load a normal page with `header('Location: …'); exit;`. History holds only normal pages, so Back and Refresh never resend a form.
+
+| Form | After saving, the browser goes to |
+|---|---|
+| Add semester | `dash.php?sem=<new id>` (from `lastInsertId()`) |
+| Delete semester | Plain `dash.php`, showing the first remaining semester (fixes F-21) |
+| Add subject | `dash.php?sem=<id>` if the semester is the user's; otherwise plain `dash.php` |
+| Edit subject | `dash.php?sem=<id>`, so the edit form closes |
+| Delete subject | `dash.php?sem=<id>` |
+| Set target | `dash.php?sem=<id>` from a new hidden `semester_id` field; plain `dash.php` if it is missing |
+| Settings, all four forms | `settings.php`, with the success or error message carried across in the session |
+
+Settings shows a message after saving, which a redirect would lose. One block after the four handlers keeps it for one page load (a "flash message"):
+
+```php
+// settings.php, after the four handlers
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $_SESSION['flash_success'] = $success;
+    $_SESSION['flash_error']   = $error;
+    header('Location: settings.php');
+    exit;
+}
+
+$success = $_SESSION['flash_success'] ?? '';
+$error   = $_SESSION['flash_error']   ?? '';
+unset($_SESSION['flash_success'], $_SESSION['flash_error']);
+```
+
+### Verification — 2026-11-14, `gradeiq_test`, `qa_user_24`
+P-82 – P-97 in `docs/TEST_PASSED.md`. In short:
+
+| Check | Result |
+|---|---|
+| `php -l` on `dash.php` and `settings.php` | ✅ No syntax errors |
+| Every dashboard form: save, then Back and Refresh | ✅ Only normal page loads; no resubmission prompt; no duplicates; nothing undone |
+| Every Settings form, including a wrong and a correct password change | ✅ Message shown once after the redirect; Back resends nothing |
+| Add semester; edit subject | ✅ Opens the new semester; the edit form closes |
+| Add Subject aimed at another user's semester | ✅ Lands on plain `dash.php`; nothing saved |
+| Delete a semester, then add a subject from that page (F-21, #10) | ✅ A remaining semester is shown with its own subjects; the new subject is saved |
+
+Results were checked through the app's pages and network log, not by reading the database. Delete confirmations were bypassed in the test browser, because the pop-up blocks the test tools; the same request was sent.
+
+### Follow-up (not done)
+- **An out-of-date page after Back.** Chrome can show its saved copy of an earlier page without asking the server (P-92). Nothing is undone automatically, but saving from that old copy on purpose would overwrite newer data. The same `pageshow` reload used in `auth.php` (F-33) on `dash.php` and `settings.php` would fix it.
+- Not tested: Firefox, Safari, phones, and actually switching the grading scale.
+
+### Test data left
+Semester 45 and subjects 84 and 85 were created and deleted. Subject 86 "RETEST-AFTER-DELETE" remains in semester 36. Default credits and the password of `qa_user_24` were restored.
+
+---
+
+## F-08 — Deleting a semester left its subjects behind
+
+| | |
+|---|---|
+| **Status** | ✅ Resolved in `gradeiq_test`. The original `gradeiq` database is unchanged (kept as the rollback copy). |
+| **Date fixed** | Database change by 2026-11-08 (schema snapshot `66996fe`); retested 2026-11-14 |
+| **Fixed by** | Project owner (SQL in phpMyAdmin), coached by Claude. Verified by Claude. |
+| **Severity / area** | High · Data integrity |
+| **Original evidence** | Scenarios S5 and S11, `docs/TEST_FAILURES.md` |
+
+### The failure
+Deleting a semester removed only the semester. Its subjects stayed in the database and could still be opened through their edit links.
+
+### Root cause (confirmed)
+The `subjects` table had no foreign key to `semesters`, so the database did not know a subject belonged to a semester. `dash.php` deletes only the `semesters` row.
+
+### The fix
+Foreign keys with `ON DELETE CASCADE`, so the database removes the dependent rows itself. Existing orphan rows had to be removed first, because MariaDB refused the key while they existed (error #1452).
+
+```sql
+-- gradeiq_schema.sql (snapshot of gradeiq_test)
+ADD CONSTRAINT `subjects_sem_fk`     FOREIGN KEY (`semester_id`) REFERENCES `semesters` (`id`) ON DELETE CASCADE;
+ADD CONSTRAINT `semesters_user_fk`   FOREIGN KEY (`user_id`)     REFERENCES `users` (`id`)     ON DELETE CASCADE;
+ADD CONSTRAINT `grade_history_ibfk_1` FOREIGN KEY (`subject_id`) REFERENCES `subjects` (`id`)  ON DELETE CASCADE;
+ADD CONSTRAINT `grade_history_ibfk_2` FOREIGN KEY (`user_id`)    REFERENCES `users` (`id`)     ON DELETE CASCADE;
+```
+
+### Verification
+| # | Check | Result |
+|---|---|---|
+| 1 | Earlier test: delete semester 44 | ✅ Subjects 80 and 81 removed with it |
+| 2 | 2026-11-14 (P-96): delete semester 45, then open subject 84's edit link | ✅ No edit form; subject gone |
+
+### Left as it is
+- The `target_gpa` keys have no delete rule, so deleting a semester with a saved target would be refused. The table is unused today; revisit it when goals are saved (`docs/PLAN_1.0.md` step 6).
+- The original `gradeiq` database has no cascade keys. It stays frozen until after launch.
+- A delete is permanent; undo and soft delete are planned as PL-04 in `docs/PLANS.md`.
+
+---
+
 ## F-10 — A user could attach a subject to another user's semester
 
 | | |

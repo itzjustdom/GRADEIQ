@@ -79,6 +79,19 @@ if (isset($_POST['save_credits'])) {
     $user['default_credits'] = $credits;
     $success = 'Default credits updated.';
 }
+
+// ── AFTER ANY SAVE: keep the message, then redirect (Post/Redirect/Get) ──
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $_SESSION['flash_success'] = $success;
+    $_SESSION['flash_error']   = $error;
+    header('Location: settings.php');
+    exit;
+}
+
+// ── SHOW THE MESSAGE FROM THE LAST SAVE, ONCE ──
+$success = $_SESSION['flash_success'] ?? '';
+$error   = $_SESSION['flash_error']   ?? '';
+unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 ?>
 <!DOCTYPE html>
 <html lang="en">

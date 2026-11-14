@@ -98,7 +98,7 @@ Only checks Claude actually ran and saw pass are listed. Failed, suspected and u
 
 ---
 
-## 7. Fix verifications (2026-10-31 – 2026-11-07)
+## 7. Fix verifications (2026-10-31 – 2026-11-14)
 
 Checks run after fixes; full details in `docs/FIXED_RECORDED.md`. `login.html` became `auth.php` with F-33, so rows before P-70 keep the name used when they were tested.
 
@@ -128,5 +128,21 @@ Checks run after fixes; full details in `docs/FIXED_RECORDED.md`. `login.html` b
 | P-79 | F-10 | As qa_user_08, send Add Subject for semester 999999, which doesn't exist | Nothing saved | ✅ Subject not shown | qa_user_08 |
 | P-80 | F-10 | As qa_user_08, add a subject to their own semester | Saved | ✅ "QA F10 normal" shown in semester 12 | qa_user_08; semester 12 |
 | P-81 | F-10 | Compare qa_user_07's semester 11 page before and after the attack | Unchanged | ✅ Identical page hash; no attack text | qa_user_07; semester 11 |
+| P-82 | F-34 #7 | From semester 37, set the target to 3.8, then 3.2 | Saved; stays on semester 37 | ✅ POST then GET of `?sem=37`; 3.2 shown | qa_user_24; semester 37 |
+| P-83 | F-34 #7 | After saving the target: Back, then Refresh | Nothing resent; target unchanged | ✅ Only GET requests; target still 3.2 | qa_user_24 |
+| P-84 | F-34 #12, #13 | Settings: default credits 3 → 5; Refresh; Back | Message once; nothing resent | ✅ Message after save, none after Refresh; Back sent only GET; box showed 5 | qa_user_24 (restored to 3) |
+| P-85 | F-34 #16 | Change password with a wrong current password | Error shown after the redirect; nothing changed | ✅ "Current password is incorrect." | qa_user_24 |
+| P-86 | F-34 #16 | Change password; Back; change it back | Back resends nothing; the new password stays current | ✅ Back sent only GET; changing back with the new password succeeded | qa_user_24 (restored) |
+| P-87 | F-34 #15 | Save account details unchanged | Message; values intact | ✅ "Account details updated."; username and email unchanged | qa_user_24 |
+| P-88 | F-34 #14 | Save grading system unchanged | Message; still US | ✅ "Grading system updated." | qa_user_24 |
+| P-89 | F-34 #8, #9 | Add semester "RETEST Sem A"; Refresh | Opens the new semester; no duplicate | ✅ Landed on `?sem=45`, tab active; no duplicate after Refresh | qa_user_24; semester 45 (later deleted) |
+| P-90 | F-34 #1, #2, #3 | Add two subjects; Back twice; ask the server for the list | No prompt; nothing resent; no duplicates | ✅ Only GET requests; exactly subjects 84 and 85 | qa_user_24; subjects 84, 85 |
+| P-91 | F-34 #4, #6 | Edit subject 84, credits 3 → 5; Back | Edit form closes; nothing undone | ✅ Landed on `?sem=45` without `edit=`; server still 5 | qa_user_24; subject 84 |
+| P-92 | F-34 #5 (partly) | With real clicks, edit 84 to 7; Back to the edit page | Nothing undone | ✅ Server still 7. Note: Chrome showed its saved copy of the edit page (table 5, box 7); see the F-34 follow-up | qa_user_24; subject 84 |
+| P-93 | F-34 #11 | Delete subject 85 (confirmation pop-up bypassed, same request) | Gone; stays on the semester | ✅ Landed on `?sem=45`; only 84 left | qa_user_24 |
+| P-94 | F-34 #17 | Send Add Subject with `semester_id=11` (qa_user_07's) | Lands on plain `dash.php`; nothing saved | ✅ Plain `dash.php`, Semester 1 active; subject not found in semesters 11, 36 or 45 | qa_user_24; semester 11 |
+| P-95 | F-21, F-34 #10 | Delete semester 45 (pop-up bypassed, same request) | A remaining semester is shown with its own subjects | ✅ Plain `dash.php`, "Subjects — Semester 1", its own subjects; Add form points at semester 36 | qa_user_24 |
+| P-96 | F-08 | After deleting semester 45, open subject 84's edit link | No edit form; subject gone | ✅ No edit form | qa_user_24; subject 84 |
+| P-97 | F-34 #10 | Add a subject straight after deleting a semester | Saved into a valid semester | ✅ "RETEST-AFTER-DELETE" saved in semester 36 | qa_user_24; subject 86 |
 
-**Total: 81 confirmed passes** (P-01 – P-81).
+**Total: 97 confirmed passes** (P-01 – P-97).

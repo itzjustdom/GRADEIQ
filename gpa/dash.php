@@ -92,6 +92,9 @@ if (isset($_POST['edit_subject'])) {
 if (isset($_POST['set_target'])) {
     $target = min($maxGPA, max(0, (float)($_POST['target_gpa'] ?? 0)));
     $_SESSION['target_gpa'] = $target;
+    $semId = (int)($_POST['semester_id'] ?? 0);
+    header('Location: dash.php' . ($semId ? '?sem=' . $semId : ''));
+    exit;
 }
 
 // ── LOAD DATA ──
@@ -460,6 +463,7 @@ function isWarn(float $pct, string $system): bool {
         </div>
         <div class="rule"></div>
         <form method="POST">
+          <input type="hidden" name="semester_id" value="<?= $activeSemId ?>">
           <div class="target-row">
             <input type="number" name="target_gpa"
               placeholder="e.g. <?= $gradingSystem === 'hu_5' ? '4.5' : '3.80' ?>"

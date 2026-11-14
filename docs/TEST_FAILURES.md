@@ -65,8 +65,8 @@ All users use `gradeiq-test-NN@example.com` unless noted. Every record except su
 | | S-10 | No CSRF protection on any form | Suspected | — |
 | | S-13 | Disabled login-bypass code in `requireLogin` | **Not a failure — intentional** (owner decision, 2026-10-31) | — |
 | | S-14 | Database connection errors shown to visitors | Suspected (code) | Medium |
-| **2 Data integrity** | F-08 | Deleting a semester leaves its subjects | Confirmed | High |
-| | F-21 | Deleted semester's subjects shown right after deletion | Confirmed | Medium |
+| **2 Data integrity** | <span style="color:green">✅ **F-08**</span> | <span style="color:green">Deleting a semester leaves its subjects</span> | <span style="color:green">**Resolved 2026-11-14** (in `gradeiq_test`)</span> | High |
+| | <span style="color:green">✅ **F-21**</span> | <span style="color:green">Deleted semester's subjects shown right after deletion</span> | <span style="color:green">**Resolved 2026-11-14**</span> | Medium |
 | | F-14 | Switching US → Hungarian doesn't convert grades | Confirmed | Medium |
 | | F-22 | Switching Hungarian → US doesn't convert; GPA and target exceed 4.0 | Confirmed | Medium |
 | | F-11 | Target GPA lost on logout | Confirmed | Medium |
@@ -75,7 +75,7 @@ All users use `gradeiq-test-NN@example.com` unless noted. Every record except su
 | | F-18 | Blank semester names accepted | Confirmed | Low |
 | | F-20 | Credits above 10 accepted | Confirmed | Low |
 | | F-23 | Emoji saved as "????" | Confirmed | Low |
-| | F-34 | Saving a form leaves old pages in history: Back and resubmission repeat or undo saves (dashboard and Settings) | Confirmed; **next fix** | High (provisional) |
+| | <span style="color:green">✅ **F-34**</span> | <span style="color:green">Saving a form leaves old pages in history: Back and resubmission repeat or undo saves (dashboard and Settings)</span> | <span style="color:green">**Resolved 2026-11-14** (one follow-up noted)</span> | High (provisional) |
 | **3 Core functionality** | F-27 | Dashboard unusable on phones | Confirmed | Critical |
 | | F-28 | Dashboard cut off on tablets | Confirmed | High |
 | | F-29 | Landing page: Login hidden; page can't scroll on phones | Confirmed | High |
@@ -101,7 +101,7 @@ All users use `gradeiq-test-NN@example.com` unless noted. Every record except su
 
 Suspected causes and unverified items are listed after the confirmed failures.
 
-**Fix order (owner decision, 2026-11-07):** F-34 is next.
+**Fix order:** F-34 was resolved on 2026-11-14. The order of remaining work is set in `docs/PLAN_1.0.md`.
 
 ---
 
@@ -153,7 +153,8 @@ Suspected causes and unverified items are listed after the confirmed failures.
 
 ## 2. Data integrity — confirmed
 
-### F-08 — Deleting a semester leaves its subjects
+### <span style="color:green">✅ F-08 — Deleting a semester leaves its subjects (RESOLVED in `gradeiq_test`)</span>
+<span style="color:green">**Resolved 2026-11-14.** Fix and verification: see `docs/FIXED_RECORDED.md`. The original `gradeiq` database is unchanged.</span>
 - **Status:** Confirmed · **Severity:** High · **Scenarios:** S5, S11 · **Accounts:** qa_user_05, qa_user_11
 - **Steps:**
   1. Add a semester and a subject in it (qa_user_05: semester 6, subject 16).
@@ -163,7 +164,8 @@ Suspected causes and unverified items are listed after the confirmed failures.
 - **Reproduced:** Yes — semester 5 → subject 15 remained; semester 16 → subjects 32, 33 remained.
 - **File/line:** [gpa/dash.php:28-31](../gpa/dash.php#L28-L31) deletes only the `semesters` row; `gradeiq_sanitized.sql` lines 123-124 and 177-198: no foreign key from `subjects` to `semesters`.
 
-### F-21 — Deleted semester's subjects shown right after deletion
+### <span style="color:green">✅ F-21 — Deleted semester's subjects shown right after deletion (RESOLVED)</span>
+<span style="color:green">**Resolved 2026-11-14** by the F-34 redirects. Fix and verification: see `docs/FIXED_RECORDED.md`.</span>
 - **Status:** Confirmed · **Severity:** Medium · **Scenario:** S11 · **Account:** qa_user_11
 - **Steps:** Open semester 16; click its ×; confirm.
 - **Expected:** A remaining semester is shown. **Actual:** Page still lists subjects 32, 33 and GPA 2.44 under a blank heading, no tab highlighted.
@@ -226,7 +228,8 @@ Suspected causes and unverified items are listed after the confirmed failures.
 - **Reproduced:** Once.
 - **File/line:** [gpa/config.example.php:15](../gpa/config.example.php#L15) — the connection uses `charset=utf8`, MariaDB's 3-byte character set, which can't store emoji; the tables are `utf8mb4`. Cause C-01, confirmed in the sanitized copy.
 
-### F-34 — Saving a form leaves old pages in history: Back and resubmission repeat or undo saves
+### <span style="color:green">✅ F-34 — Saving a form leaves old pages in history: Back and resubmission repeat or undo saves (RESOLVED)</span>
+<span style="color:green">**Resolved 2026-11-14** in Chrome on Windows. All 11 forms redirect after saving. Fix, verification and one follow-up: see `docs/FIXED_RECORDED.md`.</span>
 - **Status:** Confirmed · **Severity:** High (provisional: it can silently change a password, create duplicates, undo edits and lose a new subject) · **Found by:** project owner, 2026-11-07 and 2026-11-08 · **Tested:** 2026-11-08, Chrome 158 on Windows, `gradeiq_test`, `qa_user_24`
 - **Fixed as one problem** (owner decision, 2026-11-08). Every item below shares the same cause.
 
@@ -260,6 +263,8 @@ Suspected causes and unverified items are listed after the confirmed failures.
 | 17 | Add Subject rejected (semester not the user's), after the first redirect was added | Redirects to `dash.php?sem=<the requested ID>` | ❌ Lands on an empty page for someone else's semester ID. No data is shown, but the user should go to plain `dash.php` when the semester isn't theirs (owner decision, 2026-11-08). |
 
 **Progress (2026-11-08):** Add Subject now redirects to `dash.php?sem=<id>` after saving. Tested: no resubmission prompt after two adds and Back twice, Refresh creates no duplicate, and a rejected request saves nothing. Still to do: #17, and every other form on the dashboard and Settings.
+
+**Resolved (2026-11-14):** every form now redirects after saving, and #17 lands on plain `dash.php`. All rows above were retested (P-82 – P-97 in `docs/TEST_PASSED.md`). #5 is only partly settled: nothing is undone automatically, but after Back Chrome may show its saved copy of an older page, and saving from that page on purpose would overwrite newer data. See the follow-up in `docs/FIXED_RECORDED.md`.
 
 **Owner's sessions (`access.log`, 2026-11-07 and 2026-11-08):** after a resubmission the dashboard page grew by about one subject's size, which matches #3. The owner also saw old credits after Back, which matches #4 and #5. Whether a subject the owner added was really missing is **not reproduced**; #9 and #10 are the likely explanations.
 
@@ -461,7 +466,7 @@ The browser tool logged 503 for the first video request on each load and for a p
 
 | Result | Count | Notes |
 |---|---|---|
-| Passed | 81 | P-01 – P-81 in `docs/TEST_PASSED.md` |
+| Passed | 97 | P-01 – P-97 in `docs/TEST_PASSED.md` |
 | Failed — confirmed | 34 | F-01 – F-34 (resolved ones marked in green) |
 | Suspected | 4 findings | S-10, S-11, S-12, S-14 (C-01 and C-03 confirmed by code; C-02 resolved with F-25; S-13 intentional per owner; S-15 resolved) |
 | Unverified | 7 | U-01 – U-07 |

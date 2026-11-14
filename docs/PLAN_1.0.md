@@ -67,7 +67,7 @@ CREATE SEMESTER
 | D-01 | Finished semesters are entered as **one set of totals per semester**, not as unnamed subject rows | ✅ Decided (owner, 9 Nov 2026) | Credits earned, semester average, pass/fail credits |
 | D-02 | Grade 1 means failed | ✅ Decided (owner, 9 Nov 2026) | No credits earned |
 | D-03 | How failed courses count in the average | ⏳ **Waiting for the owner** | Recommended: the main average leaves failed courses out (national definition [Unconfirmed for the owner's institution]). Projections also show "if failed courses count as 0", labelled "GRADEIQ's view, not an official figure" |
-| D-04 | Hide the US 4.0 scale in 1.0 | ⏳ **Waiting for the owner** | Recommended: hide it. All 1.0 calculations use the Hungarian 1–5 scale |
+| D-04 | Hide the US 4.0 scale in 1.0 | ✅ Decided (owner, 14 Nov 2026) | Hidden: Settings offers only Hungarian 1–5, and new accounts start on it. The US code stays in the files, switched off. Existing US test accounts keep their data |
 | D-05 | What "shipping 1.0" means, and when | ⏳ **Waiting for the owner** | Recommended: a thesis-ready version around 23 Nov 2026, not a public release |
 | D-06 | Add a total-credits field (degree progress) in 1.0 | ⏳ **Waiting for the owner** | Recommended: yes. It's small |
 | D-07 | Approve database changes in `gradeiq_test` (reverses "no migrations until after launch") | ⏳ **Waiting for the owner** | Recommended: yes. Steps 2–6 need it. `gradeiq` stays frozen |
@@ -151,7 +151,7 @@ All data is synthetic.
 
 | Step | What | Done when | Depends on | Status |
 |---|---|---|---|---|
-| 1 | **Finish F-34:** Set Target redirect; Settings' four forms with messages kept across the redirect; then test all 17 F-34 checks in Chrome | All 17 checks pass and are recorded | — | 🟡 In progress: dashboard handlers coded except Set Target; Settings not started; nothing tested since the changes |
+| 1 | **Finish F-34:** Set Target redirect; Settings' four forms with messages kept across the redirect; then test all 17 F-34 checks in Chrome | All 17 checks pass and are recorded | — | ✅ Done 2026-11-14 (one follow-up: `pageshow` reload on `dash.php` and `settings.php`) |
 | 2 | **Database (`gradeiq_test` only):** subjects without a grade count as in progress; totals columns on semesters; a saved goal; total credits (D-06); `utf8mb4` connection (F-23). Update `gradeiq_schema.sql` | The schema file matches the test database; existing test data still loads | D-04, D-06, D-07 | ⬜ Blocked |
 | 3 | **Calculations:** the §5 formulas in `bootstrap.php`, replacing `calcGPA`/`neededGrade` | T-01 to T-12 give the expected results | D-03, step 2 | ⬜ |
 | 4 | **Subject flow:** add without a grade, enter a grade later, statuses shown as text chips (replaces F-15's styling) | Flow in §2 works in Chrome | Step 3 | ⬜ |
@@ -171,8 +171,7 @@ All data is synthetic.
 
 | Group | IDs | Note |
 |---|---|---|
-| **In progress** | F-34 | Step 1 |
-| **Fixed, still to record** | F-08 | Tested in `gradeiq_test` (deleting semester 44 removed subjects 80 and 81). Retest F-21 alongside it |
+| **Done and recorded (2026-11-14)** | F-34, F-21, F-08 | See `FIXED_RECORDED.md`. F-08 applies to `gradeiq_test` only |
 | **Fixed by the new design** | F-11, U-02, U-03, F-15 | Steps 3, 4 and 6 |
 | **Must fix** | F-09, F-18, F-19, F-23, S-14, F-27, F-28, F-29, F-30, F-31, F-01, F-02, F-03, F-16, F-17, S-11 | F-16 and F-17: use the Hungarian words (jeles … elégtelen) and drop the invented A–D letters. S-11: help text describes only what 1.0 does |
 | **Small decisions** | F-04, F-05 | Remove "Forgot password?" and "Remember me" for 1.0, or build them (proposed: remove) |
@@ -191,7 +190,7 @@ All data is synthetic.
 - [ ] The §2 flow works end to end in Chrome, for a first-year student and a third-year student starting with totals.
 - [ ] No subject in progress affects a Final number.
 - [ ] Every number is labelled Final, In progress or Projection. Every unconfirmed rule says so.
-- [ ] Every bug in §7's "In progress", "Must fix" and "Fixed, still to record" groups is fixed and recorded.
+- [ ] Every bug in §7's "Must fix" group is fixed and recorded.
 - [ ] Every page is usable on phone (375 px), tablet (768 px) and desktop.
 - [ ] No database error details are shown to visitors, and no login bypass exists.
 - [ ] README setup instructions work from a fresh copy (Windows; Mac if available).
@@ -214,3 +213,5 @@ All data is synthetic.
 | Date | Change | By |
 |---|---|---|
 | 2026-11-10 | Plan created from the 9–10 Nov discussion. D-01 and D-02 decided; D-03 to D-08 proposed | Owner (with Claude) |
+| 2026-11-14 | Status only: step 1 (F-34) done; F-21 and F-08 recorded | Claude, at the owner's request |
+| 2026-11-14 | D-04 decided: Hungarian scale only. Step 7 (new design) moved ahead of steps 2–6: pages are migrated now, and each later step adds its screens straight into the new design | Owner |
