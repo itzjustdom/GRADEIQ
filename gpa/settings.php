@@ -15,8 +15,9 @@ $error   = '';
 
 // ── HANDLE: grading system ──
 if (isset($_POST['save_system'])) {
-    $system = in_array($_POST['grading_system'], ['us_4','hu_5'])
-              ? $_POST['grading_system'] : 'us_4';
+    // D-04: which scales are allowed depends on SHOW_US_SCALE in bootstrap.php
+    $allowed = SHOW_US_SCALE ? ['us_4', 'hu_5'] : ['hu_5'];
+    $system  = in_array($_POST['grading_system'] ?? '', $allowed) ? $_POST['grading_system'] : 'hu_5';
     $db->prepare('UPDATE users SET grading_system = ? WHERE id = ?')
        ->execute([$system, $userId]);
     $user['grading_system'] = $system;
@@ -148,6 +149,7 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
       <div class="rule"></div>
       <form method="POST">
         <div class="system-options">
+          <?php if (SHOW_US_SCALE): /* D-04 switch in bootstrap.php */ ?>
           <div class="system-option">
             <input type="radio" name="grading_system" id="us_4" value="us_4"
               <?= ($user['grading_system'] ?? 'us_4') === 'us_4' ? 'checked' : '' ?>>
@@ -156,16 +158,21 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
               <span>A = 4.0 · B = 3.0 · C = 2.0</span>
             </label>
           </div>
+          <?php endif; ?>
           <div class="system-option">
             <input type="radio" name="grading_system" id="hu_5" value="hu_5"
-              <?= ($user['grading_system'] ?? 'us_4') === 'hu_5' ? 'checked' : '' ?>>
+              <?= (!SHOW_US_SCALE || ($user['grading_system'] ?? 'us_4') === 'hu_5') ? 'checked' : '' ?>>
             <label for="hu_5">
               Hungarian Scale — 5.0
               <span>Jeles=5 · Jó=4 · Közepes=3</span>
             </label>
           </div>
         </div>
+        <?php if (!SHOW_US_SCALE && ($user['grading_system'] ?? 'us_4') !== 'hu_5'): ?>
+        <p class="form-hint">Your account still uses the old US scale. Press Save to switch to the Hungarian scale.</p>
+        <?php else: ?>
         <p class="form-hint">This affects how your grades are converted to GPA points on your dashboard.</p>
+        <?php endif; ?>
         <button type="submit" name="save_system" class="btn-save">
           <i class="fa-solid fa-check"></i> Save
         </button>

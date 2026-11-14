@@ -1,6 +1,12 @@
 <?php
 session_start(['cookie_httponly' => true]);
 
+// ── D-04 SWITCH: US 4.0 scale ──
+// false = hidden: Settings offers only Hungarian 1–5 and new accounts start on it.
+// true  = shown again: Settings offers both scales and new accounts start on US.
+// This is the only line you need to change. The US code stays in the files.
+const SHOW_US_SCALE = false;
+
 function getDB() {
     static $pdo = null;
     if ($pdo === null) {

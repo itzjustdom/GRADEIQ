@@ -30,10 +30,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // create the user
-    $hash = password_hash($password, PASSWORD_DEFAULT);
-    $stmt = $db->prepare('INSERT INTO users (username, email, password) VALUES (?, ?, ?)');
-    $stmt->execute([$username, $email, $hash]);
+    // create the user (D-04: starting scale follows SHOW_US_SCALE in bootstrap.php)
+    $hash   = password_hash($password, PASSWORD_DEFAULT);
+    $system = SHOW_US_SCALE ? 'us_4' : 'hu_5';
+    $stmt = $db->prepare('INSERT INTO users (username, email, password, grading_system) VALUES (?, ?, ?, ?)');
+    $stmt->execute([$username, $email, $hash, $system]);
     $userId = $db->lastInsertId();
 
     // create a default semester for them
