@@ -1,106 +1,121 @@
-<!DOCTYPE html>
+<!doctype html>
+<!--
+  CREATOR (creator.html)
+  ──────────────────────
+  Structure
+    .wallpaper, header.site-nav                               css/02-base.css, 12-public.css
+    main.wrap
+      header.doc-head     page title + intro                  css/12-public.css §3
+      div.prose           .person, .link-row (socials), text, .pill-row, .cta   (§6)
+    footer.site-footer
+  Placeholders to fill in later: [GITHUB_URL], [EMAIL_LINK].
+-->
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <!-- Theme: picks light or dark BEFORE the page is drawn, so it never flashes
+       the wrong one. Choice comes from Settings → Appearance (saved on this
+       device); "System" follows the device. Kept in sync by enhance.js §9. -->
+  <script>
+    (function () {
+      var choice = null;
+      try { choice = localStorage.getItem('gradeiq-theme'); } catch (e) { /* storage blocked: use System */ }
+      var dark = choice === 'dark' ||
+                 (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+  <title>Creator — GradeIQ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="shared.css">
-  <link rel="stylesheet" href="cstyle.css">
-  <title>Creator — GradeIQ</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@100..125,700..900&family=Inter:opsz,wght@14..32,400..800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/enhance.js" defer></script>
 </head>
 <body>
-  <div class="bg-base"></div>
-  <div class="bg-blobs"></div>
-  <div class="bg-stars"></div>
-
-  <nav>
-    <a href="index.html" class="logo">Grade<span>IQ</span> <i class="fa-solid fa-user-graduate"></i></a>
-    <ul class="nav-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="guide.html">Guide</a></li>
-    </ul>
-    <a href="auth.php" class="nav-login">Login</a>
-  </nav>
-
-  <main class="page">
-    <span class="tag">The person behind GradeIQ</span>
-    <h1 class="page-title">Meet the <span class="blue">Creator</span></h1>
-    <p class="page-sub">GradeIQ was built by a student, for students — because tracking your GPA shouldn't be complicated.</p>
-
-    <!-- Profile -->
-    <div class="card">
-      <div class="creator-hero">
-        <div class="creator-avatar"><i class="fa-solid fa-user-graduate"></i></div>
-        <div>
-          <div class="creator-name">Francis Moka Dominic</div>
-          <div class="creator-role">Developer &amp; Designer · GradeIQ</div>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wallpaper" aria-hidden="true"></div>
+<header class="site-nav is-top">
+  <div class="wrap liquid is-interactive">
+    <a class="wordmark" href="index.html">Grade<span>IQ</span></a>
+    <nav class="site-links" aria-label="Main">
+      <a href="index.html">Overview</a>
+      <a href="guide.html">Guide</a>
+      <a href="about.html">About</a>
+      <a href="creator.html" aria-current="page">Creator</a>
+    </nav>
+    <div class="nav-end">
+      <a class="btn btn-primary btn-sm nav-desk" href="auth.php">Log In</a>
+      <details class="pop">
+        <summary class="btn btn-gray btn-sm">Menu</summary>
+        <div class="liquid pop-panel">
+          <a class="menu-item" href="index.html">Overview</a>
+          <a class="menu-item" href="guide.html">Guide</a>
+          <a class="menu-item" href="about.html">About</a>
+          <a class="menu-item" href="creator.html" aria-current="page">Creator</a>
+          <hr class="menu-sep">
+          <a class="menu-item" href="auth.php">Log In</a>
         </div>
-      </div>
-      <div class="rule" style="margin-top:20px;"></div>
-      <p class="card-text">Hey — I built GradeIQ because I kept guessing where my GPA stood every semester. Spreadsheets were messy, calculators were slow, and nothing gave me a live picture of what I actually needed on my finals.</p>
-      <p class="card-text" style="margin-top:10px;">So I built it myself. GradeIQ is the tool I wish I had from day one — and I'm making it free for every student who feels the same way.</p>
-      <div class="social-row">
-        <a href="https://www.instagram.com/d0minic.capalot?igsh=a3Bqd3dwdXBnbXRu&utm_source=qr" class="social-btn"><i class="fa-brands fa-instagram"></i> Instagram</a>
-        <a href="https://www.tiktok.com/@d0minic_capalot?_r=1&_t=ZS-96dB1okBKJZ" class="social-btn"><i class="fa-brands fa-tiktok"></i> TikTok</a>
-        <a href="#" class="social-btn"><i class="fa-brands fa-github"></i> GitHub</a>
-        <a href="#" class="social-btn"><i class="fa-solid fa-envelope"></i> Email</a>
+      </details>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1" class="wrap">
+  <header class="doc-head">
+    <h1>Meet the creator</h1>
+    <p>GradeIQ was built by a student, for students, because knowing where you stand shouldn't take a spreadsheet.</p>
+  </header>
+
+  <div class="prose is-standalone">
+    <div class="person">
+      <div class="avatar" aria-hidden="true"><i class="fa-solid fa-user-graduate"></i></div>
+      <div>
+        <p class="person-name">Francis Moka Dominic</p>
+        <p class="person-role">Developer and designer, GradeIQ</p>
       </div>
     </div>
 
-    <!-- Skills -->
-    <div class="card">
-      <div class="card-top">
-        <div class="icon-box"><i class="fa-solid fa-code"></i></div>
-        <div class="card-heading">Built With</div>
-      </div>
-      <div class="rule"></div>
-      <div class="skill-tags">
-        <span class="tag-pill">HTML</span>
-        <span class="tag-pill">CSS</span>
-        <span class="tag-pill">JavaScript</span>
-        <span class="tag-pill">Poppins</span>
-        <span class="tag-pill">Font Awesome</span>
-        <span class="tag-pill">Glassmorphism</span>
-        <span class="tag-pill">CSS Animations</span>
-      </div>
-    </div>
+    <p>I built GradeIQ because I kept guessing where my average stood every semester. Spreadsheets were messy, calculators were slow, and nothing gave me a live picture of what I actually needed in my exams.</p>
+    <p>So I built it myself. GradeIQ is the tool I wish I'd had from day one, and it's free for every student who feels the same way.</p>
 
-    <!-- Why -->
-    <div class="card">
-      <div class="card-top">
-        <div class="icon-box"><i class="fa-solid fa-heart"></i></div>
-        <div class="card-heading">Why I Built This</div>
-      </div>
-      <div class="rule"></div>
-      <p class="card-text">Every student deserves to know exactly where they stand academically — not just at the end of the semester when it's too late to do anything about it. GradeIQ gives you that visibility in real time, for free, with no sign-up barriers.</p>
-      <p class="card-text" style="margin-top:10px;">If this tool helps even one student avoid a grade shock at the end of term, it was worth building.</p>
-    </div>
-
-    <!-- CTA -->
-    <div class="card" style="text-align:center; padding:46px 38px;">
-      <h2 style="font-size:1.5rem; font-weight:800; color:#e8f4ff; letter-spacing:-0.02em; margin-bottom:10px;">
-        Have feedback or ideas?
-      </h2>
-      <p class="card-text" style="margin-bottom:24px; max-width:44ch; margin-inline:auto;">
-        I'd love to hear from you. GradeIQ gets better with every suggestion.
-      </p>
-      <a href="mailto:hello@gradeiq.com" class="btn-primary"><i class="fa-solid fa-envelope"></i> Get in Touch</a>
-    </div>
-  </main>
-
-  <footer>
-    <a href="index.html" class="footer-logo">Grade<span>IQ</span> <i class="fa-solid fa-user-graduate"></i></a>
-    <ul class="footer-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about2.html">About</a></li>
-      <li><a href="guide.html">Guide</a></li>
-      <li><a href="creator.html">Creator</a></li>
+    <ul class="link-row" aria-label="Find me online">
+      <li><a class="btn btn-gray btn-sm" href="https://www.instagram.com/d0minic.capalot?igsh=a3Bqd3dwdXBnbXRu&amp;utm_source=qr"><i class="fa-brands fa-instagram" aria-hidden="true"></i> Instagram</a></li>
+      <li><a class="btn btn-gray btn-sm" href="https://www.tiktok.com/@d0minic_capalot?_r=1&amp;_t=ZS-96dB1okBKJZ"><i class="fa-brands fa-tiktok" aria-hidden="true"></i> TikTok</a></li>
+      <li><a class="btn btn-gray btn-sm" href="[GITHUB_URL]"><i class="fa-brands fa-github" aria-hidden="true"></i> GitHub</a></li>
+      <li><a class="btn btn-gray btn-sm" href="[EMAIL_LINK]"><i class="fa-solid fa-envelope" aria-hidden="true"></i> Email</a></li>
     </ul>
-    <span class="footer-copy">© 2025 GradeIQ. All rights reserved.</span>
-  </footer>
+
+    <h2>Why I built this</h2>
+    <p>Every student deserves to know where they stand, not just at the end of the semester when it's too late to do anything about it. GradeIQ shows you while the semester is still running.</p>
+    <p>If it helps even one student avoid a surprise at the end of term, it was worth building.</p>
+
+    <h2>Built with</h2>
+    <ul class="pill-row">
+      <li>HTML</li><li>CSS</li><li>JavaScript</li><li>PHP</li><li>Font Awesome</li>
+    </ul>
+
+    <div class="cta">
+      <h2>Feedback or ideas?</h2>
+      <p>I'd love to hear from you. GradeIQ gets better with every suggestion.</p>
+      <a class="btn btn-primary btn-lg" href="mailto:hello@gradeiq.com">Get in Touch</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <ul class="footer-links">
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="guide.html">Guide</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="auth.php">Log In</a></li>
+    </ul>
+    <p>© 2026 GradeIQ. Not an official record. Not connected to Neptun.</p>
+  </div>
+</footer>
 </body>
 </html>

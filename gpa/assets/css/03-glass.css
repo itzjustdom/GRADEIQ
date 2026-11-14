@@ -1,0 +1,111 @@
+/* =====================================================================
+   03 · GLASS — the frosted "Liquid Glass" material
+   =====================================================================
+   Add class="liquid" to any element to make it frosted glass.
+   Add "is-thick" for a more solid version (used by the sidebar).
+   Add "is-interactive" for a soft light that follows the mouse
+   (enhance.js sets --mx / --my on mousemove).
+
+   Where it's used (Apple's rule: glass only on things that FLOAT above
+   the content, never on content cards):
+     sidebar · toolbar button · phone tab bar · pop-up menus ·
+     public-page nav · the login card
+
+   Note: .liquid sets position: relative. Components that need another
+   position (the fixed tab bar, the sticky sidebar, absolute pop-ups)
+   set it in their own file, which loads after this one, so theirs wins.
+
+   The values (fill, blur, rim light) are tokens in 01-tokens.css.
+   ===================================================================== */
+
+.liquid {
+  position: relative;                          /* anchor for the ::before / ::after light layers below */
+  isolation: isolate;                          /* keeps those layers behind this element's own content */
+  background: var(--glass);                    /* see-through tinted fill */
+  -webkit-backdrop-filter: var(--glass-blur);  /* (Safari) */
+  backdrop-filter: var(--glass-blur);          /* blurs and brightens whatever is behind the panel: the "frost" */
+  box-shadow: var(--glass-shade);              /* soft shadow that lifts it off the page */
+
+  /* Text on glass sits over colour, so secondary text and links get
+     stronger shades here (estimated worst case ≈5.5 : 1 light, ≈5 : 1 dark) */
+  --label-2: var(--midnight-500);
+  --accent:  var(--cobalt-700);
+}
+:where(:root[data-theme="dark"]) {
+  .liquid { --label-2: var(--midnight-200); --accent: var(--cobalt-200); }
+}
+
+/* Edge light: a 1 px hairline that catches the light at the top-left
+   corner and fades to nothing — there is no drawn border */
+.liquid::before {
+  content: "";
+  position: absolute; inset: 0;
+  z-index: -1;                                 /* behind the content, above the fill */
+  border-radius: inherit;                      /* follows the panel's rounded corners */
+  padding: 1px;                                /* the thickness of the hairline */
+  pointer-events: none;
+  background: linear-gradient(150deg, var(--glass-rim-hi) 0%, transparent 28%, transparent 78%, var(--glass-rim-lo) 100%);
+  filter: blur(.4px);                          /* softens the hairline */
+  /* The two masks below cut out the middle, leaving only the 1 px edge */
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* Sheen: a soft highlight across the top, like light on curved glass */
+.liquid::after {
+  content: "";
+  position: absolute; inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(120% 70% at 18% -10%, rgb(255 255 255 / .38), transparent 55%);
+}
+:where(:root[data-theme="dark"]) {
+  .liquid::after { background: radial-gradient(120% 70% at 18% -10%, rgb(185 200 255 / .12), transparent 55%); }  /* faint cobalt sheen */
+}
+
+.liquid.is-thick { background: var(--glass-thick); }   /* more solid glass for big panels */
+
+/* Interactive glass: the sheen follows the mouse. --mx / --my are set
+   by enhance.js; without JavaScript the light stays top-left. */
+.liquid.is-interactive::after {
+  background:
+    radial-gradient(240px circle at var(--mx, 20%) var(--my, -10%), rgb(255 255 255 / .34), transparent 60%),  /* the moving light */
+    radial-gradient(120% 70% at 18% -10%, rgb(255 255 255 / .18), transparent 55%);                            /* the resting sheen */
+  transition: opacity .3s var(--ease);
+}
+:where(:root[data-theme="dark"]) {
+  .liquid.is-interactive::after {
+    background:
+      radial-gradient(240px circle at var(--mx, 20%) var(--my, -10%), rgb(185 200 255 / .14), transparent 60%),
+      radial-gradient(120% 70% at 18% -10%, rgb(185 200 255 / .08), transparent 55%);
+  }
+}
+
+/* Text fields placed on glass get a see-through fill too */
+.liquid .input { background: var(--field-on-glass); border-color: rgb(var(--neutral-rgb) / .45); }
+.liquid .input:focus-visible { background: var(--surface); }    /* solid while typing, for legibility */
+:where(:root[data-theme="dark"]) {
+  .liquid .input { border-color: rgb(154 163 191 / .38); }
+}
+
+/* ── Fallbacks ────────────────────────────────────────────────────── */
+
+/* Old browsers that can't blur: use a solid panel instead */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .liquid { background: var(--surface); }
+}
+
+/* Device setting "Reduce transparency": solid panels, no light effects */
+@media (prefers-reduced-transparency: reduce) {
+  .liquid { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .liquid::before, .liquid::after { content: none; }
+}
+
+/* Device setting "Increase contrast": solid panel with a visible outline */
+@media (prefers-contrast: more) {
+  .liquid { background: var(--surface); box-shadow: 0 0 0 1.5px var(--label); }
+  .liquid::before, .liquid::after { content: none; }
+}

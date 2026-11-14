@@ -1,0 +1,258 @@
+/* =====================================================================
+   09 · APP LAYOUT — the frame of the signed-in pages
+   =====================================================================
+   (dash.html, settings.html)
+
+     ┌──────────┬──────────────────────────────┐
+     │ .sidebar │ .main                        │
+     │ (glass)  │  .toolbar  (sidebar toggle)  │
+     │          │  <main class="page">         │
+     │          │    .page-h  (title row)      │
+     │          │    .section / .card …        │
+     └──────────┴──────────────────────────────┘
+     Phones (< 768 px): no sidebar; a floating .tabbar at the bottom.
+
+   Contents
+     1. Shell (the two columns) and hiding the sidebar
+     2. Sidebar contents
+     3. Toolbar
+     4. Main column and page width
+     5. Phone tab bar
+     6. Page title row
+     7. Sections and cards
+   ===================================================================== */
+
+/* ── 1. SHELL ─────────────────────────────────────────────────────── */
+.shell { min-height: 100vh; }               /* phones: a single column */
+
+.sidebar { display: none; }                 /* phones have no sidebar (the tab bar replaces it) */
+
+@media (min-width: 768px) {
+  .shell {
+    display: grid;
+    grid-template-columns: var(--sb-w) minmax(0, 1fr);   /* sidebar | content */
+    transition: grid-template-columns .25s var(--ease);  /* smooth slide when the sidebar is hidden */
+  }
+  .shell.sidebar-collapsed { grid-template-columns: 0 minmax(0, 1fr); }   /* "Hide Sidebar" (enhance.js) */
+
+  .sidebar {
+    display: flex; flex-direction: column;
+    gap: var(--s5);                          /* space between logo, nav and semesters */
+    position: sticky; top: 0;                /* stays in place while the page scrolls */
+    height: 100vh;
+    overflow: auto;                          /* scrolls on its own if it has many semesters */
+    padding: 14px 12px 20px;
+    transition: visibility 0s linear 0s;
+    /* Look: frosted glass from "liquid is-thick" in the HTML */
+  }
+  .sidebar.liquid::before,
+  .sidebar.liquid::after { content: none; }  /* no edge light or sheen on such a tall panel */
+  .shell.sidebar-collapsed .sidebar {
+    visibility: hidden;                      /* hidden from mouse, keyboard and screen readers… */
+    transition: visibility 0s linear .25s;   /* …but only after the slide has finished */
+  }
+}
+
+/* ── 2. SIDEBAR CONTENTS ──────────────────────────────────────────── */
+.sb-brand {                                  /* the logo row at the top */
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 6px 0 10px;
+}
+
+.sb-group { display: grid; gap: 2px; }       /* a block of links (nav, or the semester list) */
+
+.sb-h {                                      /* small group heading, e.g. "Semesters" + the + button */
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 6px 4px 10px;
+  font-size: var(--t-foot); font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--label-2);
+}
+.sb-h h2 { font-size: inherit; font-weight: inherit; }   /* the heading inside looks like the row, not a big h2 */
+
+.sb-link {                                   /* one sidebar row (Dashboard, Settings, a semester…) */
+  display: flex; align-items: center;
+  gap: 10px;                                 /* icon ↔ text */
+  min-height: 34px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  color: var(--label);
+  font-size: var(--t-body);
+  text-decoration: none;
+  transition: background-color .18s var(--ease), color .18s var(--ease);
+}
+.sb-link i { width: 18px; text-align: center; color: var(--accent); transition: transform .18s var(--ease); }  /* cobalt icons in a neat column */
+.sb-link:hover { background: rgb(var(--neutral-rgb) / .14); text-decoration: none; }
+.sb-link[aria-current="page"] { background: rgb(var(--cobalt-rgb) / .14); font-weight: 600; }   /* the page you're on */
+.sb-link .sb-meta {                          /* the small note on the right ("Totals", "Now") */
+  margin-left: auto;
+  font-size: var(--t-foot); font-weight: 400;
+  letter-spacing: 0;
+  color: var(--label-2);
+}
+:where(:root[data-theme="dark"]) {
+  .sb-link[aria-current="page"] { background: rgb(var(--cobalt-rgb) / .22); }
+}
+@media (hover: hover) and (pointer: fine) {
+  .sb-link:hover i { transform: scale(1.08); }   /* the icon grows slightly under the mouse */
+}
+
+.sb-who {                                    /* "[USERNAME]  Log Out" at the bottom */
+  display: flex; align-items: center;
+  gap: 8px;
+  margin-top: auto;                          /* pushed to the bottom of the sidebar */
+  padding: 10px;
+  border-top: 1px solid var(--separator);
+  font-size: var(--t-sub);
+  color: var(--label-2);
+}
+.sb-who span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* long usernames end in "…" */
+.sb-who a    { margin-left: auto; font-size: var(--t-sub); }
+
+/* ── 3. TOOLBAR (top of the content column) ──────────────────────────
+   Transparent: content scrolls under it and is blurred by a soft band
+   (a "scroll edge effect") instead of a painted bar.                  */
+.toolbar {
+  position: sticky; top: 0;                  /* stays at the top while scrolling */
+  z-index: 40;
+  display: flex; align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 8px var(--gutter);
+  background: transparent;
+}
+.toolbar::before {                           /* the blur band under the toolbar */
+  content: "";
+  position: absolute;
+  inset: 0 0 -18px;                          /* reaches 18 px below the toolbar */
+  z-index: -1;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);   /* the blur fades out towards the bottom */
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+.toolbar .icon-btn.liquid {                  /* the round glass "Hide Sidebar" button */
+  width: 40px; height: 40px;
+  border-radius: var(--r-pill);
+  color: var(--label);
+}
+@media (hover: hover) and (pointer: fine) {
+  .toolbar .icon-btn.liquid:hover { transform: scale(1.06); }
+}
+.toolbar .wordmark { display: inline; }      /* phones show the logo here (no sidebar)… */
+@media (min-width: 768px) {
+  .toolbar .wordmark { display: none; }      /* …tablets and up show it in the sidebar instead */
+}
+.sb-toggle[hidden] { display: none; }        /* hidden until enhance.js turns it on */
+@media (max-width: 767px) {
+  .sb-toggle { display: none !important; }   /* no sidebar on phones, so no toggle */
+}
+@media (prefers-reduced-transparency: reduce) {
+  .toolbar { background: var(--bg); }        /* solid toolbar instead of the blur band */
+  .toolbar::before { content: none; }
+}
+
+/* ── 4. MAIN COLUMN ───────────────────────────────────────────────── */
+.main {
+  min-width: 0;                                    /* lets wide content shrink instead of overflowing */
+  padding-bottom: calc(var(--tabbar-h) + 48px);    /* phones: room so the tab bar never covers the last item */
+}
+@media (min-width: 768px) {
+  .main { padding-bottom: var(--s8); }             /* no tab bar on tablets and up */
+}
+.page {                                            /* <main class="page">: the centred content column */
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+  padding: var(--s6) var(--gutter) 0;
+}
+
+/* ── 5. PHONE TAB BAR ─────────────────────────────────────────────────
+   A floating glass capsule with Dashboard · Settings · Help.           */
+.tabbar {
+  position: fixed;                                   /* stays at the bottom of the screen */
+  left: 12px; right: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom));  /* above the iPhone home bar */
+  z-index: 50;
+  display: grid; grid-template-columns: repeat(3, 1fr);   /* three equal tabs */
+  padding: 6px;
+  border-radius: var(--r-pill);
+  /* Look: frosted glass from "liquid" in the HTML */
+}
+.tabbar a {
+  display: grid; justify-items: center;              /* icon above label */
+  gap: 2px;
+  min-height: 46px;
+  padding-top: 6px;
+  border-radius: var(--r-pill);
+  color: var(--label-2);
+  font-size: 11px; font-weight: 500;
+  letter-spacing: 0;
+  text-decoration: none;
+  transition: background-color .18s var(--ease), color .18s var(--ease), transform .18s var(--ease);
+}
+.tabbar a i { font-size: 20px; }
+.tabbar a[aria-current="page"] { color: var(--accent); background: rgb(var(--cobalt-rgb) / .16); }   /* the current tab */
+.tabbar a:active { transform: scale(.96); }
+@media (hover: hover) and (pointer: fine) {
+  .tabbar a:hover { color: var(--label); }
+}
+@media (min-width: 768px) {
+  .tabbar { display: none; }                         /* tablets and up use the sidebar */
+}
+
+/* ── 6. PAGE TITLE ROW ────────────────────────────────────────────── */
+.page-h {                                    /* title, status tag and the "…" menu on one row */
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 8px 12px;
+  margin-bottom: var(--s5);
+}
+.page-h h1 {
+  font-family: var(--font-display);
+  font-size: var(--t-large);                 /* 34 px */
+  font-weight: 750;
+  letter-spacing: -.032em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;                   /* very long semester names wrap instead of overflowing */
+}
+.page-h-end {                                /* buttons pushed to the right end of the row */
+  display: flex; align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.page-sub { flex-basis: 100%; font-size: var(--t-sub); color: var(--label-2); }   /* a line of text under the title */
+
+@media (min-width: 768px) {
+  .sem-pick { display: none; }               /* the phone-only "Semesters" picker (the sidebar has the list) */
+}
+
+/* ── 7. SECTIONS AND CARDS ────────────────────────────────────────── */
+.section { margin-top: var(--s7); }          /* 32 px between big blocks of a page */
+
+.section-h {                                 /* section title on the left, a short note on the right */
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0 4px var(--s2);
+}
+.section-h h2 { font-size: var(--t-title3); font-weight: 700; letter-spacing: -.021em; }   /* 20 px */
+.section-h p  { font-size: var(--t-foot); font-weight: 600; color: var(--label-2); }
+
+.card {                                      /* a solid white (or midnight) panel */
+  background: var(--surface);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow);
+}
+.card-pad { padding: var(--s5); }            /* inner padding for cards with text */
+@media (min-width: 768px) {
+  .card-pad { padding: var(--s6); }
+}
+
+.footnote {                                  /* small print under a card */
+  margin: var(--s2) 4px 0;
+  font-size: var(--t-foot);
+  letter-spacing: 0;
+  color: var(--label-2);
+}

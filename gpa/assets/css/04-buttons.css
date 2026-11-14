@@ -1,0 +1,86 @@
+/* =====================================================================
+   04 · BUTTONS
+   =====================================================================
+   Combine a base class with a style and (optionally) a size:
+     <a class="btn btn-primary">Save</a>
+     <button class="btn btn-gray btn-sm">Cancel</button>
+
+   Styles:  .btn-primary      filled cobalt — the ONE main action in a view
+            .btn-gray         soft grey with blue text — secondary actions
+            .btn-destructive  filled rose — delete, remove
+   Sizes:   .btn-sm (32 px tall) · default (44 px) · .btn-lg (50 px)
+   Width:   .btn-block  fills its container
+   Others:  .icon-btn   round icon-only button (needs an aria-label!)
+            .chev       text link with a "›" after it
+   ===================================================================== */
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;  /* centre the label and any icon */
+  gap: 6px;                                    /* space between an icon and the label */
+  min-height: 44px;                            /* Apple's minimum comfortable touch height */
+  padding: 0 18px;                             /* left/right breathing room */
+  border: 0;
+  border-radius: var(--r-pill);                /* fully rounded ends */
+  font-size: var(--t-head); font-weight: 600;  /* 17 px semibold label */
+  line-height: 1.2;
+  letter-spacing: -.01em;
+  white-space: nowrap;                         /* never wrap the label onto two lines */
+  text-decoration: none;                       /* <a class="btn"> shouldn't look like a link */
+  cursor: pointer;
+  transition: background-color .18s var(--ease), color .18s var(--ease), box-shadow .22s var(--ease),
+              transform .18s var(--ease), filter .18s var(--ease);   /* smooth hover and press changes */
+}
+.btn:hover  { text-decoration: none; }
+.btn:active { transform: scale(.96); }         /* presses in slightly when clicked or tapped */
+
+/* Filled cobalt: the main action */
+.btn-primary { background: var(--accent-fill); color: #fff; }
+.btn-primary:hover { background: var(--accent-fill-hover); color: #fff; }   /* a deeper cobalt under the mouse */
+
+/* Soft grey with blue text: secondary actions */
+.btn-gray { background: var(--fill); color: var(--accent-strong); }
+.btn-gray:hover { background: rgb(var(--neutral-rgb) / .24); }             /* slightly darker grey */
+
+/* Filled rose: destructive actions */
+.btn-destructive { background: var(--bad); color: #fff; }
+.btn-destructive:hover { filter: brightness(.92); }                         /* touch screens: a little darker */
+
+/* Sizes and width */
+.btn-sm    { min-height: 32px; padding: 0 14px; font-size: var(--t-sub); }   /* compact: rows, menus */
+.btn-lg    { min-height: 50px; padding: 0 26px; font-size: var(--t-head); }  /* landing-page calls to action */
+.btn-block { width: 100%; }                                                    /* full width, e.g. "Log In" */
+
+/* Round icon-only button (the "…" menus, sidebar toggle, +) */
+.icon-btn {
+  display: inline-grid; place-items: center;   /* centre the icon */
+  width: 36px; height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--label-2);
+  cursor: pointer;
+  transition: background-color .18s var(--ease), color .18s var(--ease), transform .18s var(--ease);
+}
+.icon-btn:hover  { background: rgb(var(--neutral-rgb) / .18); color: var(--label); }  /* grey disc under the mouse */
+.icon-btn:active { transform: scale(.96); }
+.icon-btn svg    { width: 20px; height: 20px; }  /* inline SVG icons (the sidebar toggle) */
+
+/* A text link followed by "›" ("See how it works ›") */
+.chev::after { content: " ›"; }
+
+/* ── Mouse-only hover extras (never on touch screens) ─────────────── */
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    transform: translateY(-1px);                                  /* lifts 1 px */
+    box-shadow: 0 8px 22px -8px rgb(var(--cobalt-rgb) / .7);      /* soft cobalt glow underneath */
+  }
+  .btn-destructive:hover {
+    filter: brightness(1.08);                                     /* brighter, not darker, with a mouse */
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px -8px rgb(var(--rose-rgb) / .6);        /* soft rose glow */
+  }
+  .chev:hover { text-decoration: underline; }
+}
+@media (hover: hover) and (pointer: fine) {
+  :where(:root[data-theme="dark"]) .btn-primary:hover { box-shadow: 0 8px 24px -8px rgb(var(--cobalt-rgb) / .8); }  /* dark mode: a stronger glow reads better on midnight */
+}

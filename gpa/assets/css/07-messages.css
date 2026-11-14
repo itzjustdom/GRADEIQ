@@ -1,0 +1,52 @@
+/* =====================================================================
+   07 · MESSAGES — feedback after saving, notes and callouts
+   =====================================================================
+   .msg          a message at the top of a page after a form is sent
+                 .msg-success (green tick) / .msg-error (rose bar)
+   .msg-stack    a column of messages
+   .notice       a calm grey note (e.g. "Semester finished")
+   .callout      a highlighted box in long text (Guide, landing)
+   ===================================================================== */
+
+.msg {
+  display: flex; align-items: flex-start;
+  gap: 10px;                                /* icon ↔ text */
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  font-size: var(--t-sub);
+  line-height: 1.45;
+}
+.msg > i     { flex: none; margin-top: 2px; } /* icon never squashed, aligned with the first line */
+.msg p + p   { margin-top: 2px; }             /* a second line sits close under the first */
+
+.msg-success > i { color: var(--good); }
+
+.msg-error { box-shadow: var(--shadow), inset 3px 0 0 var(--bad); }   /* rose bar down the left edge */
+.msg-error > i { color: var(--bad); }
+.msg-error:focus { outline: 3px solid var(--focus); outline-offset: 2px; }   /* the script moves focus here after a failed save */
+
+.msg-stack { display: grid; gap: 8px; margin-bottom: var(--s5); }   /* several messages in a column */
+
+/* A quiet grey note */
+.notice {
+  display: flex; align-items: flex-start;
+  gap: 10px;
+  margin-top: var(--s5);
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  font-size: var(--t-sub);
+}
+.notice i { margin-top: 3px; color: var(--label-2); }
+
+/* A highlighted box inside long text */
+.callout {
+  padding: var(--s4) var(--s5);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.callout > * + * { margin-top: var(--s3); }                               /* spacing between paragraphs/lists inside */
+.callout.is-warn { box-shadow: var(--shadow), inset 3px 0 0 var(--progress); }   /* amber bar: "read this carefully" */

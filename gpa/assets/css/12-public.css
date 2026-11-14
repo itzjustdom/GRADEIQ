@@ -1,0 +1,401 @@
+/* =====================================================================
+   12 · PUBLIC PAGES — index.html, guide.html, about.html, creator.html
+   =====================================================================
+   Contents
+     1. Top navigation (glass bar that becomes a floating capsule)
+     2. Landing page: hero, showcase, bands, three cards, steps, CTA
+     3. Text pages: page heading, prose, ticks, formula
+     4. Guide: table of contents + article
+     5. About: questions (FAQ)
+     6. Creator: person, links, pills
+     7. The Hungarian scale table
+     8. Footer
+   ===================================================================== */
+
+/* ── 1. TOP NAVIGATION ────────────────────────────────────────────────
+   <header class="site-nav is-top"><div class="wrap liquid is-interactive">…
+   Two shapes, and it eases between them as you scroll (enhance.js adds
+   or removes .is-top):
+     .is-top   (top of the page): an edge-to-edge glass bar, square
+               corners, the logo at the left edge of the screen and
+               "Log In" at the right edge
+     scrolled: pulls in from the sides, drops 10 px, rounds into a
+               capsule, and the logo and "Log In" slide in with it
+   The slide comes for free: the padding and width below both have a
+   transition, so the contents follow the edges as they move.
+   Without JavaScript it stays the full-width bar.                      */
+.site-nav {
+  position: sticky; top: 0;                  /* stays at the top while scrolling */
+  z-index: 50;
+  padding: 10px var(--gutter) 0;             /* capsule: 10 px gap above, gutters at the sides */
+  transition: padding .6s var(--ease-out);
+}
+.site-nav .wrap {                            /* the glass shape itself */
+  display: flex; align-items: center;
+  gap: var(--s4);
+  min-height: 52px;
+  max-width: 1040px;                         /* capsule width */
+  padding-left: 20px; padding-right: 8px;
+  border-radius: var(--r-pill);              /* capsule ends */
+  transition: max-width .6s var(--ease-out), border-radius .6s var(--ease-out),
+              padding .6s var(--ease-out), min-height .6s var(--ease-out), box-shadow .6s var(--ease-out);
+}
+.site-nav .wrap.liquid::before { transition: opacity .6s var(--ease-out); }
+
+/* At the top of the page: full-width bar */
+.site-nav.is-top { padding: 0; }
+.site-nav.is-top .wrap {
+  max-width: 100%;                           /* edge to edge */
+  min-height: 60px;
+  border-radius: 0;                          /* square corners */
+  padding-inline: var(--gutter);             /* logo and "Log In" sit at the screen edges (16 px on phones, 32 px from 768 px) */
+  box-shadow: 0 12px 30px -24px rgb(var(--navy-rgb) / .35);   /* a very soft shadow along the bottom */
+}
+.site-nav.is-top .wrap.liquid::before { opacity: 0; }        /* no edge light on the full-width bar (it would draw a line at the screen edge) */
+:where(:root[data-theme="dark"]) {
+  .site-nav.is-top .wrap { box-shadow: 0 12px 30px -24px rgb(2 4 12 / .8); }
+}
+
+/* Links in the middle, "Log In" and the phone "Menu" at the end */
+.site-links {
+  display: none;                               /* hidden on phones (they use the Menu) */
+  gap: 4px;
+  margin-inline: auto;                         /* centred between the logo and "Log In" */
+  position: relative;                          /* the gliding pill below is placed inside this box */
+  isolation: isolate;                          /* keeps the pill behind the link text */
+}
+.site-links a {
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  color: var(--label-2);                       /* other pages: quieter grey… */
+  font-size: var(--t-sub);
+  font-weight: 500;
+  transition: color .25s var(--ease), background-color .18s var(--ease);
+}
+.site-links a:hover { color: var(--label); background: rgb(var(--neutral-rgb) / .16); text-decoration: none; }   /* …brightens on hover */
+.site-links a[aria-current="page"] { color: var(--label); font-weight: 600; }   /* the page you're on */
+
+/* ── The liquid pill ──────────────────────────────────────────────────
+   A drop of glass that flows between the links. enhance.js (section 5)
+   builds it, moves it with spring physics, and marks the group
+   .has-pill. Without JavaScript none of this exists and the plain
+   hover above is used instead.
+
+   What enhance.js adds inside .site-links:
+     <span class="nav-liquid">        the whole effect; fades in/out
+       <span class="nav-goo">         the liquid layer (gooey filter)
+         <span class="nav-blob">      the pill's body
+         <span class="nav-drop">      a droplet that trails behind it
+       <span class="nav-sheen">       the glass highlight on top
+     <svg> with the #gq-goo filter (hidden, defined once per page)
+
+   How the "goo" works: the filter blurs the blob and droplet so their
+   edges melt together, then turns the blur back into a sharp edge. Two
+   shapes near each other merge into one, joined by a neck that thins
+   and snaps like real liquid.
+
+   Translucency trick: the shapes are painted SOLID (the filter needs
+   solid shapes), and the whole layer is then made see-through with
+   --pill-alpha. Change --pill-ink / --pill-alpha to restyle it.       */
+.site-links {
+  --pill-ink:   rgb(var(--neutral-rgb));       /* the liquid's colour (light mode: midnight grey)… */
+  --pill-alpha: .16;                           /* …at 16 % */
+}
+.nav-liquid {
+  position: absolute; inset: 0;
+  z-index: -1;                                 /* behind the link text */
+  pointer-events: none;                        /* clicks go to the links */
+  opacity: 0;                                  /* shown with .is-on */
+  transition: opacity .25s var(--ease), scale .18s var(--ease);
+}
+.nav-liquid.is-on { opacity: 1; }
+.site-links:has(a:active) .nav-liquid { scale: .96; }   /* presses in slightly on click */
+
+.nav-goo {
+  position: absolute;
+  inset: -12px;                                /* 12 px of extra room so the blur isn't cut off at the edges */
+  filter: url(#gq-goo);
+  opacity: var(--pill-alpha);
+}
+.nav-blob, .nav-drop {
+  position: absolute; left: 12px;              /* 12 px = the extra room above; JS moves them with translateX */
+  background: var(--pill-ink);
+  border-radius: var(--r-pill);
+  will-change: transform, width;               /* moved every frame: tell the browser in advance */
+}
+.nav-blob { top: 12px; bottom: 12px; transform-origin: center; }   /* full link height */
+.nav-drop { top: 50%; }                        /* JS sets its size and centres it vertically */
+
+.nav-sheen {                                   /* glass highlight that follows the body */
+  position: absolute; left: 0; top: 0; bottom: 0;
+  border-radius: var(--r-pill);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .55);
+  will-change: transform, width;
+}
+
+.site-links.has-pill a:hover { background: none; }   /* the pill replaces the per-link hover */
+
+:where(:root[data-theme="dark"]) {
+  .site-links { --pill-ink: #ffffff; --pill-alpha: .09; }   /* white liquid at 9 % on the dark bar */
+  .nav-sheen  { box-shadow: inset 0 1px 0 rgb(255 255 255 / .14); }
+}
+@media (prefers-contrast: more) {
+  .nav-goo   { display: none; }                               /* no soft liquid… */
+  .nav-sheen { box-shadow: inset 0 0 0 1.5px var(--label); }  /* …a clear outline instead */
+}
+/* (Reduce motion: enhance.js skips the physics and jumps straight to
+   the link.) */
+.site-nav .nav-end { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.nav-desk { display: none; }                  /* the "Log In" button: desktop only (phones find it in the Menu) */
+
+@media (min-width: 768px) {
+  .site-links        { display: flex; }
+  .site-nav .nav-end { margin-left: 0; }
+  .nav-desk          { display: inline-flex; }
+  .site-nav .pop     { display: none; }       /* no "Menu" button on wider screens */
+}
+@media (hover: hover) and (pointer: fine) {
+  .site-nav .wrap.liquid:hover { box-shadow: var(--glass-shade), 0 0 48px -12px rgb(var(--cobalt-rgb) / .35); }   /* soft cobalt glow */
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav, .site-nav .wrap { transition: none; }   /* switches shape instantly */
+}
+
+/* ── 2. LANDING PAGE ──────────────────────────────────────────────── */
+.hero { padding: var(--s8) 0; text-align: center; }
+.hero h1 {
+  max-width: 18ch;                           /* about 18 characters per line */
+  margin-inline: auto;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 8vw, 4.75rem);    /* 40–76 px depending on screen width */
+  font-weight: 800;
+  letter-spacing: -.045em;
+  line-height: 1.02;
+}
+.hero h1 span { color: var(--label-2); }     /* second sentence in grey */
+.hero .lead {
+  max-width: 46ch;
+  margin: var(--s5) auto 0;
+  font-size: clamp(1.0625rem, 2.4vw, 1.3125rem);   /* 17–21 px */
+  line-height: 1.45;
+  color: var(--label-2);
+}
+.hero-actions {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 12px 20px;
+  margin-top: var(--s6);
+}
+
+/* The example summary card under the hero */
+.showcase     { max-width: 880px; margin: var(--s8) auto 0; text-align: left; }
+.showcase .fig-note,
+.showcase .goal-word { margin-top: 6px; }    /* no placeholder tags here, so less room is needed */
+.showcase-cap { margin: var(--s3) 4px 0; font-size: var(--t-foot); color: var(--label-2); text-align: center; }
+
+/* A full-width band of content with a big heading */
+.band          { padding: var(--s9) 0; }
+.band + .band  { padding-top: 0; }           /* no doubled space between two bands */
+.band-h {
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.75rem);   /* 28–44 px */
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+}
+.band-lead { max-width: 58ch; margin-top: var(--s3); font-size: var(--t-head); color: var(--label-2); }
+.band-body { margin-top: var(--s7); }
+
+/* Three cards (Final / In progress / Projection) */
+.trio { display: grid; gap: var(--s4); }
+@media (min-width: 768px) {
+  .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+.trio li { padding: var(--s6); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow); }
+.trio h3 { margin-top: var(--s3); font-size: var(--t-head); font-weight: 600; }
+.trio p  { margin-top: 4px; font-size: var(--t-sub); color: var(--label-2); }
+
+/* Numbered steps (a real sequence, so numbered) */
+.steps { display: grid; max-width: 720px; counter-reset: step; }
+.steps li {
+  position: relative;
+  display: grid; grid-template-columns: 40px minmax(0, 1fr);   /* number | text */
+  gap: 4px 14px;
+  padding: var(--s5) 0;
+  border-top: 1px solid var(--separator);
+  counter-increment: step;
+}
+.steps li::before {                          /* the round number */
+  content: counter(step);
+  grid-row: span 2;
+  display: grid; place-items: center;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--fill);
+  font-size: var(--t-sub); font-weight: 700;
+}
+.steps h3 { font-size: var(--t-head); font-weight: 600; }
+.steps p  { font-size: var(--t-sub); color: var(--label-2); }
+.steps + .callout { max-width: 720px; margin-top: var(--s5); }   /* the "Starting in a later year?" box under the steps */
+
+/* Call to action ("Create a Free Account") */
+.cta {
+  padding: var(--s8) var(--s6);
+  border-radius: 22px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.cta h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.1;
+}
+.cta p { max-width: 48ch; margin: var(--s3) auto var(--s6); color: var(--label-2); }
+
+/* ── 3. TEXT PAGES ────────────────────────────────────────────────── */
+.doc-head { padding: var(--s8) 0 var(--s6); }   /* the big title at the top of Guide, About, Creator */
+.doc-head h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 6vw, 3.5rem);       /* 36–56 px */
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.05;
+}
+.doc-head p { max-width: 56ch; margin-top: var(--s3); font-size: var(--t-head); color: var(--label-2); }
+
+.prose { max-width: 680px; }                     /* long text column */
+.prose.is-standalone { padding-bottom: var(--s8); }   /* space before the footer when the prose ends the page */
+.prose > * + * { margin-top: var(--s4); }        /* even spacing between paragraphs, lists, cards */
+.prose h2 {
+  margin-top: var(--s8);                         /* clear break before each new topic */
+  font-size: var(--t-title2); font-weight: 700;
+  letter-spacing: -.021em;
+  line-height: 1.25;
+}
+.prose > h2:first-child { margin-top: 0; }       /* …except the very first heading */
+.prose h3 { margin-top: var(--s6); font-size: var(--t-head); font-weight: 600; }
+.prose p, .prose li { font-size: var(--t-head); line-height: 1.55; }   /* 17 px for comfortable reading */
+.prose > .cta { margin-top: var(--s8); }
+
+/* Lists with ✓ (or ✕ with .is-cross) instead of bullets */
+.ticks    { display: grid; gap: 10px; }
+.ticks li { display: flex; gap: 12px; }
+.ticks li::before {
+  content: "\f00c";                              /* Font Awesome "check" */
+  font-family: "Font Awesome 6 Free"; font-weight: 900;
+  margin-top: .35em;
+  font-size: .8em;
+  color: var(--accent);
+}
+.ticks.is-cross li::before { content: "\f00d"; color: var(--label-2); }   /* Font Awesome "xmark" */
+
+.formula {                                       /* the average formula box in the Guide */
+  padding: var(--s4);
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: var(--t-sub);
+}
+.formula code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .95em; }
+
+/* ── 4. GUIDE: TABLE OF CONTENTS + ARTICLE ────────────────────────── */
+.doc { display: grid; gap: var(--s7); padding-bottom: var(--s8); }   /* phones: contents above the article */
+.toc h2 {
+  margin-bottom: 6px;
+  font-size: var(--t-foot); font-weight: 600;
+  letter-spacing: .01em;
+  color: var(--label-2);
+}
+.toc a {
+  display: block;
+  padding: 5px 10px;
+  border-radius: 8px;
+  color: var(--label);
+  font-size: var(--t-sub);
+}
+.toc a:hover { background: var(--fill); color: var(--accent); text-decoration: none; }
+@media (min-width: 1024px) {
+  .doc { grid-template-columns: 220px minmax(0, 1fr); gap: var(--s8); }   /* contents left, article right */
+  .toc { position: sticky; top: 76px; align-self: start; }               /* contents stay visible while reading */
+}
+
+/* ── 5. ABOUT: QUESTIONS (built on <details>, so no JavaScript needed) ─ */
+.faq details             { border-top: 1px solid var(--separator); }
+.faq details:last-child  { border-bottom: 1px solid var(--separator); }
+.faq summary {
+  display: flex; justify-content: space-between;  /* question left, chevron right */
+  gap: 16px;
+  padding: 16px 0;
+  font-size: var(--t-head); font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {                             /* the chevron */
+  content: "\f078";                               /* Font Awesome "chevron-down" */
+  font-family: "Font Awesome 6 Free"; font-weight: 900;
+  font-size: .7em;
+  color: var(--label-2);
+  transition: transform .2s var(--ease);
+}
+.faq details[open] summary::after { transform: rotate(180deg); }   /* points up when open */
+.faq details > div { max-width: 62ch; padding-bottom: 16px; color: var(--label-2); }   /* the answer */
+@media (hover: hover) and (pointer: fine) {
+  .faq summary:hover { color: var(--accent); }
+}
+
+/* ── 6. CREATOR ───────────────────────────────────────────────────── */
+.person { display: flex; align-items: center; gap: var(--s4); }   /* avatar + name */
+.avatar {
+  flex: none;
+  display: grid; place-items: center;
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--accent);
+  font-size: 1.75rem;
+}
+.person-name { font-size: var(--t-title2); font-weight: 700; letter-spacing: -.021em; }
+.person-role { font-size: var(--t-sub); color: var(--label-2); }
+.link-row    { display: flex; flex-wrap: wrap; gap: 8px; }          /* Instagram, TikTok, GitHub, Email buttons */
+.pill-row    { display: flex; flex-wrap: wrap; gap: 8px; }          /* "Built with" pills */
+.pill-row li { padding: 4px 12px; border-radius: var(--r-pill); background: var(--fill); font-size: var(--t-sub); }
+
+/* ── 7. THE HUNGARIAN SCALE TABLE (5 jeles … 1 elégtelen) ─────────── */
+.scale-list { max-width: 560px; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow); }
+.scale-list li {
+  position: relative;
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto;   /* digit | word | meaning */
+  align-items: baseline;
+  gap: 12px;
+  padding: 12px var(--s5);
+}
+.scale-list li + li::before {                     /* divider between rows */
+  content: "";
+  position: absolute; top: 0; left: var(--s5); right: 0;
+  height: 1px;
+  background: var(--separator);
+}
+.scale-list b     { font-size: var(--t-title3); font-variant-numeric: tabular-nums; font-feature-settings: var(--nums); }
+.scale-list span  { font-weight: 500; white-space: nowrap; }
+.scale-list small { font-size: var(--t-foot); letter-spacing: 0; color: var(--label-2); }
+.scale-list .is-fail b,
+.scale-list .is-fail small { color: var(--bad); }  /* 1 = fail, in rose */
+
+/* ── 8. FOOTER ────────────────────────────────────────────────────── */
+.site-footer {
+  padding: var(--s6) 0 var(--s7);
+  border-top: 1px solid var(--separator);
+  font-size: var(--t-foot);
+  letter-spacing: 0;
+  color: var(--label-2);
+}
+.site-footer .wrap { display: grid; gap: var(--s3); }   /* phones: links above the copyright */
+@media (min-width: 768px) {
+  .site-footer .wrap { grid-template-columns: 1fr auto; align-items: center; }   /* links left, copyright right */
+}
+.footer-links   { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.footer-links a { color: var(--label-2); transition: color .18s var(--ease); }
+.footer-links a:hover { color: var(--label); }

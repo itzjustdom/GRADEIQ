@@ -1,125 +1,188 @@
-<!DOCTYPE html>
+<!doctype html>
+<!--
+  GUIDE (guide.html) — also the Help page for signed-in students
+  ──────────────────────────────────────────────────────────────
+  Structure
+    .wallpaper, header.site-nav                               css/02-base.css, 12-public.css
+    main.wrap
+      header.doc-head     page title + intro                  css/12-public.css
+      div.doc             two columns from 1024 px:
+        nav.toc           "On This Page" links                css/12-public.css §4
+        article.prose     the guide text, one <h2 id> per topic
+    footer.site-footer
+  PHP note: for a signed-in student, render this inside the app shell
+  (sidebar + tab bar, Help selected) instead of the public header.
+-->
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <!-- Theme: picks light or dark BEFORE the page is drawn, so it never flashes
+       the wrong one. Choice comes from Settings → Appearance (saved on this
+       device); "System" follows the device. Kept in sync by enhance.js §9. -->
+  <script>
+    (function () {
+      var choice = null;
+      try { choice = localStorage.getItem('gradeiq-theme'); } catch (e) { /* storage blocked: use System */ }
+      var dark = choice === 'dark' ||
+                 (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+  <title>Guide — GradeIQ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="guidestyle.css">
-  <title>Guide — GradeIQ</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@100..125,700..900&family=Inter:opsz,wght@14..32,400..800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/enhance.js" defer></script>
 </head>
 <body>
-  <div class="bg-base"></div>
-  <div class="bg-blobs"></div>
-  <div class="bg-stars"></div>
-
-  <nav>
-    <a href="index.html" class="logo">Grade<span>IQ</span> <i class="fa-solid fa-user-graduate"></i></a>
-    <ul class="nav-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about.html">About</a></li>
-      <li><a href="creator.html"><i class="fa-solid fa-user"></i> Creator</a></li>
-      <li><a href="guide.html">Guide</a></li>
-    </ul>
-    <a href="auth.php" class="nav-login">Login</a>
-  </nav>
-
-  <main class="page">
-    <span class="tag">How to use GradeIQ</span>
-    <h1 class="page-title">The <span class="blue">Guide</span></h1>
-    <p class="page-sub">Everything you need to get up and running with GradeIQ in under five minutes.</p>
-
-    <div class="card">
-      <div class="card-top">
-        <div class="icon-box"><i class="fa-solid fa-rocket"></i></div>
-        <div class="card-heading">Getting Started</div>
-      </div>
-      <div class="rule"></div>
-      <div class="step-grid">
-        <div class="step-box">
-          <div class="step-num">Step 01</div>
-          <h5>Create a Free Account</h5>
-          <p>Sign up with your name, email, and password. No credit card needed.</p>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wallpaper" aria-hidden="true"></div>
+<!-- PHP note: for a signed-in student, render this inside the app shell (sidebar + tab bar, Help selected) instead of the public header. -->
+<header class="site-nav is-top">
+  <div class="wrap liquid is-interactive">
+    <a class="wordmark" href="index.html">Grade<span>IQ</span></a>
+    <nav class="site-links" aria-label="Main">
+      <a href="index.html">Overview</a>
+      <a href="guide.html" aria-current="page">Guide</a>
+      <a href="about.html">About</a>
+      <a href="creator.html">Creator</a>
+    </nav>
+    <div class="nav-end">
+      <a class="btn btn-primary btn-sm nav-desk" href="auth.php">Log In</a>
+      <details class="pop">
+        <summary class="btn btn-gray btn-sm">Menu</summary>
+        <div class="liquid pop-panel">
+          <a class="menu-item" href="index.html">Overview</a>
+          <a class="menu-item" href="guide.html" aria-current="page">Guide</a>
+          <a class="menu-item" href="about.html">About</a>
+          <a class="menu-item" href="creator.html">Creator</a>
+          <hr class="menu-sep">
+          <a class="menu-item" href="auth.php">Log In</a>
         </div>
-        <div class="step-box">
-          <div class="step-num">Step 02</div>
-          <h5>Choose Your Grading System</h5>
-          <p>Pick from 4.0 GPA scale, percentage, or letter grades.</p>
-        </div>
-        <div class="step-box">
-          <div class="step-num">Step 03</div>
-          <h5>Add Your Subjects</h5>
-          <p>Enter each course with its name, credit hours, and grade weight.</p>
-        </div>
-        <div class="step-box">
-          <div class="step-num">Step 04</div>
-          <h5>Log Grades as You Go</h5>
-          <p>Enter grades after each exam or assignment — your GPA updates live.</p>
-        </div>
-      </div>
+      </details>
     </div>
+  </div>
+</header>
 
-    <div class="card">
-      <div class="card-top">
-        <div class="icon-box"><i class="fa-solid fa-calculator"></i></div>
-        <div class="card-heading">How GPA is Calculated</div>
-      </div>
-      <div class="rule"></div>
-      <p class="card-text">GradeIQ uses a weighted average formula. Each subject's grade is multiplied by its credit hours, then all values are summed and divided by the total credit hours. This gives your cumulative GPA.</p>
-      <div class="tip-box">
-        <p><strong>Example:</strong> If you score 90% in a 3-credit course and 80% in a 2-credit course, your weighted GPA accounts for the fact that the 3-credit course matters more.</p>
-      </div>
-    </div>
+<main id="main" tabindex="-1" class="wrap">
+  <header class="doc-head">
+    <h1>The guide</h1>
+    <p>How GradeIQ 1.0 works, from your first semester to your last grade. About five minutes.</p>
+  </header>
 
-    <div class="card">
-      <div class="card-top">
-        <div class="icon-box"><i class="fa-solid fa-bullseye"></i></div>
-        <div class="card-heading">Setting a Target GPA</div>
-      </div>
-      <div class="rule"></div>
-      <p class="card-text">Enter your desired GPA in the Target field. GradeIQ will instantly calculate what average grade you need on your remaining exams to hit that target. Use this to plan your study priorities.</p>
-      <div class="tip-box">
-        <p><strong>Tip:</strong> Set your target at the start of the semester, not the end — that's when you still have time to act on it.</p>
-      </div>
-    </div>
+  <div class="doc">
+    <nav class="toc" aria-labelledby="toc-h">
+      <h2 id="toc-h">On This Page</h2>
+      <ol>
+        <li><a href="#account">Create your account</a></li>
+        <li><a href="#semester">Start a semester</a></li>
+        <li><a href="#courses">Add your courses</a></li>
+        <li><a href="#labels">Final, In progress, Projection</a></li>
+        <li><a href="#range">What's still possible</a></li>
+        <li><a href="#goal">Set a goal</a></li>
+        <li><a href="#grades">Enter grades</a></li>
+        <li><a href="#finished">When a semester finishes</a></li>
+        <li><a href="#average">How the average works</a></li>
+        <li><a href="#rules">Rules not yet confirmed</a></li>
+        <li><a href="#not">What 1.0 doesn't do</a></li>
+      </ol>
+    </nav>
 
-    <div class="card">
-      <div class="card-top">
-        <div class="icon-box"><i class="fa-solid fa-lightbulb"></i></div>
-        <div class="card-heading">Tips for Best Results</div>
-      </div>
-      <div class="rule"></div>
-      <ul class="dot-list">
-        <li>Log grades as soon as you receive them — don't wait until the end</li>
-        <li>Always enter the correct credit hours for each subject</li>
-        <li>Create a new semester profile at the start of each term</li>
-        <li>Use the prediction tool before finals to know where to focus</li>
-        <li>Check your GPA trend weekly to catch problems early</li>
+    <article class="prose">
+      <h2 id="account">Create your account</h2>
+      <p>Choose a username, enter your email, and pick a password of at least 8 characters. You're signed in straight away, with an empty first semester ready.</p>
+
+      <h2 id="semester">Start a semester</h2>
+      <p>An empty semester gives you two choices:</p>
+      <ul class="ticks">
+        <li><span><strong>Add Your First Course</strong>, for the semester you're taking now.</span></li>
+        <li><span><strong>Already Finished? Enter Totals Only</strong>, for a semester that's over. Copy three numbers from Neptun: credits earned, the semester's weighted average (<span lang="hu">súlyozott tanulmányi átlag</span>, not the <span lang="hu">kreditindex</span>), and pass/fail credits.</span></li>
       </ul>
-    </div>
+      <p>A semester holds totals or courses, never both, so nothing is counted twice. You can replace totals with courses later. The two choices disappear once you've saved something.</p>
 
-    <div class="card" style="text-align:center; padding:46px 38px;">
-      <h2 style="font-size:1.5rem; font-weight:800; color:#e8f4ff; letter-spacing:-0.02em; margin-bottom:10px;">
-        Ready to try it?
-      </h2>
-      <p class="card-text" style="margin-bottom:24px; max-width:44ch; margin-inline:auto;">
-        Sign up free and start tracking your GPA in under a minute.
-      </p>
-      <a href="signup.html" class="btn-primary">Get Started Free <i class="fa-solid fa-arrow-right"></i></a>
-    </div>
-  </main>
+      <h2 id="courses">Add your courses</h2>
+      <p>Use the row at the end of the course list. Each course needs a name and its credits. You know the credits from the start; the grade comes later, so leave the grade on <strong>Not Yet</strong>. The course then shows as <span class="status status-progress"><i class="fa-regular fa-clock" aria-hidden="true"></i>In progress</span>.</p>
+      <p>You can change the credits that fill in automatically in Settings.</p>
 
-  <footer>
-    <a href="index.html" class="footer-logo">Grade<span>IQ</span> <i class="fa-solid fa-user-graduate"></i></a>
+      <h2 id="labels">Final, In progress, Projection</h2>
+      <p>Every number on your dashboard carries one of three labels:</p>
+      <ul class="ticks">
+        <li><span><span class="tag tag-final">Final</span> Worked out only from grades you've entered. Courses in progress never change it.</span></li>
+        <li><span><span class="tag tag-progress">In progress</span> Can still change, because the semester isn't over.</span></li>
+        <li><span><span class="tag tag-projection">Projection</span> What could happen if you pass. Never a promise.</span></li>
+      </ul>
+
+      <h2 id="range">What's still possible</h2>
+      <p>While courses are in progress, GradeIQ shows the lowest and highest overall average you can reach by the end of the semester, <strong>if you pass everything</strong>. On the 1–5 scale under your numbers, the dot is where you are now, the hatched band is the possible range, and the dashed line is your goal.</p>
+
+      <h2 id="goal">Set a goal</h2>
+      <p>Enter the overall average you want, for example 4.40. GradeIQ shows whole grades that would get you there, like "12 credits at 5 and 3 at 4". It's one possible mix; others work too.</p>
+      <p>If even a 5 in everything still open isn't enough, you'll see <strong>Not reachable this semester</strong>. It may still be reachable over later semesters.</p>
+
+      <h2 id="grades">Enter grades</h2>
+      <p>When a result arrives, pick it on the course's row (5, 4, 3, 2 or 1) and choose <strong>Save</strong>. Everything updates.</p>
+      <ul class="scale-list">
+        <li><b>5</b><span lang="hu">jeles</span><small>excellent</small></li>
+        <li><b>4</b><span lang="hu">jó</span><small>good</small></li>
+        <li><b>3</b><span lang="hu">közepes</span><small>satisfactory</small></li>
+        <li><b>2</b><span lang="hu">elégséges</span><small>pass</small></li>
+        <li class="is-fail"><b>1</b><span lang="hu">elégtelen</span><small>fail · no credits</small></li>
+      </ul>
+      <p>A grade from 2 to 5 means the course is completed and you earn its credits. A 1 means failed: no credits, and the course needs a retake. To retake it, add it again in a later semester.</p>
+      <p class="callout"><strong>Made a mistake?</strong> Open the course's <strong>…</strong> menu and choose <strong>Edit Course</strong>. Dropped a course? Choose <strong>Delete Course</strong>. Deleting can't be undone, so GradeIQ asks first.</p>
+
+      <h2 id="finished">When a semester finishes</h2>
+      <p>When no course is in progress, the semester finishes on its own. Its numbers become Final, and you'll see whether you met your goal.</p>
+
+      <h2 id="average">How the average works</h2>
+      <p>Your overall average is credit-weighted: each completed course's grade is multiplied by its credits, those are added up, and the total is divided by the credits of those courses. Bigger courses count more.</p>
+      <p class="formula"><code>overall average = Σ (credits × grade) ÷ Σ credits</code><br>over completed courses and the graded credits of totals semesters.</p>
+      <p>Example: (5 credits, 4), (4 credits, 5), (6 credits, 3) and (3 credits, 1). The failed course is left out, so it's 58 ÷ 15 = <strong>3.87</strong>.</p>
+      <p>GradeIQ never averages your semester averages. That would give a different, wrong number.</p>
+
+      <h2 id="rules">Rules not yet confirmed</h2>
+      <div class="callout is-warn">
+        <p>Where you see <span class="unconfirmed">Rule not confirmed</span>, GradeIQ follows the national definition, but it hasn't been checked against your university's study and exam regulations (<span lang="hu">TVSZ</span>) yet:</p>
+        <ul class="ticks">
+          <li><span>Failed courses are left out of the average.</span></li>
+          <li><span>Pass/fail credits count as earned credits but not in the average.</span></li>
+          <li><span>Averages are shown to 2 decimals; how your university rounds isn't confirmed.</span></li>
+        </ul>
+        <p>Your official figures are the ones in Neptun.</p>
+      </div>
+
+      <h2 id="not">What 1.0 doesn't do</h2>
+      <ul class="ticks is-cross">
+        <li><span>Connect to Neptun or import from it. You type in your own courses and grades.</span></li>
+        <li><span>Work out your diploma classification or goals for graduation.</span></li>
+        <li><span>Track marks within a course, such as tests or exam scores.</span></li>
+        <li><span>Undo a delete, or keep a history of past grades.</span></li>
+        <li><span>Other grading scales: 1.0 uses the Hungarian 1–5 scale only.</span></li>
+      </ul>
+
+      <div class="cta">
+        <h2>Ready to try it?</h2>
+        <p>Free, and your first semester is ready the moment you sign up.</p>
+        <a class="btn btn-primary btn-lg" href="auth.php#a-register">Create a Free Account</a>
+      </div>
+    </article>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
     <ul class="footer-links">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="about2.html">About</a></li>
-      <li><a href="guide.html">Guide</a></li>
+      <li><a href="index.html">Overview</a></li>
+      <li><a href="about.html">About</a></li>
       <li><a href="creator.html">Creator</a></li>
+      <li><a href="auth.php">Log In</a></li>
     </ul>
-    <span class="footer-copy">© 2025 GradeIQ. All rights reserved.</span>
-  </footer>
+    <p>© 2026 GradeIQ. Not an official record. Not connected to Neptun.</p>
+  </div>
+</footer>
 </body>
 </html>

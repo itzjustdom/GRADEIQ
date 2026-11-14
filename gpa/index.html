@@ -1,72 +1,164 @@
-<!DOCTYPE html>
+<!doctype html>
+<!--
+  LANDING PAGE (index.html)
+  ─────────────────────────
+  Structure
+    .wallpaper            soft coloured background            css/02-base.css
+    header.site-nav       glass bar → capsule on scroll       css/12-public.css  (+ enhance.js §4)
+    main
+      section.hero        headline, intro, buttons, example   css/12-public.css
+        figure.showcase   the example summary card + ruler    css/10-dashboard.css, 12-public.css
+      section.band ×4     labels · steps · scale · call to action
+    footer.site-footer
+  Behaviour: assets/enhance.js (menus, nav on scroll).
+-->
 <html lang="en">
-  <head>
-     <meta charset="UTF-8">
-     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-     <link rel="preconnect" href="https://fonts.googleapis.com">
-     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
-     <link rel="stylesheet" href="instyle.css">
-     <title> GPA Landing </title>
-  </head>
-   
-  <body>
-  <video autoplay muted loop id="bg-video">
-    <source src="./videos/noon.mp4" type="video/mp4">
-  </video>
-  
-  <div class="orb orb-base orb-1"></div>
-  <div class="orb orb-base orb-2"></div>
-  <div class="orb orb-base orb-3"></div>
-  <div class="orb orb-base orb-4"></div> 
-  <div class="orb orb-base orb-5"></div> 
-  <div class="orb orb-base orb-6"></div> 
-  <div class="orb orb-base orb-7"></div> 
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <!-- Theme: picks light or dark BEFORE the page is drawn, so it never flashes
+       the wrong one. Choice comes from Settings → Appearance (saved on this
+       device); "System" follows the device. Kept in sync by enhance.js §9. -->
+  <script>
+    (function () {
+      var choice = null;
+      try { choice = localStorage.getItem('gradeiq-theme'); } catch (e) { /* storage blocked: use System */ }
+      var dark = choice === 'dark' ||
+                 (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+  <title>GradeIQ — Grade Tracker for Hungarian University Students</title>
+  <meta name="description" content="Track your courses on the Hungarian 1–5 scale. See your credit-weighted average, what's still possible this semester, and the grades you need for your goal.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@100..125,700..900&family=Inter:opsz,wght@14..32,400..800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/enhance.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wallpaper" aria-hidden="true"></div>
 
-
-
-  <nav class="navbar">
-    <h1 class="logo">
-	<span class="letter">G</span
-	><span class="letter">r</span
-	><span class="letter">a</span
-	><span class="letter">d</span
-	><span class="letter">e</span
-	><span class="letter1">I</span
-	><span class="letter1">Q</span  
-	><span class="letter"><i class="fa-solid fa-user-graduate"></i></span>
-   </h1>  
-
-  <div class="nav-center">
-    <a href="about.html"><span>About</span></a>
-    <a href="creator.html"><i class="fa-solid fa-user"></i><span> </span><span>Creator</span></a>
-    <a href="guide.html"><span>Guide</span></a>
-  </div>
-  <div class="nav-right">
-    <a href="auth.php" class="login-btn" >Login</a>
-  </div>
-  </nav>
-
-  <main class="hero-container">
-  <div class="glass-card">
-    <h1>STOP GUESSING YOUR GPA,<br> <span class="accent"> START CONTROLLING IT!</span></h1>
-    <p>Track every subject, predict your final GPA, and see exactly what you need to improve, all in real time.</p>
-
-    <div class="features">
-      <h4> Features: </h4>
-        <ul>
-         <li class="calc">Calculate GPA</li>
-         <li class="track">Track subjects</li>
-         <li class="improve">Improve grades</li>
-        </ul>
+<header class="site-nav is-top">
+  <div class="wrap liquid is-interactive">
+    <a class="wordmark" href="index.html">Grade<span>IQ</span></a>
+    <nav class="site-links" aria-label="Main">
+      <a href="index.html" aria-current="page">Overview</a>
+      <a href="guide.html">Guide</a>
+      <a href="about.html">About</a>
+      <a href="creator.html">Creator</a>
+    </nav>
+    <div class="nav-end">
+      <a class="btn btn-primary btn-sm nav-desk" href="auth.php">Log In</a>
+      <details class="pop">
+        <summary class="btn btn-gray btn-sm">Menu</summary>
+        <div class="liquid pop-panel">
+          <a class="menu-item" href="index.html" aria-current="page">Overview</a>
+          <a class="menu-item" href="guide.html">Guide</a>
+          <a class="menu-item" href="about.html">About</a>
+          <a class="menu-item" href="creator.html">Creator</a>
+          <hr class="menu-sep">
+          <a class="menu-item" href="auth.php">Log In</a>
+        </div>
+      </details>
     </div>
-    <div>
-        <span>
-            <a href="guide.html" class="getstarted-btn"> Get Started <i class="fa-solid fa-arrow-right"></i></a>
-        </span>
-      </div>
   </div>
-  </main>
-  </body>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="hero wrap">
+    <h1>Know where you stand. <span>Know what you need.</span></h1>
+    <p class="lead">A grade tracker for students at Hungarian universities. Add your courses, enter each grade when it arrives, and see your average, what's still possible this semester, and what it takes to reach your goal.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="auth.php#a-register">Create a Free Account</a>
+      <a class="chev" href="guide.html">See how it works</a>
+    </div>
+
+    <figure class="showcase" aria-labelledby="show-cap">
+      <div class="card card-pad">
+        <dl class="summary-figs">
+          <div class="sfig">
+            <dt>Overall average <span class="tag tag-final">Final</span></dt>
+            <dd class="fig">4.29</dd>
+            <dd class="fig-note">49 credits earned, all semesters</dd>
+          </div>
+          <div class="sfig is-projection">
+            <dt>Possible by the end <span class="tag tag-projection">Projection</span></dt>
+            <dd class="fig">3.75<span class="to">to</span>4.45</dd>
+            <dd class="fig-note">If you pass the 15 credits still in progress</dd>
+          </div>
+          <div class="sfig">
+            <dt>Your goal</dt>
+            <dd class="fig">4.40</dd>
+            <dd><span class="goal-word is-reach"><i class="fa-solid fa-route" aria-hidden="true"></i>12 credits at 5, 3 at 4</span></dd>
+          </div>
+        </dl>
+        <div class="ruler" style="--now:4.29; --lo:3.75; --hi:4.45; --goal:4.40" aria-hidden="true">
+          <div class="ruler-track"><span class="ruler-line"></span><span class="ruler-range"></span><span class="ruler-goal"></span><span class="ruler-now"></span></div>
+          <ol class="ruler-ticks">
+            <li><b>1</b><span lang="hu">elégtelen</span></li><li><b>2</b><span lang="hu">elégséges</span></li><li><b>3</b><span lang="hu">közepes</span></li><li><b>4</b><span lang="hu">jó</span></li><li><b>5</b><span lang="hu">jeles</span></li>
+          </ol>
+        </div>
+      </div>
+      <figcaption class="showcase-cap" id="show-cap">An example with made-up grades.</figcaption>
+    </figure>
+  </section>
+
+  <section class="band wrap" aria-labelledby="labels-h">
+    <h2 class="band-h" id="labels-h">Every number tells you how sure it is.</h2>
+    <p class="band-lead">Neptun shows results once they exist. GradeIQ also shows what can still change, and labels it, so a plan is never mistaken for a result.</p>
+    <ul class="trio band-body">
+      <li><span class="tag tag-final">Final</span><h3>Settled</h3><p>Worked out only from grades you've entered. Courses in progress never change it.</p></li>
+      <li><span class="tag tag-progress">In progress</span><h3>Still open</h3><p>A course with its credits but no grade yet, or a semester that hasn't finished.</p></li>
+      <li><span class="tag tag-projection">Projection</span><h3>What could happen</h3><p>The range you can still reach, and grades that would get you to your goal. Never a promise.</p></li>
+    </ul>
+  </section>
+
+  <section class="band wrap" aria-labelledby="how-h">
+    <h2 class="band-h" id="how-h">A semester in four steps.</h2>
+    <ol class="steps band-body">
+      <li><h3>Add the semester</h3><p>Name it the way you like, for example "2026/27 autumn".</p></li>
+      <li><h3>Add your courses</h3><p>Name and credits. Grades can wait.</p></li>
+      <li><h3>Set a goal</h3><p>See the range you can still reach, and example grades that would get you there.</p></li>
+      <li><h3>Enter each grade as it arrives</h3><p>A 2–5 earns the credits. A 1 means failed: no credits, and a retake later. When the last grade is in, the semester is finished.</p></li>
+    </ol>
+    <p class="callout"><strong>Starting in a later year?</strong> Enter each finished semester as three totals from Neptun: credits earned, semester average and pass/fail credits.</p>
+  </section>
+
+  <section class="band wrap" aria-labelledby="scale-h">
+    <h2 class="band-h" id="scale-h">Built for the 1–5 scale.</h2>
+    <p class="band-lead">The grades you already know, by name.</p>
+    <ul class="scale-list band-body">
+      <li><b>5</b><span lang="hu">jeles</span><small>excellent</small></li>
+      <li><b>4</b><span lang="hu">jó</span><small>good</small></li>
+      <li><b>3</b><span lang="hu">közepes</span><small>satisfactory</small></li>
+      <li><b>2</b><span lang="hu">elégséges</span><small>pass</small></li>
+      <li class="is-fail"><b>1</b><span lang="hu">elégtelen</span><small>fail · no credits</small></li>
+    </ul>
+  </section>
+
+  <section class="band wrap" aria-labelledby="cta-h">
+    <div class="cta">
+      <h2 id="cta-h">Plan the semester you're in.</h2>
+      <p>Free. Your own courses and grades, entered by you. Not connected to Neptun, and not an official record.</p>
+      <a class="btn btn-primary btn-lg" href="auth.php#a-register">Create a Free Account</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <ul class="footer-links">
+      <li><a href="guide.html">Guide</a></li>
+      <li><a href="about.html">About</a></li>
+      <li><a href="creator.html">Creator</a></li>
+      <li><a href="auth.php">Log In</a></li>
+    </ul>
+    <p>© 2026 GradeIQ. Not an official record. Not connected to Neptun.</p>
+  </div>
+</footer>
+</body>
 </html>

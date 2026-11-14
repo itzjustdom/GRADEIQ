@@ -1,0 +1,152 @@
+/* =====================================================================
+   02 · BASE — the page itself, plain HTML elements, small helpers
+   =====================================================================
+   Contents
+     1. Reset           — remove browser default spacing
+     2. Page            — html / body
+     3. Text defaults   — headings, links, line breaking
+     4. Focus           — the keyboard focus ring
+     5. Helpers         — .sr-only, .skip-link, .wrap, .muted, .num
+     6. Wallpaper       — the soft coloured background behind every page
+   ===================================================================== */
+
+/* ── 1. RESET ─────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }   /* width/height include padding and border: sizes are predictable */
+
+h1, h2, h3, h4, p, ul, ol, dl, dd, figure {
+  margin: 0;                     /* no built-in spacing: every gap is set on purpose in the component files */
+  padding: 0;
+}
+ul, ol { list-style: none; }      /* no bullets or numbers unless a component adds them */
+fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }  /* a fieldset groups fields without drawing a box */
+legend { padding: 0; }
+button, input, select {
+  font: inherit;                 /* form controls use the page font instead of the system's */
+  color: inherit;
+}
+img, svg { display: block; max-width: 100%; }   /* images never overflow their container */
+strong, b { font-weight: 600; }                  /* bold is semibold: calmer with Inter */
+
+/* ── 2. PAGE ──────────────────────────────────────────────────────── */
+html {
+  -webkit-text-size-adjust: 100%;  /* stop iPhones enlarging text when rotated */
+  background: var(--bg);           /* page colour (also shows behind overscroll) */
+  scroll-padding-top: 72px;        /* scrolling to #anchors stops below the sticky header (the smooth glide itself is in 14-motion.css) */
+}
+body {
+  margin: 0;
+  min-height: 100vh;                         /* at least one screen tall */
+  background: transparent;                   /* transparent so the .wallpaper behind it shows */
+  color: var(--label);
+  font-family: var(--font);
+  font-size: var(--t-body);                  /* 16 px */
+  line-height: 1.55;                         /* comfortable reading line height */
+  font-optical-sizing: auto;                 /* Inter switches to its tighter "Display" cut at large sizes */
+  letter-spacing: -.011em;                   /* Inter's recommended tracking at 16 px */
+  -webkit-font-smoothing: antialiased;       /* thinner, crisper text on Mac */
+  text-rendering: optimizeLegibility;        /* better kerning */
+}
+
+/* ── 3. TEXT DEFAULTS ─────────────────────────────────────────────── */
+h1, h2, h3 { text-wrap: balance; }     /* headings break into even lines instead of leaving one word alone */
+p, li, dd  { text-wrap: pretty; }      /* paragraphs avoid a single word on the last line */
+
+a { color: var(--accent); text-decoration: none; }   /* links are blue, no underline at rest */
+a:hover { text-decoration: underline; }              /* underline appears under the mouse */
+
+[lang="hu"] { hyphens: manual; }       /* Hungarian grade words (jeles, elégtelen…) never break with a hyphen */
+
+/* ── 4. FOCUS (keyboard users) ────────────────────────────────────── */
+:focus-visible {
+  outline: 3px solid var(--focus);     /* a clear ring when moving with Tab (not on mouse click) */
+  outline-offset: 2px;                 /* a little gap between the ring and the element */
+  border-radius: 6px;                  /* rounded ring */
+}
+main:focus { outline: none; }          /* the skip link moves focus to <main>; no ring around the whole page */
+h1[tabindex="-1"]:focus,
+h2[tabindex="-1"]:focus { outline: none; }  /* headings focused by the script (the auth flip) aren't buttons, so no ring */
+
+/* ── 5. HELPERS ───────────────────────────────────────────────────── */
+
+/* Visually hidden, but read by screen readers (e.g. "Error: ", hidden headings) */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;             /* shrink to a single pixel… */
+  margin: -1px; padding: 0; border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);               /* …and clip it to nothing */
+  white-space: nowrap;                 /* keep the text on one line so it isn't read oddly */
+}
+
+/* "Skip to content": hidden above the screen until a keyboard user presses Tab */
+.skip-link {
+  position: fixed; left: 12px;
+  top: -100px;                         /* parked off-screen */
+  z-index: 200;                        /* above everything when it appears */
+  padding: 8px 14px;
+  border-radius: var(--r-ctl);
+  background: var(--accent-fill); color: #fff;
+  font-weight: 600;
+}
+.skip-link:focus { top: 12px; }        /* slides into view when focused */
+
+/* Page-width container: centred column, 1080 px max, side gutters */
+.wrap {
+  width: 100%;
+  max-width: 1080px;
+  margin-inline: auto;                 /* centre it */
+  padding-inline: var(--gutter);       /* keep text off the screen edges */
+}
+
+/* The logo: <a class="wordmark">Grade<span>IQ</span></a> (used on every page) */
+.wordmark {
+  font-family: var(--font-logo);       /* Hubot Sans (01-tokens.css) */
+  font-size: 1.1875rem;                /* 19 px (bigger on the login page: see 13-auth.css) */
+  font-weight: 800;
+  font-stretch: var(--logo-width);     /* a little wider than normal: confident, logo-like */
+  letter-spacing: -.01em;              /* only slightly tight: the font is already compact */
+  color: var(--label);
+  white-space: nowrap;
+}
+.wordmark span  { color: var(--wordmark-accent); }   /* the "IQ" in electric cobalt */
+.wordmark:hover { text-decoration: none; }
+@media (hover: hover) and (pointer: fine) {
+  .wordmark:hover span { filter: brightness(1.2); }  /* "IQ" brightens under the mouse */
+}
+
+.muted { color: var(--label-2); }      /* secondary text colour on any element */
+.num   { font-variant-numeric: tabular-nums; font-feature-settings: var(--nums); }  /* same-width digits, so numbers line up */
+
+/* ── 6. WALLPAPER ─────────────────────────────────────────────────────
+   <div class="wallpaper"> sits right after the skip link on every page.
+   It is the soft coloured background that the frosted glass picks up
+   (glass looks flat with nothing colourful behind it).                */
+.wallpaper {
+  position: fixed; inset: 0;           /* covers the whole window and stays put while scrolling */
+  z-index: -1;                         /* behind all content */
+  overflow: hidden;
+  pointer-events: none;                /* clicks pass straight through */
+  background: var(--bg);
+}
+.wallpaper::before {
+  content: "";
+  position: absolute;
+  inset: -10%;                         /* a bit larger than the window so the soft edges never show */
+  background:                          /* four large soft glows, one per brand family */
+    radial-gradient(44% 40% at 10% 6%,  rgb(185 200 255 / .70), transparent 70%),  /* top-left:     cobalt-200 */
+    radial-gradient(38% 36% at 90% 12%, rgb(215 209 255 / .55), transparent 70%),  /* top-right:    iris-200 */
+    radial-gradient(40% 36% at 78% 96%, rgb(220 228 255 / .80), transparent 72%),  /* bottom-right: cobalt-100 */
+    radial-gradient(30% 28% at 14% 92%, rgb(228 255 133 / .45), transparent 70%);  /* bottom-left:  lime-200 */
+}
+:where(:root[data-theme="dark"]) {
+  .wallpaper::before {
+    background:
+      radial-gradient(46% 42% at 10% 4%,  rgb(47 91 255 / .34),  transparent 70%),   /* cobalt-500 */
+      radial-gradient(40% 38% at 92% 10%, rgb(16 42 154 / .55),  transparent 70%),   /* cobalt-800 */
+      radial-gradient(42% 38% at 76% 98%, rgb(var(--iris-rgb) / .20), transparent 72%),   /* iris-500 */
+      radial-gradient(26% 24% at 12% 94%, rgb(198 255 0 / .09),  transparent 70%);   /* lime-400, just a glint */
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .wallpaper::before { opacity: .25; }   /* calmer background when the device asks for less transparency */
+}

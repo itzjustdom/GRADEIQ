@@ -1,0 +1,72 @@
+/* =====================================================================
+   08 · MENUS — pop-up menus and delete confirmations
+   =====================================================================
+   Built on <details>, so they open and close WITHOUT JavaScript:
+     <details class="pop">
+       <summary class="icon-btn" aria-label="More">…</summary>   ← the button
+       <div class="liquid pop-panel"> menu items… </div>        ← the panel
+     </details>
+   enhance.js only adds niceties: Escape closes, a click outside
+   closes, one menu open at a time.
+
+   Panel options:  .is-left   open towards the right (anchored left)
+                   .is-form   a panel that holds a small form
+   Inside:         .menu-item, .menu-sep (a divider)
+   Confirmation:   <details class="pop confirm"> inside a panel, with a
+                   .confirm-box holding the text and the real form.
+   ===================================================================== */
+
+.pop { position: relative; }                          /* the panel is positioned against this */
+.pop > summary { list-style: none; cursor: pointer; } /* hide the default ▸ triangle */
+.pop > summary::-webkit-details-marker { display: none; }   /* (Safari's triangle) */
+
+.pop-panel {
+  position: absolute;                     /* floats over the page; doesn't push content */
+  top: calc(100% + 6px);                  /* 6 px below its button */
+  right: 0;                               /* lines up with the button's right edge */
+  z-index: 60;                            /* above cards and the toolbar */
+  min-width: 220px;
+  width: max-content;                     /* as wide as its longest item… */
+  max-width: min(340px, calc(100vw - 32px));   /* …but never wider than 340 px or the screen */
+  padding: 6px;
+  border-radius: 18px;
+  /* Look (frosted glass) comes from the "liquid" class in the HTML */
+}
+.pop-panel.is-left { right: auto; left: 0; }                       /* opens towards the right */
+.pop-panel.is-form { padding: var(--s4); width: min(340px, calc(100vw - 32px)); }   /* roomier, fixed width for a form */
+
+.menu-form { padding: 6px 10px 8px; }     /* a small form sitting among menu items (phone Semesters picker) */
+
+.menu-item {
+  display: flex; align-items: center;
+  gap: 10px;                              /* icon ↔ text */
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--label);
+  font-size: var(--t-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .18s var(--ease), color .18s var(--ease);
+}
+.menu-item i { width: 18px; text-align: center; color: inherit; opacity: .85; }   /* icons in a neat column */
+.menu-item:hover { background: var(--accent-fill); color: #fff; text-decoration: none; }   /* highlighted row, macOS-style */
+.menu-item:hover i { opacity: 1; }
+.menu-item.is-destructive       { color: var(--bad); }               /* "Delete…" in rose */
+.menu-item.is-destructive:hover { background: var(--bad); color: #fff; }
+
+.menu-sep { height: 1px; margin: 5px 8px; border: 0; background: var(--separator); }   /* divider line */
+
+/* Delete confirmation (opens inside a menu) */
+.pop.confirm > summary { list-style: none; }
+.confirm-box   { padding: 8px 10px 6px; }
+.confirm-box p { font-size: var(--t-sub); }
+.confirm-actions {                        /* Cancel + Delete buttons */
+  display: flex; flex-wrap: wrap;
+  justify-content: flex-end;              /* on the right; Cancel first, Delete last */
+  gap: 8px;
+  margin-top: 10px;
+}

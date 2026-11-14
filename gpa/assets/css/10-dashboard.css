@@ -1,0 +1,375 @@
+/* =====================================================================
+   10 · DASHBOARD — dash.html
+   =====================================================================
+   Top to bottom, in the order they appear on the page:
+     1. Summary card: the three big numbers (.summary-figs / .sfig)
+     2. The 1–5 scale ruler (.ruler) — the signature element
+     3. Summary extras: degree progress, the D-03 line, small print
+     4. Course list (.list / .row) with the grade control in each row
+     5. The "add a course" row (.add-row)
+     6. Empty semester: the two starting choices (.choices)
+     7. Totals semester (.totals)
+     8. Goal section (.goal-grid / .goal-out / .mix)
+     9. New-account welcome (.welcome / .legend)
+   ===================================================================== */
+
+/* ── 1. SUMMARY: THE THREE BIG NUMBERS ──────────────────────────────
+   <dl class="summary-figs"> with one <div class="sfig"> per number:
+   <dt> = the label, <dd class="fig"> = the number, <dd class="fig-note">. */
+.summary-figs { display: grid; gap: var(--s5); }     /* phones: stacked */
+@media (min-width: 640px) {
+  .summary-figs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s4); }   /* wider: three columns */
+}
+.sfig dt {                                   /* "Overall average  [Final]" */
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 6px;
+  font-size: var(--t-sub); font-weight: 500;
+  color: var(--label-2);
+}
+.sfig dd.fig {                               /* the big number itself */
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: var(--t-figure);                /* 36–48 px */
+  font-weight: 700;
+  letter-spacing: -.04em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums; font-feature-settings: var(--nums);
+}
+.sfig dd.fig small { margin-left: 2px; font-size: .45em; font-weight: 600; letter-spacing: 0; color: var(--label-2); }   /* units like "cr" */
+.sfig dd.fig .to   { margin: 0 4px; font-size: .5em; font-weight: 500; letter-spacing: 0; color: var(--label-2); }       /* the "to" in "3.75 to 4.45" */
+.sfig dd.fig-note  {
+  margin-top: 18px;                          /* room for the yellow placeholder tag in design files */
+  font-size: var(--t-foot);
+  letter-spacing: 0;
+  color: var(--label-2);
+}
+.sfig.is-projection dd.fig { color: var(--projection); }   /* the projected range is iris */
+
+/* The goal's state under the goal number ("Reachable this semester") */
+.goal-word {
+  display: inline-flex; align-items: center;
+  gap: 5px;
+  margin-top: 18px;
+  font-size: var(--t-sub); font-weight: 600;
+}
+.goal-word.is-reach   { color: var(--projection); }
+.goal-word.is-unreach { color: var(--label); }   /* neutral: amber is reserved for "in progress" */
+.goal-word.is-met     { color: var(--good); }
+.goal-word.is-missed  { color: var(--bad); }
+@media (hover: hover) and (pointer: fine) {
+  a.goal-word:hover { text-decoration: underline; }
+}
+
+/* ── 2. THE 1–5 SCALE RULER ───────────────────────────────────────────
+   The server writes four numbers on the 1–5 scale in the HTML:
+     style="--now:4.29; --lo:3.75; --hi:4.45; --goal:4.40"
+   CSS turns each into a position: (value − 1) ÷ 4 × the track width.
+   Shapes, not just colours: dot = now, hatched band = possible range,
+   dashed line = goal.                                                 */
+.ruler {
+  margin-top: var(--s6);
+  padding-top: var(--s5);
+  border-top: 1px solid var(--separator);    /* divider between the numbers and the ruler */
+}
+.ruler-track { position: relative; height: 34px; margin-inline: 12px; }   /* the area the markers sit in */
+.ruler-line {                                /* the grey 1→5 line */
+  position: absolute; left: 0; right: 0; top: 15px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--fill);
+}
+.ruler-range {                               /* the hatched band: lowest to highest still possible */
+  position: absolute; top: 9px;
+  height: 16px;
+  left:  calc((var(--lo) - 1) / 4 * 100%);  /* starts at --lo */
+  right: calc((5 - var(--hi)) / 4 * 100%);  /* ends at --hi */
+  border-radius: 5px;
+  background: repeating-linear-gradient(135deg, var(--projection-tint) 0 4px, transparent 4px 7px), var(--projection-tint);   /* diagonal hatching */
+  box-shadow: inset 0 0 0 1.5px var(--projection);   /* iris outline */
+}
+.ruler-goal {                                /* the dashed goal line */
+  position: absolute; top: 0;
+  height: 34px;
+  left: calc((var(--goal) - 1) / 4 * 100%);
+  border-left: 2px dashed var(--label-2);    /* neutral grey: amber means "in progress" only */
+  transform: translateX(-1px);               /* centre the 2 px line on its value */
+}
+.ruler-now {                                 /* the acid-lime "you are here" dot */
+  position: absolute; top: 8px;
+  width: 18px; height: 18px;
+  left: calc((var(--now) - 1) / 4 * 100%);
+  transform: translateX(-50%);               /* centre the dot on its value */
+  border-radius: 50%;
+  background: var(--signal);
+  box-shadow: 0 0 0 2px var(--signal-ring), 0 0 0 5px var(--surface);   /* dark ring, then a gap, so it shows on any background */
+}
+:where(:root[data-theme="dark"]) {
+  .ruler-now { box-shadow: 0 0 0 3px var(--signal-ring), 0 0 16px 2px rgb(var(--lime-rgb) / .45); }   /* a soft lime glow on midnight */
+}
+
+/* The 1 2 3 4 5 numbers and Hungarian words under the ruler */
+.ruler-ticks { position: relative; height: 40px; margin: 6px 12px 0; }
+.ruler-ticks li {
+  position: absolute; top: 0;
+  transform: translateX(-50%);               /* centre each label on its point */
+  display: grid; justify-items: center;
+  text-align: center;
+}
+.ruler-ticks li:nth-child(1) { left: 0; }      /* 1 */
+.ruler-ticks li:nth-child(2) { left: 25%; }    /* 2 */
+.ruler-ticks li:nth-child(3) { left: 50%; }    /* 3 */
+.ruler-ticks li:nth-child(4) { left: 75%; }    /* 4 */
+.ruler-ticks li:nth-child(5) { left: 100%; }   /* 5 */
+.ruler-ticks b    { font-size: var(--t-sub); font-weight: 600; font-variant-numeric: tabular-nums; font-feature-settings: var(--nums); }
+.ruler-ticks span { font-size: 11px; letter-spacing: 0; color: var(--label-2); white-space: nowrap; }   /* elégtelen … jeles */
+@media (max-width: 479px) {
+  .ruler-ticks      { height: 22px; }
+  .ruler-ticks span { display: none; }       /* small phones: numbers only, the words don't fit */
+}
+
+/* The key: "● Now  ▭ Possible if you pass  ┆ Goal" */
+.ruler-key {
+  display: flex; flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: var(--s2);
+  font-size: var(--t-foot);
+  color: var(--label-2);
+}
+.ruler-key span { display: inline-flex; align-items: center; gap: 6px; }
+.k-now   { width: 10px; height: 10px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 1.5px var(--signal-ring); }
+.k-range { width: 18px; height: 10px; border-radius: 3px; background: var(--projection-tint); box-shadow: inset 0 0 0 1.5px var(--projection); }
+.k-goal  { height: 12px; border-left: 2px dashed var(--label-2); }
+
+/* ── 3. SUMMARY EXTRAS ────────────────────────────────────────────── */
+.degree { display: grid; gap: 6px; margin-top: var(--s4); font-size: var(--t-sub); }   /* optional degree progress (D-06) */
+.degree-bar {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--fill);
+  overflow: hidden;
+}
+.degree-bar i {                              /* the filled part; the server sets --w, e.g. style="--w:32.8%" */
+  display: block;
+  height: 100%;
+  width: var(--w, 0%);
+  border-radius: inherit;
+  background: var(--label);
+}
+
+.alt-line {                                  /* optional "if failed courses count as 0" line (D-03) */
+  margin-top: var(--s4);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: var(--t-sub);
+}
+.alt-line .who { display: block; font-size: var(--t-foot); color: var(--label-2); }   /* "GradeIQ's view, not an official figure." */
+
+.summary-foot {                              /* small print at the bottom of the summary card */
+  display: flex; flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-top: var(--s4);
+  font-size: var(--t-foot);
+  letter-spacing: 0;
+  color: var(--label-2);
+}
+
+/* ── 4. COURSE LIST ───────────────────────────────────────────────────
+   <div class="card list"><ul> <li class="row">…</li> … </ul></div>
+   Each row has four areas:
+     name  (course + credits) · state (Completed / In progress / Failed)
+     act   (the grade, or the 5-4-3-2-1 control + Save) · more (the "…" menu)
+   Phones: name + more on top, state and act stacked underneath.
+   900 px and up: all four side by side in fixed columns.             */
+.list { overflow: visible; }                 /* let pop-up menus spill outside the card */
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "name  more"
+    "state state"
+    "act   act";
+  align-items: center;
+  gap: 10px var(--s4);
+  padding: 14px var(--s4);
+  transition: background-color .18s var(--ease);
+}
+.row + .row::before {                        /* thin divider between rows, inset from the left like iOS lists */
+  content: "";
+  position: absolute; top: 0; left: var(--s4); right: 0;
+  height: 1px;
+  background: var(--separator);
+}
+.row:first-child { border-radius: var(--r-card) var(--r-card) 0 0; }   /* the hover tint follows the card's corners */
+.row:last-child  { border-radius: 0 0 var(--r-card) var(--r-card); }
+
+.row-name   { grid-area: name; min-width: 0; }
+.row-name b { display: block; font-size: var(--t-head); font-weight: 600; line-height: 1.3; overflow-wrap: break-word; }   /* course name */
+.row-name span { font-size: var(--t-foot); letter-spacing: 0; color: var(--label-2); }                                     /* "5 credits" */
+.row-state  { grid-area: state; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.row-act    { grid-area: act; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.row-act:empty { display: none; }            /* no empty gap when a row has no action */
+.row-more   { grid-area: more; justify-self: end; }
+
+@media (min-width: 900px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) 180px 292px 36px;   /* fixed widths so every row's columns line up */
+    grid-template-areas: "name state act more";
+    padding: 12px var(--s5);
+  }
+  .row + .row::before { left: var(--s5); }
+  .row-act { justify-content: flex-end; flex-wrap: nowrap; }  /* grades and controls sit at the right */
+}
+@media (hover: hover) and (pointer: fine) {
+  .row:hover { background: rgb(var(--neutral-rgb) / .07); }   /* faint highlight under the mouse */
+}
+
+/* The row being edited (?edit=…) opens into a full-width form */
+.row.is-editing { background: var(--accent-tint); }
+.row.is-editing,
+.row.is-editing:hover { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "act"; background: var(--accent-tint); }
+.row.is-editing .row-act { display: block; }
+.edit-actions { display: flex; align-items: center; gap: 8px; }   /* Cancel + Save Changes */
+
+/* The 5-4-3-2-1 control + Save inside an in-progress row */
+.grade-form      { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.grade-form .btn { min-height: 36px; }
+
+/* ── 5. ADD-A-COURSE ROW ──────────────────────────────────────────────
+   Always present at the end of the list, like "New Reminder".         */
+.add-row { padding: var(--s4); border-top: 1px solid var(--separator); }
+.list > .add-row:first-child { border-top: 0; }   /* no line when the list is empty */
+@media (min-width: 900px) {
+  .add-row { padding: var(--s4) var(--s5); }
+}
+.add-form { display: grid; gap: var(--s3); }      /* phones: fields stacked */
+@media (min-width: 900px) {
+  .add-form { grid-template-columns: minmax(0, 1fr) 6rem auto auto; align-items: end; }   /* name | credits | grade | button */
+}
+.add-form .field > label,
+.add-form legend {                                /* quieter labels inside the row */
+  margin-bottom: 0;
+  font-size: var(--t-foot); font-weight: 500;
+  color: var(--label-2);
+}
+.add-form legend { margin-bottom: 6px; }          /* a legend isn't part of the grid gap, so it needs its own space */
+
+/* ── 6. EMPTY SEMESTER: TWO STARTING CHOICES ──────────────────────── */
+.choices { display: grid; gap: var(--s3); }
+@media (min-width: 768px) {
+  .choices { grid-template-columns: 1fr 1fr; }    /* side by side on wider screens */
+}
+.choice-card {
+  display: block;
+  padding: var(--s5);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--label);
+  transition: box-shadow .22s var(--ease), transform .18s var(--ease);
+}
+.choice-card:hover { text-decoration: none; box-shadow: var(--shadow), 0 0 0 2px var(--accent); }   /* cobalt outline */
+.choice-card i  { font-size: 22px; color: var(--accent); }
+.choice-card h3 { margin-top: var(--s3); font-size: var(--t-head); font-weight: 600; }
+.choice-card p  { margin-top: 4px; font-size: var(--t-sub); color: var(--label-2); }
+details.choice-card > summary { list-style: none; cursor: pointer; }   /* "Enter totals only" opens in place */
+details.choice-card > summary::-webkit-details-marker { display: none; }
+details.choice-card[open] {
+  grid-column: 1 / -1;                            /* takes the full width once open */
+  box-shadow: var(--shadow), 0 0 0 2px var(--accent);
+}
+.choice-form { margin-top: var(--s5); padding-top: var(--s5); border-top: 1px solid var(--separator); }   /* the totals form inside */
+@media (hover: hover) and (pointer: fine) {
+  .choice-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-pop), 0 0 0 2px var(--accent); }   /* lifts under the mouse */
+}
+
+/* ── 7. TOTALS SEMESTER ───────────────────────────────────────────── */
+.totals { display: grid; }
+.totals > div {                                   /* one row: label left, number right */
+  position: relative;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+  padding: 14px var(--s5);
+}
+.totals > div + div::before {                     /* divider between rows */
+  content: "";
+  position: absolute; top: 0; left: var(--s5); right: 0;
+  height: 1px;
+  background: var(--separator);
+}
+.totals dt { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.totals dd {
+  font-size: var(--t-title3); font-weight: 600;
+  letter-spacing: -.021em;
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums; font-feature-settings: var(--nums);
+}
+
+/* ── 8. GOAL SECTION ──────────────────────────────────────────────── */
+.goal-grid { display: grid; gap: var(--s5); }    /* phones: form above result */
+@media (min-width: 768px) {
+  .goal-grid { grid-template-columns: 240px minmax(0, 1fr); }   /* form left, result right */
+}
+.goal-form {                                     /* "Goal average [4.40] [Save Goal]" — also used for "Next semester" */
+  display: flex; flex-wrap: wrap; align-items: flex-end;
+  gap: 8px;
+}
+.goal-form .field         { flex: 0 1 8rem; }    /* a narrow number field */
+.goal-form .field.is-wide { flex: 1 1 16rem; }   /* a wider text field (next semester's name) */
+.goal-form .hint          { flex-basis: 100%; }  /* the hint goes on its own line */
+
+/* The result: one of five states (reachable, not reachable, met, missed, none) */
+.goal-state {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 8px;
+  font-size: var(--t-head); font-weight: 600;
+}
+.goal-state i {                                  /* the icon in a small coloured circle */
+  flex: none;
+  display: grid; place-items: center;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+.goal-out p     { margin-top: 6px; font-size: var(--t-sub); }
+.goal-out .hint { margin-top: 8px; }
+.goal-out.is-reach   .goal-state i { background: var(--projection-tint); color: var(--projection); }
+.goal-out.is-unreach .goal-state i { background: var(--fill); color: var(--label); }
+.goal-out.is-met     .goal-state i { background: var(--good-tint); color: var(--good); }
+.goal-out.is-missed  .goal-state i { background: var(--bad-tint); color: var(--bad); }
+.goal-out.is-none    .goal-state i { background: var(--fill); color: var(--label-2); }
+
+/* "12 credits at 5, 3 at 4" — example grades that reach the goal */
+.mix { display: grid; gap: 6px; margin-top: var(--s3); }
+.mix li {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: 4px 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--projection-tint);            /* iris: it's a projection */
+  font-size: var(--t-sub);
+}
+.mix li b { font-size: var(--t-head); font-variant-numeric: tabular-nums; font-feature-settings: var(--nums); }
+
+/* A card with a short prompt (state sheet: "Add your degree's total credits…") */
+.prompt p + p { margin-top: 8px; }
+
+/* ── 9. NEW-ACCOUNT WELCOME ───────────────────────────────────────── */
+.welcome h2 {
+  font-family: var(--font-display);
+  font-size: var(--t-title1);                    /* 28 px */
+  font-weight: 700;
+  letter-spacing: -.021em;
+  line-height: 1.15;
+}
+.welcome > p { max-width: 56ch; margin-top: var(--s2); color: var(--label-2); }   /* 56ch ≈ a comfortable line length */
+.legend {                                        /* what Final / In progress / Projection mean */
+  display: grid; gap: 8px;
+  margin-top: var(--s5);
+  font-size: var(--t-sub);
+  color: var(--label-2);
+}
+.legend li { display: flex; align-items: center; gap: 10px; }

@@ -1,0 +1,106 @@
+/* =====================================================================
+   14 · MOTION — page entrance, pop-ups, and the "Reduce motion" switch
+   =====================================================================
+   (Hover effects and the auth page's own animations live with their
+   components; this file holds what applies across pages.)
+
+   1. Page content eases in: when a page loads, its main blocks fade
+      in and rise a little, one after another. The bars around the
+      content (sidebar, toolbar, nav) stay still, so only the content
+      moves. On the dashboard and settings, switching state in the
+      preview bar replays it, because the state was hidden before.
+      The auth page has its own entrance (13-auth.css), so it's left
+      out here.
+   2. Forms inside pop-ups fade in each time the pop-up opens
+      (closed <details> content isn't drawn, so it replays).
+   3. Pop-up panels ease in from their button.
+   4. Links to a spot on the same page ("On this page", "Skip to
+      content", "Rule not confirmed"…) glide there instead of jumping.
+   5. Reduce motion: when the device asks for less motion, everything
+      that moves is switched off.
+   ===================================================================== */
+
+@keyframes rise-in { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }                         /* page blocks: rise 14 px while fading in */
+@keyframes form-in { from { opacity: 0; translate: 0 8px; }  to { opacity: 1; translate: 0 0; } }                         /* pop-up forms: a smaller rise */
+@keyframes pop-in  { from { opacity: 0; translate: 0 -4px; scale: .97; } to { opacity: 1; translate: 0 0; scale: 1; } }   /* grows slightly out of its button */
+
+/* ── 1. PAGE CONTENT EASES IN ─────────────────────────────────────────
+   Which blocks move, page by page:
+
+     Dashboard   every block of the state on screen
+                 (.state > *: title, message, summary, Courses, Goal…)
+     Settings    the page title, then each settings group
+                 (.settings > *: Grading Scale, Account, Password…)
+     Home        the hero's parts one by one (headline, text, buttons,
+                 the example card), then each band below it
+     Guide, About, Creator   the page heading, then the text
+
+   To make something else ease in, add its selector to the list.
+
+   Why "backwards" and not "both": "backwards" holds the start position
+   during the delay, then lets go completely when the animation ends.
+   "both" would keep the end values on forever, and a block that keeps
+   a translate traps its pop-up menus underneath the next block.
+
+   :where() gives this rule zero weight, so the delay rules below
+   always win over it. The first :where(main:not(.auth)) keeps all of
+   it off the login page, which has its own entrance.                  */
+:where(main:not(.auth)) :where(
+  .state > :not(.settings),     /* dashboard blocks (settings states hold one .settings box; its groups move instead) */
+  .page > .page-h,              /* the Settings title (on the dashboard the title is inside the state) */
+  .settings > *,                /* each settings group */
+  .hero > *,                    /* home: headline, lead text, buttons, example card */
+  main > .band,                 /* home: the sections under the hero */
+  main > .doc-head,             /* guide, about, creator: the big heading */
+  main > .doc,                  /* guide: table of contents + text */
+  main > .prose                 /* about, creator: the text */
+) { animation: rise-in .7s var(--ease-out) backwards; }
+
+/* The stagger: each block starts 0.07 s after the one before it.
+   It counts position inside the parent (1st, 2nd, 3rd…) and stops
+   growing at the 6th, so long pages never make you wait.
+   (Again left off the login page, which sets its own timings.)       */
+main:not(.auth) :is(.state, .settings, .hero) > :nth-child(2),   main:not(.auth) > :nth-child(2)   { animation-delay: .07s; }
+main:not(.auth) :is(.state, .settings, .hero) > :nth-child(3),   main:not(.auth) > :nth-child(3)   { animation-delay: .14s; }
+main:not(.auth) :is(.state, .settings, .hero) > :nth-child(4),   main:not(.auth) > :nth-child(4)   { animation-delay: .21s; }
+main:not(.auth) :is(.state, .settings, .hero) > :nth-child(5),   main:not(.auth) > :nth-child(5)   { animation-delay: .28s; }
+main:not(.auth) :is(.state, .settings, .hero) > :nth-child(n+6), main:not(.auth) > :nth-child(n+6) { animation-delay: .35s; }
+
+/* ── 2. FORMS IN POP-UPS ──────────────────────────────────────────── */
+.pop-panel form,
+.confirm-box form { animation: form-in .35s var(--ease-out) .04s backwards; }   /* quick, right after the panel appears */
+
+/* ── 3. POP-UPS EASE IN ───────────────────────────────────────────── */
+.pop[open] > .pop-panel         { animation: pop-in .22s var(--ease) both; transform-origin: top right; }   /* grows from the button's corner */
+.pop[open] > .pop-panel.is-left { transform-origin: top left; }
+
+/* ── 4. SMOOTH SCROLLING TO #LINKS ────────────────────────────────────
+   Any link to "#something" on the same page scrolls there smoothly.
+   Where it stops (just below the sticky header) is set by
+   scroll-padding-top in 02-base.css.
+   Only when the device hasn't asked for less motion: for some people
+   a long glide causes dizziness, so they keep the instant jump.       */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+/* ── 5. REDUCE MOTION ─────────────────────────────────────────────────
+   A device accessibility setting. Everything appears instantly instead
+   of moving: animations and transitions are cut to almost zero.       */
+@media (prefers-reduced-motion: reduce) {
+  main:not(.auth) :is(.state > *, .page > .page-h, .settings > *, .hero > *),
+  main:not(.auth) > :is(.band, .doc-head, .doc, .prose),
+  .pop-panel form, .confirm-box form,
+  .pop[open] > .pop-panel { animation: none !important; }
+
+  .btn:active, .icon-btn:active, .seg label:active, .tabbar a:active,
+  .btn-primary:hover, .btn-destructive:hover, .choice-card:hover,
+  .toolbar .icon-btn.liquid:hover, .sb-link:hover i { transform: none; }   /* no lifting, pressing or growing */
+
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -94,172 +94,216 @@ $success = $_SESSION['flash_success'] ?? '';
 $error   = $_SESSION['flash_error']   ?? '';
 unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 ?>
-<!DOCTYPE html>
+<!doctype html>
+<!--
+  SETTINGS (settings.html → settings.php)
+  ───────────────────────────────────────
+  Structure
+    .wallpaper, .shell > nav.sidebar + .main > header.toolbar   css/09-app-layout.css
+      main.page
+        .page-h           "Settings"
+        .states           DESIGN ONLY: #st-default · #st-saved · #st-error
+          .settings       one <section> per form:              css/11-settings.css
+            Appearance (browser-only, enhance.js §9) · Grading Scale ·
+            Account · Password · New Courses · Log Out
+    nav.tabbar            phones only
+  Form fields and buttons: css/06-forms.css, css/04-buttons.css.
+-->
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <!-- Theme: picks light or dark BEFORE the page is drawn, so it never flashes
+       the wrong one. Choice comes from Settings → Appearance (saved on this
+       device); "System" follows the device. Kept in sync by enhance.js §9. -->
+  <script>
+    (function () {
+      var choice = null;
+      try { choice = localStorage.getItem('gradeiq-theme'); } catch (e) { /* storage blocked: use System */ }
+      var dark = choice === 'dark' ||
+                 (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+  <title>Settings — GradeIQ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="settingstyle.css">
-  <title>Settings — GradeIQ</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@100..125,700..900&family=Inter:opsz,wght@14..32,400..800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/enhance.js" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wallpaper" aria-hidden="true"></div>
 
-  <div class="bg-base"></div>
-  <div class="bg-blobs"></div>
-  <div class="bg-stars"></div>
+<!-- DESIGN ONLY: remove in settings.php -->
+<div class="preview" role="region" aria-label="Design preview">
+  <div class="in">
+    <strong>Design file.</strong>
+    <span>Not connected. [BRACKETS] come from the server.</span>
+    <a href="#st-default">Default</a>
+    <a href="#st-saved">After saving</a>
+    <a href="#st-error">Password error</a>
+  </div>
+</div>
 
-  <!-- NAV -->
-  <nav>
-    <a href="index.html" class="logo">Grade<span>IQ</span> <i class="fa-solid fa-user-graduate"></i></a>
-    <ul class="nav-links">
-      <li><a href="dash.php"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
-      <li><a href="guide.html">Guide</a></li>
-      <li><a href="about.html">About</a></li>
-    </ul>
-    <div class="nav-user">
-      <span><i class="fa-solid fa-user"></i> <?= htmlspecialchars($_SESSION['username']) ?></span>
-      <a href="logout.php" class="btn-logout">Log Out</a>
+<div class="shell">
+  <nav class="sidebar liquid is-thick" aria-label="GradeIQ">
+    <div class="sb-brand"><a class="wordmark" href="dash.html">Grade<span>IQ</span></a></div>
+    <div class="sb-group">
+      <a class="sb-link" href="dash.html"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Dashboard</a>
+      <a class="sb-link" href="settings.html" aria-current="page"><i class="fa-solid fa-gear" aria-hidden="true"></i>Settings</a>
+      <a class="sb-link" href="guide.html"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Help</a>
     </div>
+    <div class="sb-group">
+      <h2 class="sb-h">Semesters</h2>
+      <ul>
+        <li><a class="sb-link" href="dash.html?sem=[SEM_ID]">2025/26 autumn <span class="sb-meta">Totals</span></a></li>
+        <li><a class="sb-link" href="dash.html?sem=[SEM_ID]">2025/26 spring <span class="sb-meta">Totals</span></a></li>
+        <li><a class="sb-link" href="dash.html?sem=[SEM_ID]">2026/27 autumn <span class="sb-meta">Now</span></a></li>
+      </ul>
+    </div>
+    <div class="sb-who"><i class="fa-solid fa-circle-user" aria-hidden="true"></i><span>[USERNAME]</span><a href="index.html">Log Out</a></div>
   </nav>
 
-  <div class="settings-wrapper">
+  <div class="main">
+    <header class="toolbar">
+      <button type="button" class="icon-btn sb-toggle liquid" data-sidebar-toggle hidden aria-expanded="true" aria-label="Hide Sidebar">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M7.5 3.5v13"/></svg>
+      </button>
+      <a class="wordmark" href="dash.html">Grade<span>IQ</span></a>
+    </header>
 
-    <span class="page-tag">Manage your account</span>
-    <h1 class="page-title">Settings <span><i class="fa-solid fa-gear"></i></span></h1>
-    <p class="page-sub">Update your grading system, account details, and password.</p>
+    <main id="main" tabindex="-1" class="page">
+      <div class="page-h"><h1>Settings</h1></div>
 
-    <!-- Alert -->
-    <?php if ($success): ?>
-      <div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> <?= htmlspecialchars($success) ?></div>
-    <?php endif; ?>
-    <?php if ($error): ?>
-      <div class="alert alert-error"><i class="fa-solid fa-circle-exclamation"></i> <?= htmlspecialchars($error) ?></div>
-    <?php endif; ?>
+      <div class="states">
 
-    <!-- ── GRADING SYSTEM ── -->
-    <div class="settings-card">
-      <div class="card-top">
-        <div class="icon-box"><i class="fa-solid fa-sliders"></i></div>
-        <div class="card-heading">Grading System</div>
+      <!-- ═══════ STATE: default ═══════ -->
+      <div class="state is-default" id="st-default">
+        <div class="settings">
+
+          <!-- Appearance: works in the browser only (enhance.js §9) and is
+               saved on this device. NOT a form, nothing is sent to the
+               server, so settings.php needs no change for it. Hidden until
+               the script shows it, because without JavaScript it can't work. -->
+          <section aria-labelledby="d-look-h" data-theme-setting hidden>
+            <div class="section-h"><h2 id="d-look-h">Appearance</h2></div>
+            <div class="card card-pad">
+              <fieldset class="theme-pick" aria-describedby="d-look-hint">
+                <legend class="sr-only">Appearance</legend>
+                <div class="seg">
+                  <input type="radio" name="theme" id="d-theme-system" value="system"><label for="d-theme-system"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>System</label>
+                  <input type="radio" name="theme" id="d-theme-light" value="light"><label for="d-theme-light"><i class="fa-solid fa-sun" aria-hidden="true"></i>Light</label>
+                  <input type="radio" name="theme" id="d-theme-dark" value="dark"><label for="d-theme-dark"><i class="fa-solid fa-moon" aria-hidden="true"></i>Dark</label>
+                </div>
+                <p class="hint" id="d-look-hint">System matches your device. Saved on this device.</p>
+              </fieldset>
+            </div>
+          </section>
+
+          <section aria-labelledby="d-scale-h">
+            <div class="section-h"><h2 id="d-scale-h">Grading Scale</h2></div>
+            <form method="POST" class="card card-pad">
+              <fieldset>
+                <legend class="sr-only">Grading scale</legend>
+                <label class="radio-row" for="d-hu_5">
+                  <input type="radio" name="grading_system" id="d-hu_5" value="hu_5" checked>
+                  <span><b>Hungarian 1–5</b><span class="hint"><span lang="hu">jeles</span> 5 · <span lang="hu">jó</span> 4 · <span lang="hu">közepes</span> 3 · <span lang="hu">elégséges</span> 2 · <span lang="hu">elégtelen</span> 1</span></span>
+                </label>
+              </fieldset>
+              <div class="actions"><button type="submit" name="save_system" class="btn btn-gray btn-sm">Save</button></div>
+            </form>
+            <p class="footnote">GradeIQ 1.0 uses the Hungarian scale only.</p>
+          </section>
+
+          <section aria-labelledby="d-acc-h">
+            <div class="section-h"><h2 id="d-acc-h">Account</h2></div>
+            <form method="POST" class="card card-pad form-stack">
+              <div class="field"><label for="d-username">Username</label><input class="input" type="text" id="d-username" name="username" value="[USERNAME]" required autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+              <div class="field"><label for="d-email">Email</label><input class="input" type="email" id="d-email" name="email" value="[EMAIL]" required autocomplete="email"></div>
+              <dl><div class="info"><dt>Member since</dt><dd>[MEMBER_SINCE]</dd></div></dl>
+              <div class="actions"><button type="submit" name="save_account" class="btn btn-primary btn-sm">Save Changes</button></div>
+            </form>
+          </section>
+
+          <section aria-labelledby="d-pw-h">
+            <div class="section-h"><h2 id="d-pw-h">Password</h2></div>
+            <form method="POST" class="card card-pad form-stack">
+              <div class="field"><label for="d-current_password">Current password</label><input class="input" type="password" id="d-current_password" name="current_password" required autocomplete="current-password"></div>
+              <div class="form-row">
+                <div class="field"><label for="d-new_password">New password</label><input class="input" type="password" id="d-new_password" name="new_password" required minlength="8" autocomplete="new-password" aria-describedby="d-new-h"><p class="hint" id="d-new-h">At least 8 characters.</p></div>
+                <div class="field"><label for="d-confirm_password">Repeat new password</label><input class="input" type="password" id="d-confirm_password" name="confirm_password" required minlength="8" autocomplete="new-password"></div>
+              </div>
+              <div class="actions"><button type="submit" name="save_password" class="btn btn-primary btn-sm">Change Password</button></div>
+            </form>
+          </section>
+
+          <section id="credits" aria-labelledby="d-cr-h">
+            <div class="section-h"><h2 id="d-cr-h">New Courses</h2></div>
+            <form method="POST" class="card card-pad form-stack">
+              <div class="field"><label for="d-default_credits">Credits filled in for a new course</label><input class="input input-num" type="number" id="d-default_credits" name="default_credits" min="1" max="10" step="1" inputmode="numeric" value="3" required aria-describedby="d-cr-hint"><p class="hint" id="d-cr-hint">Whole number from 1 to 10. You can still change it for each course.</p></div>
+              <div class="actions"><button type="submit" name="save_credits" class="btn btn-gray btn-sm">Save</button></div>
+            </form>
+            <p class="footnote"><span class="tag tag-optional">Optional · D-06</span> A "Total credits for your degree" field would go here, for degree progress. Not in the form contract yet.</p>
+          </section>
+
+          <section aria-labelledby="d-out-h">
+            <h2 class="sr-only" id="d-out-h">Log out</h2>
+            <div class="card card-pad signout">
+              <span class="muted">Signed in as [USERNAME]</span>
+              <a class="btn btn-gray btn-sm" href="index.html">Log Out</a>
+            </div>
+          </section>
+        </div>
       </div>
-      <div class="rule"></div>
-      <form method="POST">
-        <div class="system-options">
-          <?php if (SHOW_US_SCALE): /* D-04 switch in bootstrap.php */ ?>
-          <div class="system-option">
-            <input type="radio" name="grading_system" id="us_4" value="us_4"
-              <?= ($user['grading_system'] ?? 'us_4') === 'us_4' ? 'checked' : '' ?>>
-            <label for="us_4">
-              US Scale — 4.0
-              <span>A = 4.0 · B = 3.0 · C = 2.0</span>
-            </label>
-          </div>
-          <?php endif; ?>
-          <div class="system-option">
-            <input type="radio" name="grading_system" id="hu_5" value="hu_5"
-              <?= (!SHOW_US_SCALE || ($user['grading_system'] ?? 'us_4') === 'hu_5') ? 'checked' : '' ?>>
-            <label for="hu_5">
-              Hungarian Scale — 5.0
-              <span>Jeles=5 · Jó=4 · Közepes=3</span>
-            </label>
-          </div>
-        </div>
-        <?php if (!SHOW_US_SCALE && ($user['grading_system'] ?? 'us_4') !== 'hu_5'): ?>
-        <p class="form-hint">Your account still uses the old US scale. Press Save to switch to the Hungarian scale.</p>
-        <?php else: ?>
-        <p class="form-hint">This affects how your grades are converted to GPA points on your dashboard.</p>
-        <?php endif; ?>
-        <button type="submit" name="save_system" class="btn-save">
-          <i class="fa-solid fa-check"></i> Save
-        </button>
-      </form>
-    </div>
 
-    <!-- ── ACCOUNT INFO ── -->
-    <div class="settings-card">
-      <div class="card-top">
-        <div class="icon-box"><i class="fa-solid fa-user"></i></div>
-        <div class="card-heading">Account Details</div>
+      <!-- ═══════ STATE: after saving ═══════ -->
+      <div class="state" id="st-saved">
+        <div class="dnote">After <code>save_account</code>. settings.php posts to itself, so the message sits at the top. Other sections are as in Default. Other messages: "Grading scale saved." · "Password changed." · "Default credits saved."</div>
+        <div class="settings">
+          <div class="msg msg-success" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><p><strong>Account details updated.</strong></p></div>
+          <section aria-labelledby="s-acc-h">
+            <div class="section-h"><h2 id="s-acc-h">Account</h2></div>
+            <form method="POST" class="card card-pad form-stack">
+              <div class="field"><label for="s-username">Username</label><input class="input" type="text" id="s-username" name="username" value="[USERNAME]" required autocomplete="username"></div>
+              <div class="field"><label for="s-email">Email</label><input class="input" type="email" id="s-email" name="email" value="[EMAIL]" required autocomplete="email"></div>
+              <div class="actions"><button type="submit" name="save_account" class="btn btn-primary btn-sm">Save Changes</button></div>
+            </form>
+          </section>
+        </div>
       </div>
-      <div class="rule"></div>
-      <form method="POST">
-        <div class="form-group">
-          <label>Username</label>
-          <input type="text" name="username" value="<?= htmlspecialchars($user['username']) ?>" required>
-        </div>
-        <div class="form-group">
-          <label>Email</label>
-          <input type="email" name="email" value="<?= htmlspecialchars($user['email']) ?>" required>
-        </div>
-        <div class="info-row" style="margin-top:16px;">
-          <span class="info-label">Member Since</span>
-          <span class="info-value"><?= date('F j, Y', strtotime($user['created_at'])) ?></span>
-        </div>
-        <button type="submit" name="save_account" class="btn-save">
-          <i class="fa-solid fa-check"></i> Save Changes
-        </button>
-      </form>
-    </div>
 
-    <!-- ── PASSWORD ── -->
-    <div class="settings-card">
-      <div class="card-top">
-        <div class="icon-box"><i class="fa-solid fa-lock"></i></div>
-        <div class="card-heading">Change Password</div>
+      <!-- ═══════ STATE: password error ═══════ -->
+      <div class="state" id="st-error">
+        <div class="dnote"><code>save_password</code> failed. Summary at the top (it takes focus), the reason next to the field. Errors and their fields: all empty → each empty field · current incorrect → Current password · under 8 characters → New password · no match → Repeat · username or email taken, or email not valid → the Account fields.</div>
+        <div class="settings">
+          <div class="msg msg-error" role="alert" tabindex="-1"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><p><strong>Your password wasn't changed.</strong> <a href="#e-confirm_password">The new passwords don't match.</a></p></div>
+          <section aria-labelledby="e-pw-h">
+            <div class="section-h"><h2 id="e-pw-h">Password</h2></div>
+            <form method="POST" class="card card-pad form-stack">
+              <div class="field"><label for="e-current_password">Current password</label><input class="input" type="password" id="e-current_password" name="current_password" required autocomplete="current-password"></div>
+              <div class="form-row">
+                <div class="field"><label for="e-new_password">New password</label><input class="input" type="password" id="e-new_password" name="new_password" required minlength="8" autocomplete="new-password" aria-describedby="e-new-h"><p class="hint" id="e-new-h">At least 8 characters.</p></div>
+                <div class="field"><label for="e-confirm_password">Repeat new password</label><input class="input" type="password" id="e-confirm_password" name="confirm_password" required minlength="8" autocomplete="new-password" aria-invalid="true" aria-describedby="e-confirm-err"><p class="field-error" id="e-confirm-err"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span class="sr-only">Error: </span>This doesn't match the new password.</p></div>
+              </div>
+              <div class="actions"><button type="submit" name="save_password" class="btn btn-primary btn-sm">Change Password</button></div>
+            </form>
+          </section>
+        </div>
       </div>
-      <div class="rule"></div>
-      <form method="POST">
-        <div class="form-group">
-          <label>Current Password</label>
-          <input type="password" name="current_password" placeholder="Enter current password">
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>New Password</label>
-            <input type="password" name="new_password" placeholder="Min. 8 characters">
-          </div>
-          <div class="form-group">
-            <label>Confirm New</label>
-            <input type="password" name="confirm_password" placeholder="Repeat new password">
-          </div>
-        </div>
-        <button type="submit" name="save_password" class="btn-save">
-          <i class="fa-solid fa-check"></i> Change Password
-        </button>
-      </form>
-    </div>
 
-    <!-- ── DEFAULT CREDITS ── -->
-    <div class="settings-card">
-      <div class="card-top">
-        <div class="icon-box"><i class="fa-solid fa-graduation-cap"></i></div>
-        <div class="card-heading">Default Credits</div>
       </div>
-      <div class="rule"></div>
-      <form method="POST">
-        <div class="form-group">
-          <label>Default credit value when adding a subject</label>
-          <input type="number" name="default_credits" min="1" max="10"
-            value="<?= htmlspecialchars($user['default_credits'] ?? 3) ?>"
-            placeholder="3">
-          <p class="form-hint">You can still change credits per subject individually. This just pre-fills the field.</p>
-        </div>
-        <button type="submit" name="save_credits" class="btn-save">
-          <i class="fa-solid fa-check"></i> Save
-        </button>
-      </form>
-    </div>
+    </main>
+  </div>
+</div>
 
-  </div><!-- end settings-wrapper -->
-
-  <footer>
-    <a href="index.html" class="footer-logo">Grade<span>IQ</span> <i class="fa-solid fa-user-graduate"></i></a>
-    <span class="footer-copy">© 2025 GradeIQ. All rights reserved.</span>
-  </footer>
-
+<nav class="tabbar liquid is-interactive" aria-label="GradeIQ">
+  <a href="dash.html"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Dashboard</a>
+  <a href="settings.html" aria-current="page"><i class="fa-solid fa-gear" aria-hidden="true"></i>Settings</a>
+  <a href="guide.html"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Help</a>
+</nav>
 </body>
 </html>

@@ -129,452 +129,398 @@ if (isset($_GET['edit'])) {
     $editSubject = $stmt->fetch();
 }
 
-// ── HELPERS ──
-function gradeClass(string $letter): string {
+// ── HELPERS (new design, 2026-11-15) ──
+$isHu = $gradingSystem === 'hu_5';
 
-    $letter = strtolower($letter);
-
-    // US grades
-    if (str_starts_with($letter, 'a')) return 'grade-a';
-    if (str_starts_with($letter, 'b')) return 'grade-b';
-    if (str_starts_with($letter, 'c')) return 'grade-c';
-    if (str_starts_with($letter, 'd')) return 'grade-d';
-
-    // HU grades (IMPORTANT FIX)
-    if (str_contains($letter, 'excellent') || str_contains($letter, 'jeles') || str_contains($letter, 'a')) return 'grade-a';
-    if (str_contains($letter, 'good') || str_contains($letter, 'jó') || str_contains($letter, 'b')) return 'grade-b';
-    if (str_contains($letter, 'average') || str_contains($letter, 'közepes') || str_contains($letter, 'b')) return 'grade-c';
-    if (str_contains($letter, 'pass') || str_contains($letter, 'elégséges') || str_contains($letter, 'd')) return 'grade-d';
-
-    return 'grade-f';
+// Escape text for HTML (course and semester names, username)
+function h($v): string {
+    return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 }
 
-function barWidth(float $pct, string $system): float {
-    return $system === 'hu_5' ? ($pct / 5) * 100 : $pct;
+// Hungarian word for a 1–5 grade
+function huWord(int $g): string {
+    return [5 => 'jeles', 4 => 'jó', 3 => 'közepes', 2 => 'elégséges', 1 => 'elégtelen'][$g] ?? '';
 }
 
-function isWarn(float $pct, string $system): bool {
-    return $system === 'hu_5' ? $pct < 3 : $pct < 70;
+// A failed course: 1 (elégtelen) on the Hungarian scale, F on the old US scale
+function isFailed(array $s, bool $isHu): bool {
+    return $isHu ? (int)$s['grade_points'] <= 1 : trim($s['letter_grade']) === 'F';
 }
+
+// The grade field: 5–1 buttons (Hungarian) or a % box (old US accounts).
+// No "Not Yet" yet: an empty grade would be saved as a fail (PLAN step 2 + 4).
+function gradeField(string $prefix, bool $isHu, $current = null): string {
+    if (!$isHu) {
+        $val = $current === null ? '' : h($current);
+        return '<div class="field"><label for="' . $prefix . '-grade">Grade %</label>'
+             . '<input class="input input-num" type="number" id="' . $prefix . '-grade" name="grade_pct" min="0" max="100" step="0.1" inputmode="decimal" value="' . $val . '" required></div>';
+    }
+    $out = '<fieldset class="field"><legend class="field-label">Grade</legend><div class="seg">';
+    foreach ([5, 4, 3, 2, 1] as $g) {
+        $id      = $prefix . '-g' . $g;
+        $word    = huWord($g);
+        $title   = $g === 1 ? $word . ': failed' : $word;
+        $spoken  = $g === 1 ? $word . ', failed' : $word;
+        $req     = $g === 5 ? ' required' : '';
+        $checked = ($current !== null && (int)$current === $g) ? ' checked' : '';
+        $out .= '<input type="radio" name="grade_pct" id="' . $id . '" value="' . $g . '"' . $req . $checked . '>'
+              . '<label for="' . $id . '" title="' . $title . '">' . $g . '<span class="sr-only"> ' . $spoken . '</span></label>';
+    }
+    return $out . '</div></fieldset>';
+}
+
+// Edit mode only counts when the course belongs to the semester on screen
+if ($editSubject && (int)$editSubject['semester_id'] !== (int)$activeSemId) {
+    $editSubject = null;
+}
+
+$goalMet  = !empty($subjects) && $currentGPA >= $targetGPA;
+$rulerNow = number_format($currentGPA, 2, '.', '');
+$rulerGoal = number_format($targetGPA, 2, '.', '');
 ?>
-<!DOCTYPE html>
+<!doctype html>
+<!--
+  DASHBOARD (dash.php), migrated from the design's dash.html on 2026-11-15.
+  Shows only what the backend supports today (PLAN_1.0: step 7 ahead of 2–6).
+  Not here yet, added by later steps: "Not Yet" grades, totals semesters,
+  overall average, possible range, what you need, messages after saving.
+  Structure
+    nav.sidebar     logo, Dashboard/Settings/Help, Semesters list, Log Out   css/09-app-layout.css
+    .main > main.page
+      .page-h       semester name, Semesters pull-down (phones), "…" menu    css/09-app-layout.css §6
+      .card         this semester's average, credits, goal + 1–5 ruler       css/10-dashboard.css §1–3
+      section       Courses: .list > .row ×n + .add-row (or the edit row)     css/10-dashboard.css §4–5
+      section       Goal: .goal-grid                                          css/10-dashboard.css §8
+    nav.tabbar      phones only: Dashboard · Settings · Help
+-->
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <!-- Theme: picks light or dark BEFORE the page is drawn, so it never flashes
+       the wrong one. Choice comes from Settings → Appearance (saved on this
+       device); "System" follows the device. Kept in sync by enhance.js §9. -->
+  <script>
+    (function () {
+      var choice = null;
+      try { choice = localStorage.getItem('gradeiq-theme'); } catch (e) { /* storage blocked: use System */ }
+      var dark = choice === 'dark' ||
+                 (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    })();
+  </script>
+  <title>Dashboard — GradeIQ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="dashstyle.css">
-  <title>Dashboard — GradeIQ</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@100..125,700..900&family=Inter:opsz,wght@14..32,400..800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script src="assets/enhance.js" defer></script>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="wallpaper" aria-hidden="true"></div>
 
-<div class="bg-base"></div>
-<div class="bg-blobs"></div>
-<div class="bg-stars"></div>
+<div class="shell">
 
-<!-- NAV -->
-<nav>
-  <a href="index.html" class="logo">Grade<span>IQ</span> <i class="fa-solid fa-user-graduate"></i></a>
-  <ul class="nav-links">
-    <li><a href="dash.php"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
-    <li><a href="settings.php"><i class="fa-solid fa-gear"></i> Settings</a></li>
-  </ul>
-  <div class="nav-user">
-    <span><i class="fa-solid fa-user"></i> <?= htmlspecialchars($name) ?></span>
-    <a href="logout.php" class="btn-logout">Log Out</a>
-  </div>
-</nav>
+  <!-- Sidebar: tablet and desktop -->
+  <nav class="sidebar liquid is-thick" aria-label="GradeIQ">
+    <div class="sb-brand"><a class="wordmark" href="dash.php">Grade<span>IQ</span></a></div>
 
-<div class="dashboard">
-
-  <!-- Header -->
-  <div class="dash-header">
-    <div>
-      <div class="dash-greeting">Welcome back, <?= htmlspecialchars($name) ?></div>
-      <div class="dash-title">Your GPA Dashboard</div>
+    <div class="sb-group">
+      <a class="sb-link" href="dash.php" aria-current="page"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Dashboard</a>
+      <a class="sb-link" href="settings.php"><i class="fa-solid fa-gear" aria-hidden="true"></i>Settings</a>
+      <a class="sb-link" href="guide.html"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Help</a>
     </div>
-    <div class="scale-badge">
-      <?= $gradingSystem === 'hu_5' ? '🇭🇺 Hungarian 5.0 Scale' : '🇺🇸 US 4.0 Scale' ?>
-    </div>
-  </div>
 
-  <!-- Semester Tabs -->
-  <div class="semester-bar">
-    <div class="semester-tabs">
-      <?php foreach ($semesters as $sem): ?>
-        <a href="?sem=<?= $sem['id'] ?>" class="sem-tab <?= $sem['id'] == $activeSemId ? 'active' : '' ?>">
-          <?= htmlspecialchars($sem['name']) ?>
-          <?php if (count($semesters) > 1): ?>
-            <form method="POST" style="display:inline;" onsubmit="return confirm('Delete this semester and all its subjects?')">
-              <input type="hidden" name="semester_id" value="<?= $sem['id'] ?>">
-              <button type="submit" name="delete_semester" class="sem-del" title="Delete semester">
-                <i class="fa-solid fa-xmark"></i>
-              </button>
+    <div class="sb-group">
+      <div class="sb-h">
+        <h2 id="sb-sem-h">Semesters</h2>
+        <details class="pop">
+          <summary class="icon-btn" aria-label="Add Semester" title="Add Semester"><i class="fa-solid fa-plus" aria-hidden="true"></i></summary>
+          <div class="liquid pop-panel is-form is-left">
+            <form method="POST" class="form-stack">
+              <div class="field">
+                <label for="sb-sem_name">New semester</label>
+                <input class="input" type="text" id="sb-sem_name" name="sem_name" required maxlength="60" placeholder="e.g. 2026/27 spring">
+              </div>
+              <button type="submit" name="add_semester" class="btn btn-primary btn-sm">Add Semester</button>
             </form>
-          <?php endif; ?>
-        </a>
-      <?php endforeach; ?>
-    </div>
-    <form method="POST" class="add-sem-form">
-      <input type="text" name="sem_name" placeholder="Semester name..." class="sem-name-input">
-      <button type="submit" name="add_semester" class="btn-add-sem">
-        <i class="fa-solid fa-plus"></i> Add
-      </button>
-    </form>
-  </div>
-
-  <!-- Stats Row -->
-  <div class="stats-row">
-    <div class="stat-card">
-      <div class="stat-label">Current GPA</div>
-      <div class="stat-value <?= $currentGPA >= $targetGPA ? 'gpa-good' : 'gpa-warn' ?>">
-        <?= number_format($currentGPA, 2) ?>
+          </div>
+        </details>
       </div>
-      <div class="stat-sub"><?= $currentGPA >= $targetGPA ? '✓ On target' : '↑ Keep going' ?></div>
+      <ul aria-labelledby="sb-sem-h">
+        <?php foreach ($semesters as $sem): ?>
+        <li><a class="sb-link" href="?sem=<?= (int)$sem['id'] ?>"<?= (int)$sem['id'] === (int)$activeSemId ? ' aria-current="page"' : '' ?>><?= h($sem['name']) ?></a></li>
+        <?php endforeach; ?>
+      </ul>
     </div>
-    <div class="stat-card">
-      <div class="stat-label">Target GPA</div>
-      <div class="stat-value"><?= number_format($targetGPA, 2) ?></div>
-      <div class="stat-sub">Max: <?= $maxGPA ?></div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Subjects</div>
-      <div class="stat-value"><?= count($subjects) ?></div>
-      <div class="stat-sub">This semester</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-label">Total Credits</div>
-      <div class="stat-value"><?= $totalCredits ?><span class="unit">cr</span></div>
-      <div class="stat-sub">Enrolled</div>
-    </div>
-  </div>
 
-  <!-- Main Grid -->
-  <div class="main-grid">
+    <div class="sb-who"><i class="fa-solid fa-circle-user" aria-hidden="true"></i><span><?= h($name) ?></span><a href="logout.php">Log Out</a></div>
+  </nav>
 
-    <!-- LEFT: Subjects -->
-    <div>
-      <div class="card">
-        <div class="card-top">
-          <div class="card-heading">
-            <i class="fa-solid fa-book-open"></i>
-            Subjects — <?= htmlspecialchars($activeSemName) ?>
+  <div class="main">
+    <header class="toolbar">
+      <button type="button" class="icon-btn sb-toggle liquid" data-sidebar-toggle hidden aria-expanded="true" aria-label="Hide Sidebar">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.5" y="3.5" width="15" height="13" rx="2.5"/><path d="M7.5 3.5v13"/></svg>
+      </button>
+      <a class="wordmark" href="dash.php">Grade<span>IQ</span></a>
+      <span class="toolbar-title sr-only">Dashboard</span>
+    </header>
+
+    <main id="main" tabindex="-1" class="page">
+
+    <?php if (!$activeSemId): ?>
+      <!-- No semesters at all: only "add your first semester" -->
+      <div class="page-h"><h1 id="page-h">No semesters yet</h1></div>
+      <section class="card card-pad" aria-labelledby="page-h">
+        <form method="POST" class="goal-form">
+          <div class="field is-wide">
+            <label for="first-sem_name">First semester</label>
+            <input class="input" type="text" id="first-sem_name" name="sem_name" required maxlength="60" placeholder="e.g. 2026/27 autumn">
           </div>
-        </div>
-        <div class="rule"></div>
+          <button type="submit" name="add_semester" class="btn btn-primary">Add Semester</button>
+        </form>
+      </section>
+    <?php else: ?>
 
-        <?php if (empty($subjects)): ?>
-          <div class="empty-state">
-            <i class="fa-solid fa-book-open"></i>
-            No subjects yet. Add your first subject on the right.
-          </div>
-        <?php else: ?>
-        <table class="subject-table">
-          <thead>
-            <tr>
-              <th>Subject</th>
-              <th>Credits</th>
-              <th>Grade</th>
-              <th>Progress</th>
-              <th>GPA Pts</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($subjects as $s): ?>
-            <tr>
-              <td class="subject-name"><?= htmlspecialchars($s['name']) ?></td>
-              <td><?= $s['credits'] ?></td>
-              <td>
-                <span class="grade-pill <?= gradeClass($s['letter_grade']) ?>">
-                  <?= $s['letter_grade'] ?> — <?= number_format($s['grade_pct'], 1) ?><?= $unit ?>
-                </span>
-              </td>
-              <td>
-                <div class="progress-bar">
-                  <div class="progress-fill" style="width:<?= barWidth($s['grade_pct'], $gradingSystem) ?>%;<?= isWarn($s['grade_pct'], $gradingSystem) ? 'background:linear-gradient(90deg,#fbbf24,#f59e0b)' : '' ?>"></div>
+      <div class="page-h">
+        <h1 id="page-h"><?= h($activeSemName) ?></h1>
+        <div class="page-h-end">
+          <!-- Phones: the semester list as a pull-down -->
+          <details class="pop sem-pick">
+            <summary class="btn btn-gray btn-sm">Semesters</summary>
+            <div class="liquid pop-panel">
+              <?php foreach ($semesters as $sem): $isOpen = (int)$sem['id'] === (int)$activeSemId; ?>
+              <a class="menu-item" href="?sem=<?= (int)$sem['id'] ?>"<?= $isOpen ? ' aria-current="page"' : '' ?>><?php if ($isOpen): ?><i class="fa-solid fa-check" aria-hidden="true"></i><?php endif; ?><?= h($sem['name']) ?></a>
+              <?php endforeach; ?>
+              <hr class="menu-sep">
+              <form method="POST" class="form-stack menu-form">
+                <div class="field">
+                  <label for="pick-sem_name">New semester</label>
+                  <input class="input" type="text" id="pick-sem_name" name="sem_name" required maxlength="60">
                 </div>
-              </td>
-              <td style="color:#4295f5;font-weight:600;"><?= number_format($s['grade_points'], 1) ?></td>
-              <td>
-                <div class="action-btns">
-                  <a href="?sem=<?= $activeSemId ?>&edit=<?= $s['id'] ?>" class="btn-icon" title="Edit">
-                    <i class="fa-solid fa-pen"></i>
-                  </a>
-                  <form method="POST" style="display:inline;" onsubmit="return confirm('Delete this subject?')">
-                    <input type="hidden" name="subject_id" value="<?= $s['id'] ?>">
-                    <input type="hidden" name="semester_id" value="<?= $activeSemId ?>">
-                    <button type="submit" name="delete_subject" class="btn-icon del" title="Delete">
-                      <i class="fa-solid fa-trash"></i>
-                    </button>
+                <button type="submit" name="add_semester" class="btn btn-primary btn-sm">Add Semester</button>
+              </form>
+            </div>
+          </details>
+          <?php if (count($semesters) > 1): ?>
+          <details class="pop">
+            <summary class="icon-btn" aria-label="Semester actions" title="Semester actions"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></summary>
+            <div class="liquid pop-panel">
+              <details class="pop confirm">
+                <summary class="menu-item is-destructive"><i class="fa-solid fa-trash" aria-hidden="true"></i>Delete Semester…</summary>
+                <div class="confirm-box">
+                  <p>Delete <strong><?= h($activeSemName) ?></strong> and its <?= count($subjects) ?> <?= count($subjects) === 1 ? 'course' : 'courses' ?>? You can't undo this.</p>
+                  <form method="POST" class="confirm-actions">
+                    <input type="hidden" name="semester_id" value="<?= (int)$activeSemId ?>">
+                    <a class="btn btn-gray btn-sm" href="?sem=<?= (int)$activeSemId ?>" data-close>Cancel</a>
+                    <button type="submit" name="delete_semester" class="btn btn-destructive btn-sm">Delete Semester</button>
                   </form>
                 </div>
-              </td>
-            </tr>
-            <?php endforeach; ?>
-          </tbody>
-        </table>
-
-        <!-- GPA Summary Row -->
-        <?php
-          $highestPct = max(array_column($subjects, 'grade_pct'));
-          $lowestPct  = min(array_column($subjects, 'grade_pct'));
-        ?>
-        <div class="gpa-summary-row">
-          <div class="gpa-summary-item">
-            <span class="gpa-summary-label">Weighted GPA</span>
-            <span class="gpa-summary-val"><?= number_format($currentGPA, 2) ?></span>
-          </div>
-          <div class="gpa-summary-item">
-            <span class="gpa-summary-label">Total Credits</span>
-            <span class="gpa-summary-val"><?= $totalCredits ?></span>
-          </div>
-          <div class="gpa-summary-item">
-            <span class="gpa-summary-label">Highest Grade</span>
-            <span class="gpa-summary-val">
-              <?= number_format($highestPct, 1) ?><?= $unit ?>
-            </span>
-          </div>
-          <div class="gpa-summary-item">
-            <span class="gpa-summary-label">Lowest Grade</span>
-            <span class="gpa-summary-val <?= isWarn($lowestPct, $gradingSystem) ? 'warn' : '' ?>">
-              <?= number_format($lowestPct, 1) ?><?= $unit ?>
-            </span>
-          </div>
-        </div>
-        <?php endif; ?>
-      </div>
-
-      <!-- What You Need card -->
-      <?php if (!empty($subjects)): ?>
-      <div class="card">
-        <div class="card-top">
-          <div class="card-heading"><i class="fa-solid fa-circle-info"></i> What You Need</div>
-        </div>
-        <div class="rule"></div>
-        <?php $gap = round($targetGPA - $currentGPA, 2); $remaining = 15; ?>
-        <p class="card-text">
-          Your current GPA is <strong style="color:#e8f4ff"><?= number_format($currentGPA,2) ?></strong>
-          and your target is <strong style="color:#4295f5"><?= number_format($targetGPA,2) ?></strong>.
-          <?php if ($currentGPA >= $targetGPA): ?>
-            <strong style="color:#4ade80"> You've already hit your target — keep it up!</strong>
-          <?php else: ?>
-            You need to close a gap of <strong style="color:#fbbf24"><?= $gap ?> points</strong>.
-            Based on <?= $remaining ?> remaining credits, you need approximately
-            <strong style="color:#e8f4ff">
-              <?= neededGrade($targetGPA, $subjects, $remaining, $gradingSystem) ?><?= $unit ?>
-            </strong>
-            average on your remaining exams.
-          <?php endif; ?>
-        </p>
-        <div class="tip-row">
-          <div class="tip-item">
-            <div class="tip-label">Remaining Credits (assumed)</div>
-            <div class="tip-val"><?= $remaining ?> cr</div>
-          </div>
-          <div class="tip-item">
-            <div class="tip-label">Needed Average</div>
-            <div class="tip-val <?= $currentGPA >= $targetGPA ? 'good' : '' ?>">
-              <?= $currentGPA >= $targetGPA
-                ? '✓ Done'
-                : neededGrade($targetGPA, $subjects, $remaining, $gradingSystem).$unit ?>
+              </details>
             </div>
-          </div>
+          </details>
+          <?php endif; ?>
         </div>
       </div>
+
+      <?php if (!$isHu): ?>
+      <p class="notice"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><span>This account still uses the old US scale. GradeIQ 1.0 works with the Hungarian 1–5 scale. <a href="settings.php">Switch in Settings</a></span></p>
       <?php endif; ?>
-    </div>
 
-    <!-- RIGHT: Sidebar -->
-    <div>
-
-      <!-- Add / Edit Subject -->
-      <div class="card">
-        <div class="card-top">
-          <div class="card-heading">
-            <i class="fa-solid fa-<?= $editSubject ? 'pen' : 'plus' ?>"></i>
-            <?= $editSubject ? 'Edit Subject' : 'Add Subject' ?>
+      <?php if (!empty($subjects)): ?>
+      <!-- Summary: what today's backend can work out (one semester only) -->
+      <section class="card card-pad" aria-labelledby="sum-h">
+        <h2 class="sr-only" id="sum-h">Where you stand</h2>
+        <dl class="summary-figs">
+          <div class="sfig">
+            <dt>This semester's average</dt>
+            <dd class="fig"><?= number_format($currentGPA, 2) ?></dd>
+            <dd class="fig-note"><?= count($subjects) ?> <?= count($subjects) === 1 ? 'course' : 'courses' ?> with a grade</dd>
           </div>
-          <?php if ($editSubject): ?>
-            <a href="?sem=<?= $activeSemId ?>" class="cancel-edit">Cancel</a>
-          <?php endif; ?>
-        </div>
-        <div class="rule"></div>
-        <form method="POST">
-          <input type="hidden" name="semester_id" value="<?= $activeSemId ?>">
-          <?php if ($editSubject): ?>
-            <input type="hidden" name="subject_id" value="<?= $editSubject['id'] ?>">
-          <?php endif; ?>
-
-          <div class="form-group">
-            <label>Subject Name</label>
-            <input type="text" name="sub_name" placeholder="e.g. Biology"
-              value="<?= htmlspecialchars($editSubject['name'] ?? '') ?>" required>
+          <div class="sfig">
+            <dt>Credits taken</dt>
+            <dd class="fig"><?= (int)$totalCredits ?></dd>
+            <dd class="fig-note">This semester, including failed courses</dd>
           </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label>Credits</label>
-              <input type="number" name="credits"
-                placeholder="<?= $defaultCredits ?>"
-                min="1" max="10"
-                value="<?= $editSubject['credits'] ?? $defaultCredits ?>" required>
-            </div>
-            <div class="form-group">
-              <?php if ($gradingSystem === 'hu_5'): ?>
-                <label>Grade (1–5)</label>
-                <input type="number" name="grade_pct"
-                  placeholder="e.g. 4" min="1" max="5" step="1"
-                  value="<?= $editSubject['grade_pct'] ?? '' ?>" required>
-              <?php else: ?>
-                <label>Grade %</label>
-                <input type="number" name="grade_pct"
-                  placeholder="85" min="0" max="100" step="0.1"
-                  value="<?= $editSubject['grade_pct'] ?? '' ?>" required>
-              <?php endif; ?>
-            </div>
+          <div class="sfig">
+            <dt>Your goal</dt>
+            <dd class="fig"><?= number_format($targetGPA, 2) ?></dd>
+            <dd><a class="goal-word <?= $goalMet ? 'is-met' : 'is-unreach' ?>" href="#goal-h"><i class="fa-solid <?= $goalMet ? 'fa-circle-check' : 'fa-minus' ?>" aria-hidden="true"></i><?= $goalMet ? 'At or above your goal' : 'Below your goal so far' ?></a></dd>
           </div>
+        </dl>
 
-          <div class="grade-preview" id="gradePreview">
-            <?php if ($editSubject): ?>
-              <span class="grade-pill <?= gradeClass($editSubject['letter_grade']) ?>">
-                <?= $editSubject['letter_grade'] ?>
-              </span>
-              <span class="preview-points"><?= number_format($editSubject['grade_points'],1) ?> pts</span>
-            <?php else: ?>
-              <span class="preview-placeholder">Enter a grade to preview</span>
-            <?php endif; ?>
-          </div>
-
-          <button type="submit" name="<?= $editSubject ? 'edit_subject' : 'add_subject' ?>" class="btn-full">
-            <i class="fa-solid fa-<?= $editSubject ? 'check' : 'plus' ?>"></i>
-            <?= $editSubject ? 'Save Changes' : 'Add Subject' ?>
-          </button>
-        </form>
-      </div>
-
-      <!-- Target GPA -->
-      <div class="card">
-        <div class="card-top">
-          <div class="card-heading"><i class="fa-solid fa-bullseye"></i> Target GPA</div>
-        </div>
-        <div class="rule"></div>
-        <form method="POST">
-          <input type="hidden" name="semester_id" value="<?= $activeSemId ?>">
-          <div class="target-row">
-            <input type="number" name="target_gpa"
-              placeholder="e.g. <?= $gradingSystem === 'hu_5' ? '4.5' : '3.80' ?>"
-              min="0" max="<?= $maxGPA ?>" step="0.01"
-              value="<?= $targetGPA ?>">
-            <button type="submit" name="set_target" class="btn-set">Set</button>
-          </div>
-        </form>
-        <div class="target-result">
-          <div class="target-result-label">You need on finals</div>
-          <?php if (!empty($subjects)): ?>
-            <div class="target-result-value <?= $currentGPA >= $targetGPA ? 'good' : '' ?>">
-              <?= $currentGPA >= $targetGPA
-                ? '✓ Already there!'
-                : neededGrade($targetGPA, $subjects, 15, $gradingSystem).$unit ?>
-            </div>
-            <div class="target-result-sub">across remaining exams (~15cr assumed)</div>
-          <?php else: ?>
-            <div class="target-result-value" style="font-size:1rem;color:rgba(135,206,235,0.4);">
-              Add subjects first
-            </div>
-          <?php endif; ?>
-        </div>
-      </div>
-
-      <!-- Grade Reference -->
-      <div class="card">
-        <div class="card-top">
-          <div class="card-heading"><i class="fa-solid fa-table"></i> Grade Reference</div>
-        </div>
-        <div class="rule"></div>
-        <?php if ($gradingSystem === 'hu_5'): ?>
-        <table class="ref-table">
-          <thead><tr><th>Grade</th><th>Name</th><th>GPA Pts</th></tr></thead>
-          <tbody>
-            <tr><td><span class="grade-pill grade-a">5</span></td><td>Jeles — 
-
-
-lent</td><td>5.0</td></tr>
-            <tr><td><span class="grade-pill grade-b">4</span></td><td>Jó — Good</td><td>4.0</td></tr>
-            <tr><td><span class="grade-pill grade-c">3</span></td><td>Közepes — Average</td><td>3.0</td></tr>
-            <tr><td><span class="grade-pill grade-d">2</span></td><td>Elégséges — Pass ✓</td><td>2.0</td></tr>
-            <tr><td><span class="grade-pill grade-f">1</span></td><td>Elégtelen — Fail ✗</td><td>1.0</td></tr>
-          </tbody>
-        </table>
-        <?php else: ?>
-        <table class="ref-table">
-          <thead><tr><th>Letter</th><th>Range</th><th>GPA Pts</th></tr></thead>
-          <tbody>
-            <tr><td><span class="grade-pill grade-a">A+</span></td><td>97–100%</td><td>4.0</td></tr>
-            <tr><td><span class="grade-pill grade-a">A</span></td><td>93–96%</td><td>4.0</td></tr>
-            <tr><td><span class="grade-pill grade-a">A-</span></td><td>90–92%</td><td>3.7</td></tr>
-            <tr><td><span class="grade-pill grade-b">B+</span></td><td>87–89%</td><td>3.3</td></tr>
-            <tr><td><span class="grade-pill grade-b">B</span></td><td>83–86%</td><td>3.0</td></tr>
-            <tr><td><span class="grade-pill grade-b">B-</span></td><td>80–82%</td><td>2.7</td></tr>
-            <tr><td><span class="grade-pill grade-c">C+</span></td><td>77–79%</td><td>2.3</td></tr>
-            <tr><td><span class="grade-pill grade-c">C</span></td><td>73–76%</td><td>2.0</td></tr>
-            <tr><td><span class="grade-pill grade-c">C-</span></td><td>70–72%</td><td>1.7</td></tr>
-            <tr><td><span class="grade-pill grade-d">D</span></td><td>60–69%</td><td>1.0</td></tr>
-            <tr><td><span class="grade-pill grade-f">F</span></td><td>0–59%</td><td>0.0</td></tr>
-          </tbody>
-        </table>
+        <?php if ($isHu): ?>
+        <!-- Ruler: only "now" and the goal; the possible range comes with PLAN step 6 -->
+        <figure class="ruler" style="--now:<?= $rulerNow ?>; --lo:<?= $rulerNow ?>; --hi:<?= $rulerNow ?>; --goal:<?= $rulerGoal ?>">
+          <figcaption class="sr-only">On the 1 to 5 scale: this semester <?= $rulerNow ?>, goal <?= $rulerGoal ?>.</figcaption>
+          <div class="ruler-track" aria-hidden="true"><span class="ruler-line"></span><span class="ruler-goal"></span><span class="ruler-now"></span></div>
+          <ol class="ruler-ticks" aria-hidden="true">
+            <li><b>1</b><span lang="hu">elégtelen</span></li>
+            <li><b>2</b><span lang="hu">elégséges</span></li>
+            <li><b>3</b><span lang="hu">közepes</span></li>
+            <li><b>4</b><span lang="hu">jó</span></li>
+            <li><b>5</b><span lang="hu">jeles</span></li>
+          </ol>
+          <p class="ruler-key" aria-hidden="true"><span><i class="k-now"></i>This semester</span><span><i class="k-goal"></i>Goal</span></p>
+        </figure>
+        <!-- D-03 is still open: today's calcGPA counts a failed course as 1 -->
+        <p class="summary-foot">
+          <span>Failed courses (1) count in this average for now. <a class="unconfirmed" href="guide.html#rules">Rule not confirmed</a></span>
+          <span>Shown to 2 decimals. <a class="unconfirmed" href="guide.html#rules">Rounding not confirmed</a></span>
+        </p>
         <?php endif; ?>
-      </div>
+      </section>
+      <?php endif; ?>
 
-    </div><!-- end sidebar -->
-  </div><!-- end main-grid -->
-</div><!-- end dashboard -->
+      <!-- Courses -->
+      <section class="section" aria-labelledby="courses-h">
+        <div class="section-h"><h2 id="courses-h">Courses</h2><p><?= empty($subjects) ? 'None yet' : count($subjects) . (count($subjects) === 1 ? ' course' : ' courses') ?></p></div>
+        <div class="card list">
+          <?php if (!empty($subjects)): ?>
+          <ul>
+            <?php foreach ($subjects as $s):
+              $sid    = (int)$s['id'];
+              $failed = isFailed($s, $isHu);
+              $grade  = (int)$s['grade_points'];
+            ?>
+            <?php if ($editSubject && (int)$editSubject['id'] === $sid): ?>
+            <!-- Editing this course (?edit=id): the row opens in place -->
+            <li class="row is-editing" id="subject-form">
+              <div class="row-name"><b>Edit <?= h($s['name']) ?></b></div>
+              <form method="POST" class="row-act" aria-labelledby="courses-h">
+                <input type="hidden" name="semester_id" value="<?= (int)$activeSemId ?>">
+                <input type="hidden" name="subject_id" value="<?= $sid ?>">
+                <div class="add-form">
+                  <div class="field"><label for="edit-sub_name">Course name</label><input class="input" type="text" id="edit-sub_name" name="sub_name" required maxlength="100" value="<?= h($s['name']) ?>"></div>
+                  <div class="field"><label for="edit-credits">Credits</label><input class="input input-num" type="number" id="edit-credits" name="credits" min="1" max="10" step="1" inputmode="numeric" value="<?= (int)$s['credits'] ?>" required></div>
+                  <?= gradeField('edit', $isHu, $isHu ? $grade : $s['grade_pct']) ?>
+                  <div class="edit-actions">
+                    <a class="btn btn-gray" href="?sem=<?= (int)$activeSemId ?>">Cancel</a>
+                    <button type="submit" name="edit_subject" class="btn btn-primary">Save Changes</button>
+                  </div>
+                </div>
+              </form>
+            </li>
+            <?php else: ?>
+            <li class="row">
+              <div class="row-name"><b><?= h($s['name']) ?></b><span><?= (int)$s['credits'] ?> credits</span></div>
+              <div class="row-state">
+                <?php if ($failed): ?>
+                <span class="status status-failed"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i>Failed<span class="retake">Retake needed</span></span>
+                <?php else: ?>
+                <span class="status status-done"><i class="fa-solid fa-circle-check" aria-hidden="true"></i>Completed</span>
+                <?php endif; ?>
+              </div>
+              <div class="row-act">
+                <?php if ($isHu): ?>
+                <span class="grade<?= $failed ? ' is-failed' : '' ?>"><b><?= $grade ?></b><span lang="hu"><?= huWord($grade) ?></span></span>
+                <?php else: ?>
+                <span class="grade<?= $failed ? ' is-failed' : '' ?>"><b><?= h(trim($s['letter_grade'])) ?></b><span><?= number_format((float)$s['grade_pct'], 1) ?>%</span></span>
+                <?php endif; ?>
+              </div>
+              <details class="pop row-more">
+                <summary class="icon-btn" aria-label="More for <?= h($s['name']) ?>"><i class="fa-solid fa-ellipsis" aria-hidden="true"></i></summary>
+                <div class="liquid pop-panel">
+                  <a class="menu-item" href="?sem=<?= (int)$activeSemId ?>&amp;edit=<?= $sid ?>#subject-form"><i class="fa-solid fa-pen" aria-hidden="true"></i>Edit Course</a>
+                  <hr class="menu-sep">
+                  <details class="pop confirm">
+                    <summary class="menu-item is-destructive"><i class="fa-solid fa-trash" aria-hidden="true"></i>Delete Course…</summary>
+                    <div class="confirm-box">
+                      <p>Delete <strong><?= h($s['name']) ?></strong>? Its grade and credits leave your averages. You can't undo this.</p>
+                      <form method="POST" class="confirm-actions">
+                        <input type="hidden" name="subject_id" value="<?= $sid ?>">
+                        <input type="hidden" name="semester_id" value="<?= (int)$activeSemId ?>">
+                        <a class="btn btn-gray btn-sm" href="?sem=<?= (int)$activeSemId ?>" data-close>Cancel</a>
+                        <button type="submit" name="delete_subject" class="btn btn-destructive btn-sm">Delete Course</button>
+                      </form>
+                    </div>
+                  </details>
+                </div>
+              </details>
+            </li>
+            <?php endif; ?>
+            <?php endforeach; ?>
+          </ul>
+          <?php endif; ?>
 
-<footer>
-  <a href="index.html" class="footer-logo">Grade<span>IQ</span> <i class="fa-solid fa-user-graduate"></i></a>
-  <span class="footer-copy">© 2025 GradeIQ. All rights reserved.</span>
-</footer>
+          <?php if (!$editSubject): ?>
+          <div class="add-row" id="add-course">
+            <form method="POST" class="add-form" aria-labelledby="add-h">
+              <h3 class="sr-only" id="add-h">Add a course</h3>
+              <input type="hidden" name="semester_id" value="<?= (int)$activeSemId ?>">
+              <div class="field">
+                <label for="add-sub_name">New course</label>
+                <input class="input" type="text" id="add-sub_name" name="sub_name" required maxlength="100" autocomplete="off" placeholder="Course name">
+              </div>
+              <div class="field">
+                <label for="add-credits">Credits</label>
+                <input class="input input-num" type="number" id="add-credits" name="credits" min="1" max="10" step="1" inputmode="numeric" value="<?= (int)$defaultCredits ?>" required>
+              </div>
+              <?= gradeField('add', $isHu) ?>
+              <button type="submit" name="add_subject" class="btn btn-primary">Add Course</button>
+            </form>
+          </div>
+          <?php endif; ?>
+        </div>
+        <?php if ($isHu): ?>
+        <p class="footnote"><span lang="hu">5 jeles · 4 jó · 3 közepes · 2 elégséges</span> · <span lang="hu">1 elégtelen</span> means failed: no credits, retake needed. Credits are whole numbers from 1 to 10.</p>
+        <?php endif; ?>
+      </section>
+
+      <!-- Goal (saved for this login only until PLAN step 6, F-11) -->
+      <section class="section" aria-labelledby="goal-h">
+        <div class="section-h"><h2 id="goal-h">Goal</h2><p>The average you're aiming for</p></div>
+        <div class="card card-pad goal-grid">
+          <form method="POST" class="goal-form">
+            <input type="hidden" name="semester_id" value="<?= (int)$activeSemId ?>">
+            <div class="field">
+              <label for="target_gpa">Goal average</label>
+              <input class="input input-num" type="number" id="target_gpa" name="target_gpa" min="<?= $isHu ? '1' : '0' ?>" max="<?= $maxGPA ?>" step="0.01" inputmode="decimal" value="<?= $rulerGoal ?>" aria-describedby="target-hint">
+            </div>
+            <button type="submit" name="set_target" class="btn btn-gray">Save Goal</button>
+            <p class="hint" id="target-hint">From <?= $isHu ? '1.00' : '0.00' ?> to <?= number_format($maxGPA, 2) ?>.</p>
+          </form>
+          <?php if (empty($subjects)): ?>
+          <div class="goal-out is-none">
+            <p class="goal-state"><i class="fa-solid fa-bullseye" aria-hidden="true"></i>No grades yet</p>
+            <p class="muted">Add your courses with their grades to compare this semester with your goal.</p>
+          </div>
+          <?php elseif ($goalMet): ?>
+          <div class="goal-out is-met">
+            <p class="goal-state"><i class="fa-solid fa-check" aria-hidden="true"></i>At or above your goal</p>
+            <p>This semester's average is <strong><?= number_format($currentGPA, 2) ?></strong>. Your goal is <strong><?= number_format($targetGPA, 2) ?></strong>.</p>
+          </div>
+          <?php else: ?>
+          <div class="goal-out is-unreach">
+            <p class="goal-state"><i class="fa-solid fa-minus" aria-hidden="true"></i>Below your goal so far</p>
+            <p>This semester's average is <strong><?= number_format($currentGPA, 2) ?></strong>. Your goal is <strong><?= number_format($targetGPA, 2) ?></strong>.</p>
+            <p class="muted">Working out the grades you still need is coming in a later update.</p>
+          </div>
+          <?php endif; ?>
+        </div>
+      </section>
+
+    <?php endif; ?>
+    </main>
+  </div><!-- /main -->
+</div><!-- /shell -->
+
+<!-- Phone tab bar (the sidebar replaces it from 768 px) -->
+<nav class="tabbar liquid is-interactive" aria-label="GradeIQ">
+  <a href="dash.php" aria-current="page"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Dashboard</a>
+  <a href="settings.php"><i class="fa-solid fa-gear" aria-hidden="true"></i>Settings</a>
+  <a href="guide.html"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Help</a>
+</nav>
 
 <script>
-const gradingSystem = '<?= $gradingSystem ?>';
-const pctInput = document.querySelector('input[name="grade_pct"]');
-const preview  = document.getElementById('gradePreview');
-
-if (pctInput && preview) {
-  pctInput.addEventListener('input', function() {
-    const val = parseFloat(this.value);
-    if (isNaN(val) || this.value === '') {
-      preview.innerHTML = '<span class="preview-placeholder">Enter a grade to preview</span>';
-      return;
-    }
-    const { letter, points, cls } = getGrade(val, gradingSystem);
-    preview.innerHTML = `<span class="grade-pill ${cls}">${letter}</span><span class="preview-points">${points.toFixed(1)} pts</span>`;
+  // Back button may show Chrome's saved copy of this page; reload it from the server
+  // so the data is current (F-34 follow-up)
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) location.reload();
   });
-}
-
-function getGrade(val, system) {
-  if (system === 'hu_5') {
-    if (val >= 5) return { letter:'Jeles (5)',    points:5.0, cls:'grade-a' };
-    if (val >= 4) return { letter:'Jó (4)',        points:4.0, cls:'grade-b' };
-    if (val >= 3) return { letter:'Közepes (3)',   points:3.0, cls:'grade-c' };
-    if (val >= 2) return { letter:'Elégséges (2)', points:2.0, cls:'grade-d' };
-    return             { letter:'Elégtelen (1)',  points:1.0, cls:'grade-f' };
-  }
-  const map = [
-    [97,'A+',4.0,'grade-a'],[93,'A',4.0,'grade-a'],[90,'A-',3.7,'grade-a'],
-    [87,'B+',3.3,'grade-b'],[83,'B',3.0,'grade-b'],[80,'B-',2.7,'grade-b'],
-    [77,'C+',2.3,'grade-c'],[73,'C',2.0,'grade-c'],[70,'C-',1.7,'grade-c'],
-    [67,'D+',1.3,'grade-d'],[60,'D',1.0,'grade-d'],[0,'F',0.0,'grade-f'],
-  ];
-  for (const [min, letter, points, cls] of map) {
-    if (val >= min) return { letter, points, cls };
-  }
-  return { letter:'F', points:0.0, cls:'grade-f' };
-}
 </script>
-
 </body>
 </html>

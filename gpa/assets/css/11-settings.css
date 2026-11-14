@@ -1,0 +1,41 @@
+/* =====================================================================
+   11 · SETTINGS — settings.html
+   =====================================================================
+   Grouped sections, like iOS Settings: a heading, then a card holding
+   one form. Fields and buttons are styled in 06-forms.css.
+   ===================================================================== */
+
+.settings {
+  display: grid;
+  gap: var(--s7);              /* 32 px between sections */
+  max-width: 680px;            /* forms read best at this width */
+}
+.settings .card-pad .form-stack { margin-top: 0; }
+
+/* "Member since  [date]" — a label/value row inside the Account card */
+.info {
+  display: flex; justify-content: space-between;   /* label left, value right */
+  gap: 12px;
+  padding-top: var(--s3);
+  border-top: 1px solid var(--separator);
+  font-size: var(--t-sub);
+}
+.info dt { color: var(--label-2); }
+
+/* Appearance: [System | Light | Dark]
+   The segmented control from 06-forms.css, with an icon before each
+   word. It applies instantly and is saved on this device by
+   enhance.js (section 9); it's not part of any form.                  */
+.theme-pick { display: grid; gap: var(--s2); justify-items: start; }
+.theme-pick .seg label {
+  grid-auto-flow: column;      /* icon and word side by side (the control stacks them by default) */
+  gap: 7px;
+  padding-inline: 14px;
+}
+.theme-pick .seg i { font-size: .95em; }
+
+/* "Signed in as [USERNAME]   [Log Out]" — the last card */
+.signout {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+}

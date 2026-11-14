@@ -1,0 +1,72 @@
+/* =====================================================================
+   GradeIQ 1.0 — stylesheet entry point
+   =====================================================================
+   Every page links ONLY this file. It loads the others in the order
+   below, and the order matters: later files may build on earlier ones.
+
+   HOW TO FIND THINGS
+   ------------------
+   Want to change…                         Open…
+   a colour, font size, spacing, radius    01-tokens.css   (every value lives here)
+   page basics, links, focus ring          02-base.css
+   the frosted "Liquid Glass" look         03-glass.css
+   buttons                                 04-buttons.css
+   Final / In progress / Projection tags,
+     Completed / Failed, grade "4 jó"      05-labels.css
+   text fields, the 5-4-3-2-1 control      06-forms.css
+   success / error messages                07-messages.css
+   pop-up menus and delete confirmations   08-menus.css
+   sidebar, toolbar, phone tab bar         09-app-layout.css
+   dashboard (summary, ruler, courses,
+     goal, empty semester, totals)         10-dashboard.css
+   settings page                           11-settings.css
+   landing, guide, about, creator pages    12-public.css
+   login / register page and the flip      13-auth.css
+   page ease-in, pop-ups, reduce motion    14-motion.css
+   high-contrast mode and printing         15-system-modes.css
+   3D glass lettering (logo, headline…)    16-glass-lettering.css
+   the yellow "Design file" bar and notes  99-preview.css  (design only: delete in PHP)
+
+   RULES THIS CODEBASE FOLLOWS
+   ---------------------------
+   1. Each component is styled in ONE file. If you change a button, you
+      only need 04-buttons.css; nothing later overrides it.
+   2. Never type a raw colour or size in a component. Use a token from
+      01-tokens.css (var(--accent), var(--s4)…). Change it there and it
+      changes everywhere, in light AND dark mode.
+   3. Light and dark mode follow <html data-theme="light|dark">, set
+      from Settings → Appearance (System, Light or Dark; System follows
+      the device). Tokens switch on their own. Only rules that need a
+      different *look* in dark mode get a dark block, written as
+        :where(:root[data-theme="dark"]) { .thing { … } }
+      Never use @media (prefers-color-scheme) directly: it would ignore
+      the student's choice. Details: 01-tokens.css, section 3.
+   4. Hover effects live inside @media (hover: hover) and (pointer: fine)
+      so they only run with a real mouse and never "stick" after a tap.
+   5. Every animation is switched off for people who turn on
+      "Reduce motion" (see the bottom of 14-motion.css).
+
+   Breakpoints used everywhere: 640px (large phone), 768px (tablet:
+   sidebar appears), 900px (course rows go side by side), 1024px (desktop).
+
+   Note for production: @import loads these files one after another. That
+   is fine here; if you later want fewer requests, paste them into one
+   file in this same order.
+   ===================================================================== */
+
+@import url("01-tokens.css");
+@import url("02-base.css");
+@import url("03-glass.css");
+@import url("04-buttons.css");
+@import url("05-labels.css");
+@import url("06-forms.css");
+@import url("07-messages.css");
+@import url("08-menus.css");
+@import url("09-app-layout.css");
+@import url("10-dashboard.css");
+@import url("11-settings.css");
+@import url("12-public.css");
+@import url("13-auth.css");
+@import url("14-motion.css");
+@import url("15-system-modes.css");
+@import url("16-glass-lettering.css");

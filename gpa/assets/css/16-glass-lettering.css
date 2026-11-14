@@ -1,0 +1,110 @@
+/* =====================================================================
+   16 · GLASS LETTERING — words that look pressed out of glass (3D)
+   =====================================================================
+   Three things get depth (owner's choice). Their size and colour stay
+   in their own files; this file only adds the 3D:
+     1. .wordmark   the GradeIQ logo on every page        (02-base.css)
+     2. .hero h1    "Know where you stand. Know what…"    (12-public.css)
+     3. .bg-word    the giant GradeIQ on the login page   (13-auth.css)
+
+   How the effect is built (the light comes from above):
+     face      the letter itself: brightest at the top, slightly
+               softer toward the bottom, like a slab of glass
+     top edge  a thin bright line along the top of each letter
+     ledge     a thin dark line along the bottom: the letter's thickness
+     shadow    a soft blur underneath, so the word floats
+
+   The edge colours are the tokens in section 0. Change them to make
+   every embossed word stronger or weaker at once.
+
+   Why two techniques: the big words have a gradient face, made with
+   transparent text and a background clipped to the letters. A normal
+   text-shadow would paint OVER that face, so big words get their edges
+   from filter: drop-shadow(), which works on the finished letters.
+   The logo has plain coloured letters, so text-shadow works there.
+
+   Accessibility: every face colour stays between the main text colour
+   (--label) and the secondary grey (--label-2), so nothing is fainter
+   than the grey second line of the headline already was, and that
+   passes. "Increase contrast" and Windows High Contrast switch it all
+   off (section 5).
+   ===================================================================== */
+
+/* ── 0. TOKENS ────────────────────────────────────────────────────── */
+:root {
+  --emboss-hi:   rgb(255 255 255 / .95);         /* top edge: white light */
+  --emboss-lo:   rgb(var(--navy-rgb) / .30);     /* ledge: deep navy */
+  --emboss-drop: rgb(var(--navy-rgb) / .16);     /* soft shadow */
+}
+:root[data-theme="dark"] {                      /* dark mode (how it's switched on: 01-tokens.css, section 3) */
+  --emboss-hi:   rgb(255 255 255 / .40);         /* gentler light on a dark page */
+  --emboss-lo:   var(--midnight-500);            /* a slate-blue side face: black would vanish into the dark page */
+  --emboss-drop: rgb(0 0 0 / .50);
+}
+
+/* ── 1. THE LOGO ──────────────────────────────────────────────────────
+   Small, so fixed 1 px edges (em would be too thin to see).
+   The "IQ" span inherits the same shadows.                            */
+.wordmark {
+  text-shadow:
+    0 -1px 0   var(--emboss-hi),     /* top edge */
+    0  1px 0   var(--emboss-lo),     /* ledge */
+    0  2px 6px var(--emboss-drop);   /* soft shadow */
+}
+
+/* ── 2. BIG WORDS: THE EDGES ──────────────────────────────────────────
+   The three layers, in em so they grow with the text: at 76 px the
+   ledge is about 2 px deep, at 300 px about 9 px.
+   drop-shadow(x y blur colour); a negative y goes up.
+   To give one word a different ledge colour, set --emboss-lo on it
+   (the blue "IQ" does this in section 4).                            */
+.hero h1,
+.bg-word span {
+  filter:
+    drop-shadow(0 -.012em 0     var(--emboss-hi))      /* top edge */
+    drop-shadow(0  .03em  0     var(--emboss-lo))      /* ledge */
+    drop-shadow(0  .1em   .14em var(--emboss-drop));   /* soft shadow */
+}
+
+/* ── 3. THE HOME HEADLINE ─────────────────────────────────────────────
+   <h1>Know where you stand. <span>Know what you need.</span></h1>
+   Both sentences get a glass face. The gradient repeats once per line
+   (background-size height = 1.02em = the line-height), so a headline
+   that wraps onto three lines still has each line lit from its top.  */
+.hero h1,
+.hero h1 span {
+  color: transparent;                            /* hide the flat colour… */
+  -webkit-background-clip: text;
+  background-clip: text;                         /* …and show the gradient through the letters instead */
+  background-size: 100% 1.02em;                  /* one gradient per line */
+}
+.hero h1 {
+  background-image: linear-gradient(             /* first sentence: full text colour, a touch softer at the bottom */
+    var(--label) 40%,
+    color-mix(in oklab, var(--label) 72%, var(--label-2)));
+}
+.hero h1 span {
+  display: block;                                /* second sentence on its own line (it already was on wide screens) */
+  background-image: linear-gradient(             /* second sentence: the grey, lit brighter at the top */
+    color-mix(in oklab, var(--label-2) 55%, var(--label)),
+    var(--label-2) 75%);
+}
+
+/* ── 4. THE GIANT GRADEIQ ON THE LOGIN PAGE ───────────────────────────
+   Its faces are already gradients (13-auth.css) and its edges come
+   from section 2. Only "IQ" changes: a deep cobalt ledge, so it looks
+   like blue glass rather than blue paint on grey.                     */
+.bg-word span:last-child { --emboss-lo: var(--cobalt-800); }
+
+/* ── 5. SWITCHED OFF FOR ACCESSIBILITY SETTINGS ───────────────────────
+   "Increase contrast": flat, solid letters in the full text colour.
+   Windows High Contrast: the system picks the colours, so remove our
+   gradient faces (otherwise the letters could become invisible).      */
+@media (prefers-contrast: more), (forced-colors: active) {
+  .wordmark { text-shadow: none; }
+  .hero h1, .bg-word span { filter: none; }
+  .hero h1, .hero h1 span { background: none; color: var(--label); }
+}
+@media (forced-colors: active) {
+  .hero h1, .hero h1 span { color: CanvasText; }
+}

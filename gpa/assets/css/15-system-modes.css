@@ -1,0 +1,25 @@
+/* =====================================================================
+   15 · SYSTEM MODES — Windows High Contrast, and printing
+   =====================================================================
+   (Dark mode, Increase contrast, Reduce transparency and Reduce motion
+   are handled next to the things they change, in the other files.)
+   ===================================================================== */
+
+/* Windows High Contrast: the system replaces all colours, so give
+   panels and controls real outlines and keep the meaning of shapes. */
+@media (forced-colors: active) {
+  .card, .msg, .tag, .seg label, .choice-card, .auth-card, .trio li, .scale-list, .pop-panel {
+    border: 1px solid CanvasText;                 /* "CanvasText" = the system's text colour */
+  }
+  .tag-progress { border-style: dashed; }         /* "In progress" stays dashed */
+  .seg input:checked + label { outline: 3px solid Highlight; }   /* the chosen grade */
+  .ruler-range { border: 2px solid Highlight; }   /* the possible range on the ruler */
+  .ruler-now   { background: CanvasText; }        /* the "now" dot */
+}
+
+/* Printing: keep the numbers and labels, drop navigation and controls */
+@media print {
+  .sidebar, .toolbar, .tabbar, .site-nav, .preview, .dnote,
+  .row-act, .row-more, .add-row, .goal-form { display: none !important; }
+  .shell { display: block; }
+}

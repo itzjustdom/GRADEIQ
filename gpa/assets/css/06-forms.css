@@ -1,0 +1,153 @@
+/* =====================================================================
+   06 · FORMS — fields, the 5-4-3-2-1 grade control, radio rows
+   =====================================================================
+   Typical field:
+     <div class="field">
+       <label for="x">Credits</label>
+       <input class="input" id="x" …>
+       <p class="hint">Whole number from 1 to 10.</p>          (optional)
+       <p class="field-error">…</p>                             (only when invalid)
+     </div>
+   Stack fields with <form class="form-stack">; put two side by side
+   with <div class="form-row">. Put buttons in <div class="actions">.
+
+   Contents
+     1. Layout: .form-stack, .form-row, .field, .actions
+     2. Text: labels, .hint, .field-error
+     3. .input (text, email, password, number)
+     4. .seg — segmented control (the 5-4-3-2-1 grade picker)
+     5. .radio-row — a radio button with a title and description
+   ===================================================================== */
+
+/* ── 1. LAYOUT ────────────────────────────────────────────────────── */
+.form-stack { display: grid; gap: var(--s4); }   /* fields one under another, 16 px apart */
+
+.form-row { display: grid; gap: var(--s4); }     /* phones: stacked */
+@media (min-width: 640px) {
+  .form-row { grid-template-columns: 1fr 1fr; }  /* wider screens: two fields side by side */
+}
+
+.field {
+  display: grid;
+  gap: 6px;                    /* label → input → hint spacing */
+  align-content: start;
+  min-width: 0;                /* lets long content shrink instead of overflowing */
+}
+
+.actions {                     /* a row of buttons at the end of a form */
+  display: flex; flex-wrap: wrap; align-items: center;
+  justify-content: flex-end;   /* buttons sit on the right */
+  gap: 10px;
+  margin-top: var(--s5);
+}
+.form-stack > .actions { margin-top: 0; }   /* inside a .form-stack the stack's own gap already spaces it */
+
+/* ── 2. TEXT ──────────────────────────────────────────────────────── */
+.field > label,
+.field-label { font-size: var(--t-sub); font-weight: 600; }   /* 14 px semibold label above a field */
+
+.hint {                        /* helper text under (or beside) a field */
+  font-size: var(--t-foot);
+  letter-spacing: 0;
+  color: var(--label-2);
+}
+
+.field-error {                 /* the message next to an invalid field */
+  display: flex; align-items: flex-start;
+  gap: 6px;                    /* icon ↔ text */
+  font-size: var(--t-foot); font-weight: 500;
+  letter-spacing: 0;
+  color: var(--bad);
+}
+.field-error i { margin-top: 3px; }   /* nudge the icon to line up with the first line of text */
+
+/* ── 3. TEXT INPUTS ───────────────────────────────────────────────── */
+.input {
+  width: 100%;
+  min-height: 44px;                              /* comfortable touch height */
+  padding: 10px 12px;
+  background: var(--surface);
+  color: var(--label);
+  border: 1px solid var(--control-border);       /* visible outline (needs 3 : 1 contrast) */
+  border-radius: 10px;
+  font-size: var(--t-body);                      /* 16 px: also stops iPhones zooming in on focus */
+  transition: background-color .18s var(--ease), border-color .18s var(--ease), box-shadow .22s var(--ease);
+}
+.input::placeholder { color: var(--label-2); opacity: .8; }   /* placeholder text is lighter than real text */
+.input:focus-visible {
+  outline: none;                                              /* replaced by the blue glow below */
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-tint), 0 0 0 1px var(--accent);   /* soft cobalt halo while typing */
+}
+.input[aria-invalid="true"] { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }   /* rose outline when invalid */
+.input-num {                                                  /* short number fields (credits, average) */
+  max-width: 8rem;
+  font-variant-numeric: tabular-nums; font-feature-settings: var(--nums);
+}
+@media (hover: hover) and (pointer: fine) {
+  .input:hover:not(:focus) { border-color: var(--label-2); }  /* outline darkens under the mouse */
+}
+
+/* ── 4. SEGMENTED CONTROL (.seg) ──────────────────────────────────────
+   A row of radio buttons drawn as one control: [5][4][3][2][1].
+   Because they are real radio inputs, the form works without
+   JavaScript. Markup per option:
+     <input type="radio" id="g5" name="grade_pct" value="5">
+     <label for="g5">5</label>                                          */
+.seg {
+  display: inline-grid;
+  grid-auto-flow: column;                        /* options side by side */
+  grid-auto-columns: minmax(40px, max-content);  /* each at least 40 px wide */
+  justify-self: start;                           /* don't stretch to fill a grid cell */
+  gap: 2px;
+  padding: 2px;                                  /* thin track around the options */
+  border-radius: 9px;
+  background: var(--fill);                       /* the grey track */
+  vertical-align: middle;
+}
+.seg input {                                     /* the real radio is invisible; the label is what you see and click */
+  position: absolute;
+  width: 1px; height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.seg label {
+  display: grid; place-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: var(--t-sub); font-weight: 600;
+  font-variant-numeric: tabular-nums; font-feature-settings: var(--nums);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .18s var(--ease), box-shadow .18s var(--ease), transform .18s var(--ease);
+}
+.seg label:hover  { background: rgb(var(--neutral-rgb) / .2); }   /* grey highlight under the mouse */
+.seg label:active { transform: scale(.96); }
+.seg input:checked + label {                                       /* the chosen option: a raised white tile */
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgb(var(--navy-rgb) / .16), 0 0 0 .5px rgb(10 14 26 / .08);
+}
+.seg input:checked + label:hover { background: var(--surface); }   /* the chosen tile doesn't change on hover */
+.seg input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 1px; }   /* keyboard focus ring */
+.seg input[value="1"]:checked + label { color: var(--bad); }      /* choosing 1 (failed) turns its digit rose */
+.seg .is-wide { padding-inline: 12px; }                            /* the wider "Not Yet" option */
+:where(:root[data-theme="dark"]) {
+  .seg input:checked + label       { background: var(--midnight-500); box-shadow: inset 0 1px 0 rgb(185 200 255 / .12); }
+  .seg input:checked + label:hover { background: var(--midnight-400); }
+}
+
+/* ── 5. RADIO ROW (Settings → Grading Scale) ──────────────────────── */
+.radio-row {
+  display: flex; align-items: flex-start;
+  gap: 12px;                                     /* radio ↔ text */
+  padding: 2px 0;
+}
+.radio-row input {
+  flex: none;
+  width: 20px; height: 20px;
+  margin: 2px 0 0;                               /* lines the circle up with the title */
+  accent-color: var(--accent-fill);              /* the browser's radio drawn in cobalt */
+}
+.radio-row b     { display: block; }             /* title on its own line */
+.radio-row .hint { display: block; margin-top: 2px; }   /* description under the title */

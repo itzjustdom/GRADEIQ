@@ -1,0 +1,87 @@
+/* =====================================================================
+   05 · LABELS — small pieces of status text
+   =====================================================================
+   1. Number tags     <span class="tag tag-final">Final</span>
+                      .tag-final       solid      — settled by entered grades
+                      .tag-progress    dashed     — can still change
+                      .tag-projection  iris, "≈"  — what could happen
+                      .tag-optional    grey       — an optional part (D-06, D-03)
+   2. "Rule not confirmed" link   <a class="unconfirmed">
+   3. Course status   <span class="status status-done">…Completed</span>
+                      .status-done / .status-progress / .status-failed
+                      .retake — the "Retake needed" line under Failed
+   4. A grade         <span class="grade"><b>4</b><span lang="hu">jó</span></span>
+                      add .is-failed for a 1
+
+   Every status is TEXT plus an icon or shape, never colour alone
+   (people who can't tell colours apart still get the meaning).
+   ===================================================================== */
+
+/* ── 1. NUMBER TAGS ───────────────────────────────────────────────── */
+.tag {
+  display: inline-flex; align-items: center;
+  gap: 4px;                          /* space between a symbol (≈) and the word */
+  flex: none;                        /* never squashed by neighbours */
+  min-height: 20px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-size: var(--t-caption);       /* 12 px */
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0;                 /* small text reads better without tightening */
+  white-space: nowrap;
+  vertical-align: middle;            /* sits centred next to text */
+}
+.tag-final      { background: var(--final-bg); color: var(--final-fg); }                                   /* solid */
+.tag-progress   { background: var(--progress-tint); color: var(--progress); border: 1px dashed var(--progress); } /* dashed = still open */
+.tag-projection { background: var(--projection-tint); color: var(--projection); }
+.tag-projection::before { content: "≈"; font-weight: 700; }       /* "about": a projection, not a fact */
+.tag-optional   { background: var(--fill); color: var(--label-2); }
+
+/* ── 2. "RULE NOT CONFIRMED" ──────────────────────────────────────── */
+.unconfirmed {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: var(--t-caption);
+  letter-spacing: 0;
+  color: var(--label-2);                    /* quiet: it's a footnote, not a warning */
+  text-decoration: underline dotted;        /* dotted underline = "there's an explanation here" */
+  text-underline-offset: 3px;
+}
+.unconfirmed:hover { color: var(--label); }
+@media (hover: hover) and (pointer: fine) {
+  .unconfirmed:hover { text-decoration-style: solid; }
+}
+
+/* ── 3. COURSE STATUS ─────────────────────────────────────────────── */
+.status {
+  display: inline-flex; flex-wrap: wrap; align-items: center;
+  gap: 2px 5px;                             /* 2 px between lines, 5 px between icon and word */
+  font-size: var(--t-sub);
+  font-weight: 500;
+}
+.status i        { font-size: .8em; }       /* the icon slightly smaller than the word */
+.status-done     { color: var(--good); }    /* lime family */
+.status-progress { color: var(--progress); }/* solar (amber) */
+.status-failed   { color: var(--bad); }     /* rose */
+.retake {
+  flex-basis: 100%;                         /* always on its own line under "Failed" */
+  font-size: var(--t-foot);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--bad);
+}
+
+/* ── 4. A GRADE: digit + Hungarian word ───────────────────────────── */
+.grade {
+  display: inline-flex; align-items: baseline;   /* digit and word share a baseline */
+  gap: 6px;
+  white-space: nowrap;
+}
+.grade b {
+  font-size: var(--t-title3);                    /* 20 px digit */
+  font-weight: 600;
+  letter-spacing: -.021em;
+  font-variant-numeric: tabular-nums; font-feature-settings: var(--nums);
+}
+.grade span { font-size: var(--t-sub); color: var(--label-2); white-space: nowrap; }  /* the word (jó, jeles…) */
+.grade.is-failed b { color: var(--bad); }        /* a 1 is rose, never styled like a top grade */

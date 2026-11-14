@@ -1,0 +1,245 @@
+/* =====================================================================
+   01 · TOKENS — every colour, size and timing value in one place
+   =====================================================================
+   A "token" is a named value, e.g. --accent. Components never use raw
+   colours; they use these names. Change a token here and every page
+   updates, in light and dark mode.
+
+   Contents
+     1. Palette (raw colour scales)       — the brand's paint box
+     2. Semantic colours, LIGHT mode      — what each colour is FOR
+     3. Semantic colours, DARK mode       — same names, dark values
+     4. Glass material values             — see 03-glass.css
+     5. Type, spacing, shape, motion
+     6. Increase-contrast overrides
+   ===================================================================== */
+
+:root {
+  color-scheme: light;        /* light scrollbars and form controls (dark mode switches this: section 3) */
+
+  /* ── 1. PALETTE ─────────────────────────────────────────────────────
+     Three brand families, each a full scale from very light (50) to
+     very dark (950). Use the numbered shade that fits, not just the
+     "main" one.
+       Midnight  blue-black neutrals: backgrounds, text, borders
+       Cobalt    electric blue: everything you can click
+       Lime      acid lime: "you" and good news (now-marker, Completed,
+                 goal met, focus ring in dark mode). Never on the logo.
+     Supporting colours are derived from those three:
+       Iris   violet, 35° round from cobalt → "Projection"
+       Solar  cobalt's opposite (amber)    → "In progress"
+       Rose   a cool red that suits cobalt  → "Failed"
+
+     How the scales were made (OKLCH, the colour model that matches
+     what the eye sees: L = lightness, C = colourfulness, h = hue):
+       • each family keeps ONE hue from light to dark
+         (midnight and cobalt ≈ 270°, lime 124°, iris 305°)
+       • lightness falls in even steps, so "one shade darker" always
+         means the same amount
+       • colours that mean different things differ in LIGHTNESS too,
+         not only in hue, so they stay apart for colour-blind people.
+         Checked with simulations of all three common types:
+           Projection vs links       iris vs cobalt
+           Completed vs In progress  lime vs solar
+           Completed vs Failed       lime vs rose                      */
+  --midnight-950: #05070d;  --midnight-900: #0a0e1a;  --midnight-850: #0e1322;  --midnight-800: #141a2e;
+  --midnight-700: #1d2540;  --midnight-600: #2a3352;  --midnight-500: #444e6e;  --midnight-400: #5a6382;
+  --midnight-300: #9aa3bf;  --midnight-200: #c9cede;  --midnight-100: #e6e9f2;  --midnight-50:  #f3f5fa;
+
+  --cobalt-950: #081445;  --cobalt-900: #0d2170;  --cobalt-800: #102a9a;  --cobalt-700: #1334c4;
+  --cobalt-600: #1a44f0;  --cobalt-500: #2f5bff;  --cobalt-400: #5c7dff;  --cobalt-300: #8da6ff;
+  --cobalt-200: #b9c8ff;  --cobalt-100: #dce4ff;  --cobalt-50:  #eef2ff;
+
+  /* Lime: 400 is the brand colour. Lightness steps about 0.10 below it
+     (it's already very light, so the shades above it are closer). */
+  --lime-950: #2d3c02;  --lime-900: #415603;  --lime-800: #5a7603;  --lime-700: #759808;  --lime-600: #91bb10;
+  --lime-500: #adde14;  --lime-400: #c6ff00;  --lime-300: #d8ff8c;  --lime-200: #e8ffc1;  --lime-100: #f5ffe5;
+
+  /* Iris: violet (hue 305°), far enough from cobalt that a projection
+     never looks like a link. */
+  --iris-700: #6e02ae;   --iris-500: #9d47fa;   --iris-300: #c797fd;   --iris-200: #dec3ff;
+  --solar-800: #8a5300;  --solar-400: #ffc233;  --solar-300: #ffd46b;
+  --rose-700: #c0123c;   --rose-400: #ff6b81;   --rose-300: #ff8fa0;
+
+  /* The same colours as bare R G B numbers, for see-through tints.
+     Use like this: rgb(var(--cobalt-rgb) / .15)  →  cobalt at 15 % */
+  --neutral-rgb: 68 78 110;    /* midnight-500 */
+  --cobalt-rgb:  47 91 255;    /* cobalt-500 */
+  --lime-rgb:    198 255 0;    /* lime-400 */
+  --iris-rgb:    157 71 250;   /* iris-500 */
+  --solar-rgb:   255 194 51;   /* solar-400 */
+  --rose-rgb:    255 107 129;  /* rose-400 */
+  --navy-rgb:    13 33 112;    /* cobalt-900, used to tint shadows blue instead of grey */
+
+  /* ── 2. SEMANTIC COLOURS — LIGHT MODE ───────────────────────────────
+     These say what a colour is FOR. Components only use these.
+     The ratio in each comment is the measured text contrast against
+     white (WCAG asks for at least 4.5 : 1 for normal text).           */
+  --bg:         var(--midnight-50);    /* page background */
+  --surface:    #ffffff;               /* cards and other solid panels */
+  --surface-2:  #eef1f8;               /* a slightly sunken panel inside a card */
+  --fill:       rgb(var(--neutral-rgb) / .10);  /* grey fill: grey buttons, tracks, chips */
+  --label:      var(--midnight-900);   /* main text — 19 : 1 */
+  --label-2:    var(--midnight-400);   /* secondary text — 5.9 : 1 */
+  --separator:  rgb(10 14 26 / .10);   /* thin divider lines */
+  --control-border: #7d86a3;           /* text-field outline — 3.6 : 1 (fields need 3 : 1) */
+
+  --accent:            var(--cobalt-600);  /* links — 6.7 : 1 */
+  --accent-strong:     var(--cobalt-700);  /* blue text on a grey button */
+  --accent-fill:       var(--cobalt-500);  /* filled blue buttons (white text on it: 5.2 : 1) */
+  --accent-fill-hover: var(--cobalt-600);  /* the same button under the mouse */
+  --accent-tint:       rgb(var(--cobalt-rgb) / .10);  /* pale blue highlight */
+
+  --progress:        var(--solar-800);             /* "In progress" text — 6.3 : 1 */
+  --progress-tint:   rgb(var(--solar-rgb) / .18);  /* its pale background */
+  --projection:      var(--iris-700);              /* "Projection" text — 9.2 : 1 (8.1 on its tint) */
+  --projection-tint: rgb(var(--iris-rgb) / .10);
+  --good:            var(--lime-950);              /* "Completed", "Goal met" — 11.9 : 1. Bright lime can't be read on white,
+                                                      and this deep shade is much darker than "In progress" amber and
+                                                      "Failed" red, so colour-blind people can still tell them apart */
+  --good-tint:       rgb(var(--lime-rgb) / .28);
+  --bad:             var(--rose-700);              /* "Failed", errors, delete — 6.2 : 1 */
+  --bad-tint:        rgb(var(--rose-rgb) / .12);
+
+  --signal:          var(--lime-400);     /* the "now" dot on the 1–5 ruler */
+  --signal-ring:     var(--midnight-900); /* outline around that dot so it shows on white */
+  --wordmark-accent: var(--cobalt-600);   /* the "IQ" in the logo — always blue */
+  --final-bg:        var(--midnight-900); /* "Final" tag background */
+  --final-fg:        #ffffff;             /* "Final" tag text */
+
+  --shadow:     0 1px 2px rgb(10 14 26 / .05), 0 6px 20px rgb(var(--navy-rgb) / .07);   /* resting cards */
+  --shadow-pop: 0 16px 44px rgb(var(--navy-rgb) / .18), 0 0 0 .5px rgb(10 14 26 / .08); /* things that float */
+  --focus:      var(--cobalt-600);        /* keyboard focus ring */
+
+  /* ── 4. GLASS MATERIAL (used by 03-glass.css) ───────────────────────  */
+  --glass:          rgb(246 248 255 / .42);   /* see-through fill of glass panels */
+  --glass-thick:    rgb(243 245 250 / .76);   /* more solid glass, for the big sidebar */
+  --glass-rim-hi:   rgb(255 255 255 / .55);   /* the light that catches the top-left edge */
+  --glass-rim-lo:   rgb(255 255 255 / .12);   /* a faint catch at the bottom-right */
+  --glass-shade:    0 24px 60px -18px rgb(var(--navy-rgb) / .30), 0 2px 8px rgb(var(--navy-rgb) / .08); /* soft shadow under glass */
+  --glass-blur:     blur(28px) saturate(1.7) brightness(1.04);  /* how strongly glass blurs what's behind it */
+  --field-on-glass: rgb(255 255 255 / .72);   /* text fields sitting on glass */
+
+  /* ── 5. TYPE, SPACING, SHAPE, MOTION ────────────────────────────────
+     Fonts (both loaded from Google Fonts in each page's <head>):
+       Inter        everything you read and use (closest open match to
+                    Apple's San Francisco; covers ő and ű; same-width digits)
+       Hubot Sans   the GradeIQ logo only. Its capital I has serifs, so
+                    "GradeIQ" can't be read as "GradelQ"; it's wide and
+                    heavy, so the logo looks like a logo, not like text.
+                    Free (SIL Open Font License), by GitHub.             */
+  --font:         "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
+  --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Roboto, sans-serif;
+  --font-logo:    "Hubot Sans", var(--font-display);   /* falls back to Inter if Hubot Sans can't load */
+  --logo-width:   112%;   /* Hubot Sans is adjustable from 100 % (normal) to 125 % (extra wide) */
+  --nums: "tnum" 1, "ss01" 1;  /* number style: same-width digits (tnum) with open 6/9 shapes (ss01) */
+
+  /* Type scale. rem = multiples of 16 px. */
+  --t-caption: .75rem;     /* 12 px  tiny labels */
+  --t-foot:    .8125rem;   /* 13 px  footnotes, hints */
+  --t-sub:     .875rem;    /* 14 px  secondary text */
+  --t-body:    1rem;       /* 16 px  normal text */
+  --t-head:    1.0625rem;  /* 17 px  emphasised text, buttons */
+  --t-title3:  1.25rem;    /* 20 px  section titles */
+  --t-title2:  1.375rem;   /* 22 px */
+  --t-title1:  1.75rem;    /* 28 px */
+  --t-large:   2.125rem;   /* 34 px  page titles */
+  --t-figure:  clamp(2.25rem, 7vw, 3rem);  /* the big averages: 36–48 px depending on screen width */
+
+  /* Spacing scale: use these for every margin, padding and gap */
+  --s1: 4px;  --s2: 8px;  --s3: 12px;  --s4: 16px;  --s5: 20px;
+  --s6: 24px; --s7: 32px; --s8: 48px;  --s9: 72px;
+  --gutter: 16px;     /* space between the page content and the screen edge (grows on bigger screens, below) */
+
+  /* Corner roundness */
+  --r-ctl:  8px;      /* small controls */
+  --r-card: 14px;     /* cards */
+  --r-pill: 999px;    /* fully rounded ends (pills, capsules) */
+
+  --sb-w:      264px; /* sidebar width (tablet and up) */
+  --tabbar-h:  58px;  /* phone tab bar height, used to keep content clear of it */
+
+  --ease:     cubic-bezier(.2, 0, 0, 1);    /* default easing for small UI changes */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);  /* long, soft landing: entrances, the nav, fades */
+}
+
+/* Bigger screens get more breathing room at the edges */
+@media (min-width: 768px) {
+  :root { --gutter: 32px; }
+}
+
+/* ── 3. SEMANTIC COLOURS — DARK MODE ──────────────────────────────────
+   Same names as above, dark values. Contrast is measured against the
+   dark card colour (midnight-800).
+
+   HOW DARK MODE IS SWITCHED ON
+   A small script at the top of every page sets <html data-theme="…">
+   to "light" or "dark" before anything is drawn:
+     • the student's choice in Settings → Appearance, or
+     • for "System" (the default), the device's own setting, kept in
+       sync live by enhance.js (section 9).
+   Every dark rule in every CSS file hangs off that one attribute:
+     here       :root[data-theme="dark"] { …tokens… }
+     elsewhere  :where(:root[data-theme="dark"]) { .thing { … } }
+   :where() adds no weight, so a dark rule overrides its light version
+   exactly as a media query would, and nothing else changes.          */
+:root[data-theme="dark"] {
+    color-scheme: dark;                  /* dark scrollbars and form controls */
+    --bg:         var(--midnight-950);
+    --surface:    var(--midnight-800);
+    --surface-2:  var(--midnight-700);
+    --fill:       rgb(var(--neutral-rgb) / .32);
+    --label:      #eef1f8;               /* 15.6 : 1 */
+    --label-2:    var(--midnight-300);   /* 6.9 : 1 */
+    --separator:  rgb(var(--neutral-rgb) / .5);
+    --control-border: #6b7594;           /* 3.8 : 1 */
+
+    --accent:            var(--cobalt-300);  /* 7.5 : 1 */
+    --accent-strong:     var(--cobalt-200);
+    --accent-fill:       var(--cobalt-500);
+    --accent-fill-hover: var(--cobalt-600);
+    --accent-tint:       rgb(var(--cobalt-rgb) / .20);
+
+    --progress:        var(--solar-400);   /* 10.7 : 1 */
+    --progress-tint:   rgb(var(--solar-rgb) / .12);
+    --projection:      var(--iris-200);    /* 11 : 1. Paler than the cobalt-300 links, so the two differ in lightness too */
+    --projection-tint: rgb(199 151 253 / .14);   /* iris-300 at 14 % */
+    --good:            var(--lime-300);    /* 15.3 : 1 */
+    --good-tint:       rgb(var(--lime-rgb) / .12);
+    --bad:             var(--rose-400);    /* 6.3 : 1 */
+    --bad-tint:        rgb(var(--rose-rgb) / .14);
+
+    --signal:          var(--lime-400);
+    --signal-ring:     var(--midnight-800);
+    --wordmark-accent: var(--cobalt-500);  /* electric cobalt; bold 19 px text needs only 3 : 1, it has 3.9 : 1 */
+    --final-bg:        #eef1f8;
+    --final-fg:        var(--midnight-900);
+
+    --shadow:     0 0 0 1px rgb(141 166 255 / .07), 0 10px 30px rgb(2 4 12 / .35);
+    --shadow-pop: 0 16px 44px rgb(2 4 12 / .6), 0 0 0 .5px rgb(141 166 255 / .18);
+    --focus:      var(--lime-400);         /* acid-lime focus ring on midnight: 14.6 : 1 */
+
+    --glass:          rgb(20 26 46 / .42);
+    --glass-thick:    rgb(14 19 34 / .74);
+    --glass-rim-hi:   rgb(185 200 255 / .22);
+    --glass-rim-lo:   rgb(185 200 255 / .05);
+    --glass-shade:    0 24px 60px -18px rgb(2 4 12 / .8), 0 2px 8px rgb(2 4 12 / .35);
+    --glass-blur:     blur(28px) saturate(1.6) brightness(.95);
+    --field-on-glass: rgb(5 7 13 / .35);
+}
+
+/* ── 6. INCREASE CONTRAST (a device accessibility setting) ─────────── */
+@media (prefers-contrast: more) {
+  :root {
+    --label-2: var(--midnight-600);          /* darker secondary text */
+    --separator: rgb(10 14 26 / .35);        /* stronger dividers */
+    --control-border: var(--midnight-500);   /* stronger field outlines */
+  }
+}
+@media (prefers-contrast: more) {
+  :root[data-theme="dark"] {
+    --label-2: var(--midnight-200);
+    --separator: rgb(201 206 222 / .45);
+    --control-border: var(--midnight-200);
+  }
+}
