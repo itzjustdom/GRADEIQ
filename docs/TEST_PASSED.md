@@ -144,5 +144,12 @@ Checks run after fixes; full details in `docs/FIXED_RECORDED.md`. `login.html` b
 | P-95 | F-21, F-34 #10 | Delete semester 45 (pop-up bypassed, same request) | A remaining semester is shown with its own subjects | ✅ Plain `dash.php`, "Subjects — Semester 1", its own subjects; Add form points at semester 36 | qa_user_24 |
 | P-96 | F-08 | After deleting semester 45, open subject 84's edit link | No edit form; subject gone | ✅ No edit form | qa_user_24; subject 84 |
 | P-97 | F-34 #10 | Add a subject straight after deleting a semester | Saved into a valid semester | ✅ "RETEST-AFTER-DELETE" saved in semester 36 | qa_user_24; subject 86 |
+| P-98 | F-11 | Open the dashboard with no goal saved (2026-11-15) | No invented goal | ✅ "—", "Set a goal", "No goal yet", empty input with placeholder, no ruler goal marker | qa_user_25; semester 46 |
+| P-99 | F-11 | Save goal 4.50 | Saved and shown | ✅ Summary, ruler and goal box show 4.50 | qa_user_25; semester 46 |
+| P-100 | F-11 | Log out, log in | Goal kept | ✅ Still 4.50 | qa_user_25 |
+| P-101 | F-11 | Change goal to 4.20 | Same goal updated | ✅ 4.20 | qa_user_25; semester 46 |
+| P-102 | F-11 | Send goals 6 and 0.5 | Not saved | ✅ Still 4.20 | qa_user_25 |
+| P-103 | F-11 | Send a goal for semester 11 (qa_user_07's) | Refused | ✅ Own goal unchanged; database not inspected | qa_user_25; semester 11 |
+| P-104 | F-11, F-08 | Create semester 49, set goal 3.33, delete it | Deleted with its goal, no error | ✅ No foreign-key error; semester gone | qa_user_25; semester 49 |
 
 **Total: 97 confirmed passes** (P-01 – P-97).

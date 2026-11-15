@@ -10,7 +10,7 @@ Created 2026-11-15. **Target: 30 November 2026** (D-05). **All 1.0 decisions are
 
 | List | Done | To do |
 |---|---|---|
-| Grade Engine (GE) | 3 | 15 |
+| Grade Engine (GE) | 5 | 15 (GE-12 part done) |
 | Thesis-ready (TR) | 7 | 10 |
 
 ---
@@ -34,7 +34,7 @@ Everything GRADEIQ calculates or decides about grades, credits and averages: the
 | GE-09 | A changed grade replaces the old one (latest result counts), labelled "check your TVSZ" | ⬜ (works; label missing) | Step 4 |
 | GE-10 | Totals-only semesters: credits earned, Neptun's weighted average, pass/fail credits, and **credits failed (optional)** | 🟡 D-01 + owner, 15 Nov | Steps 2, 5 |
 | GE-11 | Possible range: highest possible and lowest if everything is passed | ⬜ | Step 6 |
-| GE-12 | Goal saved in the database (fixes F-11); "what's needed" from real remaining credits (fixes U-02); goal states none / reachable / not reachable / met / missed | ⬜ | Step 6 |
+| GE-12 | ~~Goal saved in the database (fixes F-11)~~ ✅ done 15 Nov (GE-D5). Still to do: "what's needed" from real remaining credits (fixes U-02); goal states reachable / not reachable / met / missed (state "none" done) | 🟡 Part done | Step 6 |
 | ~~GE-13~~ | *Not in 1.0: D-06 is "no". Semester averages and the overall average only. Later: `PLANS.md` PL-06* | — | — |
 | GE-14 | Semesters saved as academic year + half ("2025/26/1"), sorted in academic order; the student picks the current semester; no future semesters; earlier semesters stay editable (today they're sorted by creation date) | 🟡 D-13 (15 Nov) | Steps 2, 6 |
 | GE-15 | Every number labelled Final, In progress or Projection; every unconfirmed rule says so | ⬜ | Step 9 |
@@ -46,6 +46,7 @@ Everything GRADEIQ calculates or decides about grades, credits and averages: the
 
 | Phase | Items | Why this order |
 |---|---|---|
+| **0. Saved goal first** (owner, 15 Nov) | GE-12, the saving part: the goal is stored in `target_gpa` instead of the session (fixes F-11); one goal per semester, deleted with its semester. "What's needed" and goal states stay in phase 5 | The owner's priority: today the goal is lost at logout |
 | **1. Correct numbers now** (no database change) | GE-16 test script → GE-01 failed courses left out, overall average → GE-08 exact maths, round on screen → GE-07 "No graded credits yet" | The average is the main use and is wrong today. Tests come first so every later change can be checked |
 | **2. Input rules** (no database change) | GE-04 whole grades 1–5 only → GE-05 course credits (D-08) → GE-06 0-credit courses | Stops wrong data getting in |
 | **3. Database** (plan step 2, one change after a backup) | Blank grade = in progress; year + half and current semester; "passed later / won't retake"; totals columns; saved goal | Phases 4–5 need these columns |
@@ -72,6 +73,8 @@ Everything GRADEIQ calculates or decides about grades, credits and averages: the
 | GE-D1 | Hungarian 1–5 scale only; US scale hidden behind `SHOW_US_SCALE` in `bootstrap.php`, kept for future scales (D-04 / D-10) | 14 Nov 2026 |
 | GE-D2 | Default credits follow D-09: 1–10 whole numbers, anything else rejected with the D-09 message, no silent clamping. Tested on the server and in Chrome | 15 Nov 2026 |
 | GE-D3 | Grading and credit rules researched across 8 institutions (`HUNGARIAN_GRADING_AND_CREDITS.md`) | 15 Nov 2026 |
+| GE-D4 | `target_gpa` table fixed in `gradeiq_test` (phase 0): `UNIQUE KEY one_goal_per_semester (semester_id)`; foreign keys renamed `target_gpa_user_fk` / `target_gpa_sem_fk` with `ON DELETE CASCADE`. Table was empty; checked with `SHOW CREATE TABLE`. `gradeiq_schema.sql` re-exported by the owner the same evening (structure only) and checked | 15 Nov 2026 |
+| GE-D5 | **Phase 0 done: the goal is saved** in `target_gpa` (fixes **F-11**). Saved only for the user's own semester and within 1.00–5.00; no goal shows "No goal yet" instead of an invented 4.00. Tested P-98 – P-104. Interim: the goal belongs to the viewed semester until D-13's current semester exists | 15 Nov 2026 |
 
 ---
 

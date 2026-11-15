@@ -53,7 +53,7 @@ Created 2026-11-15 from `PLAN_1.0.md`, `TEST_FAILURES.md` and the current state 
 
 - [ ] 👥 Subjects can have no grade (NULL) = in progress
 - [ ] 👥 Totals columns on semesters (credits earned, semester average, pass/fail credits)
-- [ ] 👥 Saved goal (per student / current semester), replacing the session value (F-11)
+- [x] 👥 Saved goal (per semester), replacing the session value (F-11): `target_gpa` fixed and used, 15 Nov
 - [ ] 👥 `utf8mb4` connection and tables (F-23, emoji)
 - [ ] 👥 Credit limits per D-08
 - [ ] 👥 Academic year + half on semesters (unique per student) and the student's current semester (D-13)
@@ -93,7 +93,7 @@ Created 2026-11-15 from `PLAN_1.0.md`, `TEST_FAILURES.md` and the current state 
 
 - [ ] 👥 Summary card: overall average, possible range, goal (Final / Projection labels)
 - [ ] 👥 Ruler shows the possible-range band (`--lo`, `--hi`)
-- [ ] 👥 Goal saved in the database (fixes F-11)
+- [x] 👥 Goal saved in the database (fixes F-11): 15 Nov, P-98 – P-104
 - [ ] 👥 What's needed, replacing the fixed 15 credits (fixes U-02)
 - [ ] 👥 Goal states: none / reachable / not reachable / met / missed
 - [ ] 👥 "Semester finished" view and "What's Next"

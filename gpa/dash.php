@@ -90,9 +90,21 @@ if (isset($_POST['edit_subject'])) {
 
 // Set target GPA
 if (isset($_POST['set_target'])) {
-    $target = min($maxGPA, max(0, (float)($_POST['target_gpa'] ?? 0)));
-    $_SESSION['target_gpa'] = $target;
-    $semId = (int)($_POST['semester_id'] ?? 0);
+   $semId = (int)($_POST['semester_id'] ?? 0);
+   $target = round((float)($_POST['target_gpa'] ?? 0), 2);
+   $minGoal = $gradingSystem === 'hu_5' ? 1.0 : 0.0;
+   $stmt = $db->prepare('SELECT id FROM semesters WHERE id = ? AND user_id = ?');
+   $stmt->execute([$semId, $userId]);
+   $ownSemester = (bool)$stmt->fetch();
+
+   if($ownSemester && $target >= $minGoal && $target <= $maxGPA) {
+    $stmt = $db->prepare(
+      'INSERT INTO target_gpa (user_id, semester_id, target) VALUES (?, ?, ?)
+      ON DUPLICATE KEY UPDATE target = VALUES(target)'
+    );
+    $stmt->execute ([$userId, $semId, $target]);
+   }
+
     header('Location: dash.php' . ($semId ? '?sem=' . $semId : ''));
     exit;
 }
@@ -118,7 +130,14 @@ if ($activeSemId) {
 }
 
 $currentGPA   = calcGPA($subjects);
-$targetGPA    = (float)($_SESSION['target_gpa'] ?? ($gradingSystem === 'hu_5' ? 4.0 : 3.5));
+$targetGPA    = null;
+if ($activeSemId) {
+  $stmt = $db->prepare('SELECT target FROM target_gpa WHERE semester_id = ? AND user_id = ?');
+  $stmt->execute([$activeSemId, $userId]);
+  $row = $stmt->fetch();
+  if ($row) $targetGPA = (float)$row['target'];
+}
+$hasGoal = $targetGPA !== null;
 $totalCredits = array_sum(array_column($subjects, 'credits'));
 
 // Edit mode
@@ -174,9 +193,9 @@ if ($editSubject && (int)$editSubject['semester_id'] !== (int)$activeSemId) {
     $editSubject = null;
 }
 
-$goalMet  = !empty($subjects) && $currentGPA >= $targetGPA;
+$goalMet  = $hasGoal && !empty($subjects) && $currentGPA >= $targetGPA;
 $rulerNow = number_format($currentGPA, 2, '.', '');
-$rulerGoal = number_format($targetGPA, 2, '.', '');
+$rulerGoal = $hasGoal ? number_format($targetGPA, 2, '.', '') : '';
 ?>
 <!doctype html>
 <!--
@@ -347,16 +366,20 @@ $rulerGoal = number_format($targetGPA, 2, '.', '');
           </div>
           <div class="sfig">
             <dt>Your goal</dt>
-            <dd class="fig"><?= number_format($targetGPA, 2) ?></dd>
+            <dd class="fig"><?= $hasGoal ? number_format($targetGPA, 2) : '-' ?></dd>
+            <?php if ($hasGoal): ?>
             <dd><a class="goal-word <?= $goalMet ? 'is-met' : 'is-unreach' ?>" href="#goal-h"><i class="fa-solid <?= $goalMet ? 'fa-circle-check' : 'fa-minus' ?>" aria-hidden="true"></i><?= $goalMet ? 'At or above your goal' : 'Below your goal so far' ?></a></dd>
+            <?php else: ?>
+            <dd><a class="goal-word" href="#goal-h"><i class="fa-solid fa-bullseye" aria-hidden="true"></i>Set a goal</a></dd>
+            <?php endif; ?>
           </div>
         </dl>
 
         <?php if ($isHu): ?>
         <!-- Ruler: only "now" and the goal; the possible range comes with PLAN step 6 -->
-        <figure class="ruler" style="--now:<?= $rulerNow ?>; --lo:<?= $rulerNow ?>; --hi:<?= $rulerNow ?>; --goal:<?= $rulerGoal ?>">
-          <figcaption class="sr-only">On the 1 to 5 scale: this semester <?= $rulerNow ?>, goal <?= $rulerGoal ?>.</figcaption>
-          <div class="ruler-track" aria-hidden="true"><span class="ruler-line"></span><span class="ruler-goal"></span><span class="ruler-now"></span></div>
+        <figure class="ruler" style="--now:<?= $rulerNow ?>; --lo:<?= $rulerNow ?>; --hi:<?= $rulerNow ?> <?= $hasGoal ? '; --goal:' . $rulerGoal : '' ?>">
+          <figcaption class="sr-only">On the 1 to 5 scale: this semester <?= $rulerNow ?>, goal <?= $hasGoal ? $rulerGoal : 'not set' ?>.</figcaption>
+          <div class="ruler-track" aria-hidden="true"><span class="ruler-line"></span><?php if ($hasGoal): ?><span class="ruler-goal"></span><?php endif; ?><span class="ruler-now"></span></div>
           <ol class="ruler-ticks" aria-hidden="true">
             <li><b>1</b><span lang="hu">elégtelen</span></li>
             <li><b>2</b><span lang="hu">elégséges</span></li>
@@ -364,7 +387,7 @@ $rulerGoal = number_format($targetGPA, 2, '.', '');
             <li><b>4</b><span lang="hu">jó</span></li>
             <li><b>5</b><span lang="hu">jeles</span></li>
           </ol>
-          <p class="ruler-key" aria-hidden="true"><span><i class="k-now"></i>This semester</span><span><i class="k-goal"></i>Goal</span></p>
+          <p class="ruler-key" aria-hidden="true"><span><i class="k-now"></i>This semester</span><?php if ($hasGoal): ?><span><i class="k-goal"></i>Goal</span><?php endif; ?></p>
         </figure>
         <!-- D-03 is still open: today's calcGPA counts a failed course as 1 -->
         <p class="summary-foot">
@@ -470,7 +493,7 @@ $rulerGoal = number_format($targetGPA, 2, '.', '');
         <?php endif; ?>
       </section>
 
-      <!-- Goal (saved for this login only until PLAN step 6, F-11) -->
+      <!-- Goal: saved in target_gpa, one per semester (F-11 fixed 2026-11-15) -->
       <section class="section" aria-labelledby="goal-h">
         <div class="section-h"><h2 id="goal-h">Goal</h2><p>The average you're aiming for</p></div>
         <div class="card card-pad goal-grid">
@@ -478,7 +501,7 @@ $rulerGoal = number_format($targetGPA, 2, '.', '');
             <input type="hidden" name="semester_id" value="<?= (int)$activeSemId ?>">
             <div class="field">
               <label for="target_gpa">Goal average</label>
-              <input class="input input-num" type="number" id="target_gpa" name="target_gpa" min="<?= $isHu ? '1' : '0' ?>" max="<?= $maxGPA ?>" step="0.01" inputmode="decimal" value="<?= $rulerGoal ?>" aria-describedby="target-hint">
+              <input class="input input-num" type="number" id="target_gpa" name="target_gpa" min="<?= $isHu ? '1' : '0' ?>" max="<?= $maxGPA ?>" step="0.01" inputmode="decimal" value="<?= $rulerGoal ?>" placeholder="e.g. 4.00" aria-describedby="target-hint">
             </div>
             <button type="submit" name="set_target" class="btn btn-gray">Save Goal</button>
             <p class="hint" id="target-hint">From <?= $isHu ? '1.00' : '0.00' ?> to <?= number_format($maxGPA, 2) ?>.</p>
@@ -487,6 +510,11 @@ $rulerGoal = number_format($targetGPA, 2, '.', '');
           <div class="goal-out is-none">
             <p class="goal-state"><i class="fa-solid fa-bullseye" aria-hidden="true"></i>No grades yet</p>
             <p class="muted">Add your courses with their grades to compare this semester with your goal.</p>
+          </div>
+          <?php elseif (!$hasGoal): ?>
+          <div class="goal-out is-none">
+            <p class="goal-state"><i class="fa-solid fa-bullseye" aria-hidden="true"></i>No goal yet</p>
+            <p class="muted">Enter the average you're aiming for and press Save Goal.</p>
           </div>
           <?php elseif ($goalMet): ?>
           <div class="goal-out is-met">

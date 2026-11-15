@@ -4,6 +4,69 @@ One entry per resolved failure, newest first. Failure IDs match `docs/TEST_FAILU
 
 ---
 
+## F-11 — Target GPA lost on logout
+
+| | |
+|---|---|
+| **Status** | ✅ Resolved in `gradeiq_test`, Chrome on Windows. The original `gradeiq` database is unchanged. |
+| **Date fixed** | 2026-11-15 (Grade Engine phase 0, `GRADEIQ_1.0_THESIS_READY.md`) |
+| **Fixed by** | Database change and the save/load code: project owner, coached by Claude. The "no goal yet" display (last five template changes): Claude, on the owner's command. Verified by Claude. |
+| **Severity / area** | Medium · Data integrity (goals) |
+| **Original evidence** | Scenario S6, `docs/TEST_FAILURES.md` |
+
+### The failure
+A saved goal disappeared after logging out. With no goal saved, the dashboard showed an invented one (4.00 on the Hungarian scale).
+
+### Root cause (confirmed)
+- `dash.php` kept the goal only in `$_SESSION`, which is emptied at logout. The `target_gpa` table existed but was never used.
+- The page fell back to a fixed default when the session had no goal.
+- `target_gpa` itself allowed two goals for one semester, and its foreign keys had no delete rule, so a semester with a goal could not have been deleted (noted under F-08).
+
+### The fix
+**Database (`gradeiq_test`, phpMyAdmin, after a backup; the table was empty):**
+```sql
+ALTER TABLE target_gpa
+  DROP FOREIGN KEY target_gpa_ibfk_1,
+  DROP FOREIGN KEY target_gpa_ibfk_2;
+
+ALTER TABLE target_gpa
+  ADD UNIQUE KEY one_goal_per_semester (semester_id),
+  ADD CONSTRAINT target_gpa_user_fk FOREIGN KEY (user_id)     REFERENCES users(id)     ON DELETE CASCADE,
+  ADD CONSTRAINT target_gpa_sem_fk  FOREIGN KEY (semester_id) REFERENCES semesters(id) ON DELETE CASCADE;
+```
+
+**Saving (`dash.php`, Set Target handler):** the goal is saved only if the semester belongs to the user and the value is within 1.00–5.00 (0–4 on the hidden US scale); otherwise nothing is saved, with no silent clamping. One query inserts or updates: `INSERT … ON DUPLICATE KEY UPDATE target = VALUES(target)`.
+
+**Loading:** `SELECT target FROM target_gpa WHERE semester_id = ? AND user_id = ?`. No row means no goal (`$hasGoal = false`): the summary shows "—" and "Set a goal", the goal box shows "No goal yet", the input is empty with the placeholder "e.g. 4.00", and the ruler draws no goal marker.
+
+**Interim:** the goal belongs to the semester being viewed. Once the current semester exists (D-13), it moves to the current semester.
+
+### Verification — 2026-11-15, `gradeiq_test`, `qa_user_25`
+P-98 – P-104 in `docs/TEST_PASSED.md`. In short:
+
+| Check | Result |
+|---|---|
+| `SHOW CREATE TABLE target_gpa` | ✅ Unique key and both cascade keys present |
+| `php -l gpa/dash.php` | ✅ No syntax errors |
+| No goal saved | ✅ "—", "Set a goal", "No goal yet", empty input, no goal marker; caption says "goal not set" |
+| Save 4.50, log out, log in | ✅ Still 4.50 |
+| Change to 4.20 | ✅ Shows 4.20 (updates the same row) |
+| Send 6 and 0.5 | ✅ Not saved; still 4.20 |
+| Send a goal for semester 11 (qa_user_07's) | ✅ Refused by the ownership check; own goal unchanged. Not confirmed in the database itself (see below) |
+| Delete a semester that has a goal | ✅ Deleted without a foreign-key error |
+| Console | ✅ No errors |
+
+Results were checked through the app's pages, not by reading the database.
+
+### Not verified
+- That `target_gpa` holds no row for semester 11: confirm in phpMyAdmin (Browse should show only the row for semester 46).
+- Other browsers; the hidden US scale.
+
+### Test data left
+`qa_user_25`: semester 46 has the goal 4.20. Semester 49 "GOAL cascade test" was created, given the goal 3.33, and deleted.
+
+---
+
 ## F-34 and F-21 — Back and Refresh repeated or undid saves; a deleted semester's subjects stayed on screen
 
 | | |
@@ -108,7 +171,7 @@ ADD CONSTRAINT `grade_history_ibfk_2` FOREIGN KEY (`user_id`)    REFERENCES `use
 | 2 | 2026-11-14 (P-96): delete semester 45, then open subject 84's edit link | ✅ No edit form; subject gone |
 
 ### Left as it is
-- The `target_gpa` keys have no delete rule, so deleting a semester with a saved target would be refused. The table is unused today; revisit it when goals are saved (`docs/PLAN_1.0.md` step 6).
+- ~~The `target_gpa` keys have no delete rule~~ Fixed 2026-11-15 with F-11 (cascade keys added).
 - The original `gradeiq` database has no cascade keys. It stays frozen until after launch.
 - A delete is permanent; undo and soft delete are planned as PL-04 in `docs/PLANS.md`.
 

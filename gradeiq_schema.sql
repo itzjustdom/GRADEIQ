@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1:3307
--- Generation Time: Nov 08, 2026 at 04:51 PM
+-- Generation Time: Nov 15, 2026 at 10:09 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -129,6 +129,7 @@ ALTER TABLE `subjects`
 --
 ALTER TABLE `target_gpa`
   ADD PRIMARY KEY (`id`),
+  ADD UNIQUE KEY `one_goal_per_semester` (`semester_id`),
   ADD KEY `user_id` (`user_id`),
   ADD KEY `semester_id` (`semester_id`);
 
@@ -201,8 +202,8 @@ ALTER TABLE `subjects`
 -- Constraints for table `target_gpa`
 --
 ALTER TABLE `target_gpa`
-  ADD CONSTRAINT `target_gpa_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `target_gpa_ibfk_2` FOREIGN KEY (`semester_id`) REFERENCES `semesters` (`id`);
+  ADD CONSTRAINT `target_gpa_sem_fk` FOREIGN KEY (`semester_id`) REFERENCES `semesters` (`id`) ON DELETE CASCADE,
+  ADD CONSTRAINT `target_gpa_user_fk` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

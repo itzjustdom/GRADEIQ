@@ -274,7 +274,8 @@ All data is synthetic.
 | Group | IDs | Note |
 |---|---|---|
 | **Done and recorded (2026-11-14)** | F-34, F-21, F-08 | See `FIXED_RECORDED.md`. F-08 applies to `gradeiq_test` only |
-| **Fixed by the new design** | F-11, U-02, U-03, F-15 | Steps 3, 4 and 6 |
+| **Done and recorded (2026-11-15)** | F-11 | Goal saved in `target_gpa` (Grade Engine phase 0). See `FIXED_RECORDED.md` |
+| **Fixed by the new design** | U-02, U-03, F-15 | Steps 3, 4 and 6 |
 | **Must fix** | F-09, F-18, F-19, F-23, S-14, F-27, F-28, F-29, F-30, F-31, F-01, F-02, F-03, F-16, F-17, S-11 | F-16 and F-17: use the Hungarian words (jeles … elégtelen) and drop the invented A–D letters. S-11: help text describes only what 1.0 does |
 | **Build after the Grade Engine** | F-04, F-05 | "Forgot password?" and "Remember me" are built in 1.0, only once the Grade Engine is ready (owner, 15 Nov 2026) |
 | **Should fix if time** | S-10 (CSRF), F-32 | |

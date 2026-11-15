@@ -69,7 +69,7 @@ All users use `gradeiq-test-NN@example.com` unless noted. Every record except su
 | | <span style="color:green">✅ **F-21**</span> | <span style="color:green">Deleted semester's subjects shown right after deletion</span> | <span style="color:green">**Resolved 2026-11-14**</span> | Medium |
 | | F-14 | Switching US → Hungarian doesn't convert grades | Confirmed | Medium |
 | | F-22 | Switching Hungarian → US doesn't convert; GPA and target exceed 4.0 | Confirmed | Medium |
-| | F-11 | Target GPA lost on logout | Confirmed | Medium |
+| | <span style="color:green">✅ **F-11**</span> | <span style="color:green">Target GPA lost on logout</span> | <span style="color:green">**Resolved 2026-11-15**</span> | Medium |
 | | F-12 | No grade history | Confirmed | Medium |
 | | F-19 | Editing a subject can save a blank name | Confirmed | Low |
 | | F-18 | Blank semester names accepted | Confirmed | Low |
@@ -186,7 +186,8 @@ Suspected causes and unverified items are listed after the confirmed failures.
 - **Reproduced:** Once (subjects 37, 38).
 - **File/line:** [gpa/settings.php:17-24](../gpa/settings.php#L17-L24); target clamped only when set ([gpa/dash.php:71](../gpa/dash.php#L71)), not when read ([gpa/dash.php:96](../gpa/dash.php#L96)).
 
-### F-11 — Target GPA lost on logout
+### <span style="color:green">✅ F-11 — Target GPA lost on logout (RESOLVED in `gradeiq_test`)</span>
+<span style="color:green">**Resolved 2026-11-15.** Fix and verification: see `docs/FIXED_RECORDED.md`.</span>
 - **Status:** Confirmed · **Severity:** Medium · **Scenario:** S6 · **Account:** qa_user_06
 - **Steps:** Set target 3.60; log out; log in.
 - **Expected:** 3.60. **Actual:** 3.50 (default).
