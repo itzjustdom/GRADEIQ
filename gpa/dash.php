@@ -257,7 +257,7 @@ $rulerGoal = number_format($targetGPA, 2, '.', '');
       </ul>
     </div>
 
-    <div class="sb-who"><i class="fa-solid fa-circle-user" aria-hidden="true"></i><span><?= h($name) ?></span><a href="logout.php">Log Out</a></div>
+    <div class="sb-who"><i class="fa-solid fa-circle-user" aria-hidden="true"></i><span><?= h($name) ?></span><a class="btn btn-gray btn-sm" href="logout.php">Log Out</a></div>
   </nav>
 
   <div class="main">

@@ -74,11 +74,17 @@ if (isset($_POST['save_password'])) {
 
 // ── HANDLE: default credits ──
 if (isset($_POST['save_credits'])) {
-    $credits = max(1, min(10, (int)($_POST['default_credits'] ?? 3)));
+    $raw = trim($_POST['default_credits'] ?? '');
+    if(!ctype_digit($raw) || (int)$raw < 1 || (int)$raw > 10){
+      $error = 'Default credits is the value for a typical subject (1-10). For a larger subject, like a thesis, or a 0-credit subject, like PE, enter its credits on the subject itself.';
+    } else {
+  
+    $credits = (int)$raw;
     $db->prepare('UPDATE users SET default_credits = ? WHERE id = ?')
        ->execute([$credits, $userId]);
     $user['default_credits'] = $credits;
     $success = 'Default credits updated.';
+    }
 }
 
 // ── AFTER ANY SAVE: keep the message, then redirect (Post/Redirect/Get) ──
@@ -93,19 +99,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $success = $_SESSION['flash_success'] ?? '';
 $error   = $_SESSION['flash_error']   ?? '';
 unset($_SESSION['flash_success'], $_SESSION['flash_error']);
+
+// ── LOAD DATA ──
+$semesters = $db->prepare('SELECT * FROM semesters WHERE user_id = ? ORDER BY created_at ASC');
+$semesters->execute([$userId]);
+$semesters = $semesters->fetchAll();
+
+// Escape text for HTML (course and semester names, username)
+function h($v): string {
+    return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
+}
+
 ?>
 <!doctype html>
 <!--
-  SETTINGS (settings.html → settings.php)
+  SETTINGS (settings.php)
   ───────────────────────────────────────
   Structure
     .wallpaper, .shell > nav.sidebar + .main > header.toolbar   css/09-app-layout.css
       main.page
         .page-h           "Settings"
-        .states           DESIGN ONLY: #st-default · #st-saved · #st-error
-          .settings       one <section> per form:              css/11-settings.css
-            Appearance (browser-only, enhance.js §9) · Grading Scale ·
-            Account · Password · New Courses · Log Out
+        .settings         one <section> per form:              css/11-settings.css
+          Appearance (browser-only, enhance.js §9) · Grading Scale ·
+          Account · Password · New Courses · Log Out
     nav.tabbar            phones only
   Form fields and buttons: css/06-forms.css, css/04-buttons.css.
 -->
@@ -138,34 +154,23 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 <a class="skip-link" href="#main">Skip to content</a>
 <div class="wallpaper" aria-hidden="true"></div>
 
-<!-- DESIGN ONLY: remove in settings.php -->
-<div class="preview" role="region" aria-label="Design preview">
-  <div class="in">
-    <strong>Design file.</strong>
-    <span>Not connected. [BRACKETS] come from the server.</span>
-    <a href="#st-default">Default</a>
-    <a href="#st-saved">After saving</a>
-    <a href="#st-error">Password error</a>
-  </div>
-</div>
-
 <div class="shell">
   <nav class="sidebar liquid is-thick" aria-label="GradeIQ">
     <div class="sb-brand"><a class="wordmark" href="dash.php">Grade<span>IQ</span></a></div>
     <div class="sb-group">
       <a class="sb-link" href="dash.php"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Dashboard</a>
-      <a class="sb-link" href="settings.html" aria-current="page"><i class="fa-solid fa-gear" aria-hidden="true"></i>Settings</a>
+      <a class="sb-link" href="settings.php" aria-current="page"><i class="fa-solid fa-gear" aria-hidden="true"></i>Settings</a>
       <a class="sb-link" href="guide.html"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Help</a>
     </div>
     <div class="sb-group">
       <h2 class="sb-h">Semesters</h2>
       <ul>
-        <li><a class="sb-link" href="dash.php?sem=[SEM_ID]">2025/26 autumn <span class="sb-meta">Totals</span></a></li>
-        <li><a class="sb-link" href="dash.php?sem=[SEM_ID]">2025/26 spring <span class="sb-meta">Totals</span></a></li>
-        <li><a class="sb-link" href="dash.php?sem=[SEM_ID]">2026/27 autumn <span class="sb-meta">Now</span></a></li>
+      <?php foreach ($semesters as $sem): ?>
+      <li><a class="sb-link" href="dash.php?sem=<?= (int)$sem['id'] ?>"><?= h($sem['name']) ?></a></li>
+      <?php endforeach; ?>
       </ul>
     </div>
-    <div class="sb-who"><i class="fa-solid fa-circle-user" aria-hidden="true"></i><span>[USERNAME]</span><a href="index.html">Log Out</a></div>
+    <div class="sb-who"><i class="fa-solid fa-circle-user" aria-hidden="true"></i><span><?= h($user['username'])?></span><a class="btn btn-gray btn-sm" href="logout.php">Log Out</a></div>
   </nav>
 
   <div class="main">
@@ -179,11 +184,13 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
     <main id="main" tabindex="-1" class="page">
       <div class="page-h"><h1>Settings</h1></div>
 
-      <div class="states">
-
-      <!-- ═══════ STATE: default ═══════ -->
-      <div class="state is-default" id="st-default">
         <div class="settings">
+      <?php if ($success): ?>
+      <div class="msg msg-success" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><p><?= h($success)?></p></div>
+      <?php endif; ?>
+      <?php if ($error): ?>
+      <div class="msg msg-error" role="alert" tabindex='-1'><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><p><?= h($error)?></p></div>
+      <?php endif; ?>
 
           <!-- Appearance: works in the browser only (enhance.js §9) and is
                saved on this device. NOT a form, nothing is sent to the
@@ -222,9 +229,9 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
           <section aria-labelledby="d-acc-h">
             <div class="section-h"><h2 id="d-acc-h">Account</h2></div>
             <form method="POST" class="card card-pad form-stack">
-              <div class="field"><label for="d-username">Username</label><input class="input" type="text" id="d-username" name="username" value="[USERNAME]" required autocomplete="username" autocapitalize="none" spellcheck="false"></div>
-              <div class="field"><label for="d-email">Email</label><input class="input" type="email" id="d-email" name="email" value="[EMAIL]" required autocomplete="email"></div>
-              <dl><div class="info"><dt>Member since</dt><dd>[MEMBER_SINCE]</dd></div></dl>
+              <div class="field"><label for="d-username">Username</label><input class="input" type="text" id="d-username" name="username" value="<?= h($user['username'])?>" required autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+              <div class="field"><label for="d-email">Email</label><input class="input" type="email" id="d-email" name="email" value="<?= h($user['email'])?>" required autocomplete="email"></div>
+              <dl><div class="info"><dt>Member since</dt><dd><?= h(date('Y M j', strtotime($user['created_at'])))?></dd></div></dl>
               <div class="actions"><button type="submit" name="save_account" class="btn btn-primary btn-sm">Save Changes</button></div>
             </form>
           </section>
@@ -244,7 +251,7 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
           <section id="credits" aria-labelledby="d-cr-h">
             <div class="section-h"><h2 id="d-cr-h">New Courses</h2></div>
             <form method="POST" class="card card-pad form-stack">
-              <div class="field"><label for="d-default_credits">Credits filled in for a new course</label><input class="input input-num" type="number" id="d-default_credits" name="default_credits" min="1" max="10" step="1" inputmode="numeric" value="3" required aria-describedby="d-cr-hint"><p class="hint" id="d-cr-hint">Whole number from 1 to 10. You can still change it for each course.</p></div>
+              <div class="field"><label for="d-default_credits">Credits filled in for a new course</label><input class="input input-num" type="number" id="d-default_credits" name="default_credits" min="1" max="10" step="1" inputmode="numeric" value="<?=h($user['default_credits'])?>" required aria-describedby="d-cr-hint"><p class="hint" id="d-cr-hint">Whole number from 1 to 10. You can still change it for each course.</p></div>
               <div class="actions"><button type="submit" name="save_credits" class="btn btn-gray btn-sm">Save</button></div>
             </form>
             <p class="footnote"><span class="tag tag-optional">Optional · D-06</span> A "Total credits for your degree" field would go here, for degree progress. Not in the form contract yet.</p>
@@ -253,56 +260,18 @@ unset($_SESSION['flash_success'], $_SESSION['flash_error']);
           <section aria-labelledby="d-out-h">
             <h2 class="sr-only" id="d-out-h">Log out</h2>
             <div class="card card-pad signout">
-              <span class="muted">Signed in as [USERNAME]</span>
-              <a class="btn btn-gray btn-sm" href="index.html">Log Out</a>
+              <span class="muted">Signed in as <?= h($user['username'])?></span>
+              <a class="btn btn-gray btn-sm" href="logout.php">Log Out</a>
             </div>
           </section>
         </div>
-      </div>
-
-      <!-- ═══════ STATE: after saving ═══════ -->
-      <div class="state" id="st-saved">
-        <div class="dnote">After <code>save_account</code>. settings.php posts to itself, so the message sits at the top. Other sections are as in Default. Other messages: "Grading scale saved." · "Password changed." · "Default credits saved."</div>
-        <div class="settings">
-          <div class="msg msg-success" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><p><strong>Account details updated.</strong></p></div>
-          <section aria-labelledby="s-acc-h">
-            <div class="section-h"><h2 id="s-acc-h">Account</h2></div>
-            <form method="POST" class="card card-pad form-stack">
-              <div class="field"><label for="s-username">Username</label><input class="input" type="text" id="s-username" name="username" value="[USERNAME]" required autocomplete="username"></div>
-              <div class="field"><label for="s-email">Email</label><input class="input" type="email" id="s-email" name="email" value="[EMAIL]" required autocomplete="email"></div>
-              <div class="actions"><button type="submit" name="save_account" class="btn btn-primary btn-sm">Save Changes</button></div>
-            </form>
-          </section>
-        </div>
-      </div>
-
-      <!-- ═══════ STATE: password error ═══════ -->
-      <div class="state" id="st-error">
-        <div class="dnote"><code>save_password</code> failed. Summary at the top (it takes focus), the reason next to the field. Errors and their fields: all empty → each empty field · current incorrect → Current password · under 8 characters → New password · no match → Repeat · username or email taken, or email not valid → the Account fields.</div>
-        <div class="settings">
-          <div class="msg msg-error" role="alert" tabindex="-1"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><p><strong>Your password wasn't changed.</strong> <a href="#e-confirm_password">The new passwords don't match.</a></p></div>
-          <section aria-labelledby="e-pw-h">
-            <div class="section-h"><h2 id="e-pw-h">Password</h2></div>
-            <form method="POST" class="card card-pad form-stack">
-              <div class="field"><label for="e-current_password">Current password</label><input class="input" type="password" id="e-current_password" name="current_password" required autocomplete="current-password"></div>
-              <div class="form-row">
-                <div class="field"><label for="e-new_password">New password</label><input class="input" type="password" id="e-new_password" name="new_password" required minlength="8" autocomplete="new-password" aria-describedby="e-new-h"><p class="hint" id="e-new-h">At least 8 characters.</p></div>
-                <div class="field"><label for="e-confirm_password">Repeat new password</label><input class="input" type="password" id="e-confirm_password" name="confirm_password" required minlength="8" autocomplete="new-password" aria-invalid="true" aria-describedby="e-confirm-err"><p class="field-error" id="e-confirm-err"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><span class="sr-only">Error: </span>This doesn't match the new password.</p></div>
-              </div>
-              <div class="actions"><button type="submit" name="save_password" class="btn btn-primary btn-sm">Change Password</button></div>
-            </form>
-          </section>
-        </div>
-      </div>
-
-      </div>
     </main>
   </div>
 </div>
 
 <nav class="tabbar liquid is-interactive" aria-label="GradeIQ">
   <a href="dash.php"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Dashboard</a>
-  <a href="settings.html" aria-current="page"><i class="fa-solid fa-gear" aria-hidden="true"></i>Settings</a>
+  <a href="settings.php" aria-current="page"><i class="fa-solid fa-gear" aria-hidden="true"></i>Settings</a>
   <a href="guide.html"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Help</a>
 </nav>
 </body>

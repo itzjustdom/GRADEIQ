@@ -9,15 +9,21 @@ Created 2026-11-15 from `PLAN_1.0.md`, `TEST_FAILURES.md` and the current state 
 
 ## A. Finish the new design (plan step 7) — today
 
-- [ ] 👤 **Commit and push now**, before anything else. Six migrated pages and all deletions are uncommitted on `ui-migration`
-      `git add -A gpa` → `git commit -m "Migrate public pages, auth and dashboard to new design"` → `git push -u origin ui-migration`
-- [ ] 👤 `settings.php`: remove the preview bar (line ~142)
-- [ ] 👤 `settings.php`: keep only the default state; remove the `.states` / `.state` wrappers and the "saved" and "error" states (lines ~182–280)
-- [ ] 👤 `settings.php`: print the flash messages (`$success`, `$error`) with the design's message boxes
+- [x] 👤 Commit the migration (`92bd8d1`, `f436cc0`, `e773778`, 15 Nov)
+- [ ] 👤 **Push** `ui-migration`: GitHub still only has `main` → `git push -u origin ui-migration`
+- [x] 👤 `settings.php`: remove the preview bar (15 Nov)
+- [x] 👤 `settings.php`: keep only the default state; remove the `.states` / `.state` wrappers and the "saved" and "error" states (15 Nov)
+- [x] 👤 `settings.php`: print the flash messages (`$success`, `$error`) with the design's message boxes (15 Nov; error box tested)
 - [ ] 👤 `settings.php`: grading scale section shows only Hungarian unless `SHOW_US_SCALE` is `true` (keep the switch working)
-- [ ] 👤 `settings.php`: links `dash.html` / `settings.html` → `.php`; Log Out → `logout.php`
+- [x] 👤 `settings.php`: links `dash.html` / `settings.html` → `.php`; Log Out → `logout.php` (15 Nov)
+- [x] 👤 `settings.php`: real username, email and member-since date instead of `[PLACEHOLDERS]`, printed through `h()` (15 Nov)
+- [x] 👤 `settings.php`: sidebar lists the student's real semesters (loop) instead of the design's samples (15 Nov)
 - [ ] 👤 `settings.php`: add the `pageshow` reload (F-34 follow-up)
-- [ ] 👤 `settings.php`: syntax check, then test all four forms + messages in Chrome
+- [x] 👤 `settings.php`: default credits box shows the saved value (`$user['default_credits']`) (15 Nov)
+- [x] 👤 `settings.php`: default credits follow D-09: reject below 1, above 10 and non-whole numbers with the D-09 message, instead of silently clamping (15 Nov; 12 rejected on the server and in Chrome, value unchanged)
+- [ ] 👤 `settings.php`: syntax check, then test all four forms + messages in Chrome (default credits done; grading scale, account, password still to test)
+- [x] 🤖 Peek-and-pin sidebar on dashboard and Settings: hover the toolbar button to peek, click to pin, Esc closes (15 Nov, `enhance.js` §3 + `09-app-layout.css` §1; tested in Chrome, flash on closing fixed). *Not in `PLAN_1.0.md` yet: add it under step 7*
+- [x] 👤 Sidebar Log Out shown as a small button on dashboard and Settings (15 Nov, owner's choice)
 - [ ] 👤 Delete `gpa/videos/noon.mp4` (and the `videos` folder)
 - [ ] 👤 Review `dash.php` yourself in the browser
 - [ ] 👥 Retest every page: links between pages, login, register, all four auth error messages, flip to Register
@@ -33,9 +39,10 @@ Created 2026-11-15 from `PLAN_1.0.md`, `TEST_FAILURES.md` and the current state 
 - [ ] 👤 **D-05** What "shipping 1.0" means and the date. Recommended: thesis-ready version, around 23 Nov
 - [ ] 👤 **D-06** Total-credits field (degree progress). Recommended: yes
 - [ ] 👤 **D-07** Approve database changes in `gradeiq_test`. Recommended: yes (`gradeiq` stays frozen)
-- [ ] 👤 **D-08** Maximum credits per subject. Recommended: whole numbers 0–30 (check your thesis course's credits)
+- [x] 👤 **D-08** Credits on each subject: below 0 rejected · 0–30 saved · 31–99 "Are you sure?" · above 99 rejected · whole numbers only (decided 15 Nov, PLAN §3.1)
+- [x] 👤 **D-09** Default credits setting: whole numbers 1–10 only, anything else rejected with a message, no confirmation, no silent clamping (decided 15 Nov, PLAN §3.2)
 - [ ] 👤 F-04 / F-05: confirm "Forgot password?" and "Remember me" stay removed for 1.0 (the new login page already dropped them)
-- [ ] 👤 Record each decision in `PLAN_1.0.md` §3 (you change the plan)
+- [ ] 👤 Record each decision in `PLAN_1.0.md` §3 (you change the plan) — D-08 and D-09 recorded 15 Nov (§3.1, §3.2)
 - [ ] 👤 Open question: does your Neptun still show *Tanulmányi átlagok* with semester credits and averages?
 - [ ] 👤 Open question: which section of your TVSZ says how failed and pass/fail courses count?
 - [x] Open question: commit `fb29253` — now in local history, nothing to pull
@@ -69,6 +76,8 @@ Created 2026-11-15 from `PLAN_1.0.md`, `TEST_FAILURES.md` and the current state 
 - [ ] 👥 Edit row: "Not Yet" option to set a grade back
 - [ ] 👥 Status chips: Completed / Failed / In progress
 - [ ] 👥 Courses in progress never change a Final number
+- [ ] 👥 Course credits follow D-08 on add and edit (server checks, both Credits boxes, the footnote on `dash.php`); fixes F-20
+- [ ] 👥 Signature-only / 0-credit subjects can be entered without a 1–5 grade (D-08 dependency)
 
 ## F. Totals-only semesters (plan step 5)
 

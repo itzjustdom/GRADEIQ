@@ -71,7 +71,61 @@ CREATE SEMESTER
 | D-05 | What "shipping 1.0" means, and when | ⏳ **Waiting for the owner** | Recommended: a thesis-ready version around 23 Nov 2026, not a public release |
 | D-06 | Add a total-credits field (degree progress) in 1.0 | ⏳ **Waiting for the owner** | Recommended: yes. It's small |
 | D-07 | Approve database changes in `gradeiq_test` (reverses "no migrations until after launch") | ⏳ **Waiting for the owner** | Recommended: yes. Steps 2–6 need it. `gradeiq` stays frozen |
-| D-08 | Maximum credits per subject (F-20 expects 10) | ⏳ **Waiting for the owner** | Recommended: whole numbers from 0 to 30. Check the credit value of your thesis course |
+| D-08 | Credits allowed on each subject (replaces F-20, which expected 10) | ✅ Decided (owner, 15 Nov 2026) | Whole numbers only. Below 0: rejected. 0–30: saved. 31–99: "Are you sure?", then saved. Above 99: rejected. Details: §3.1 |
+| D-09 | Default credits setting (Settings → New Courses) | ✅ Decided (owner, 15 Nov 2026) | Whole numbers 1–10 only; anything else rejected with a message. No confirmation, no silent clamping. New accounts start at 3. Details: §3.2 |
+
+### 3.1 D-08: credits on each subject
+
+The credit value entered on each subject: the real value from the student's curriculum.
+
+| Value | What happens |
+|---|---|
+| Below 0 | Rejected with a message |
+| 0–30 | Saved |
+| 31–99 | "Are you sure?", then saved if confirmed |
+| Above 99 | Rejected with a message (technical limit, not an official rule) |
+| Not a whole number | Rejected |
+
+0-credit subjects (for example PE, or signature-only subjects) count as completed once passed or signed. They don't change credits earned or averages.
+
+**Why**
+- No national rule sets a maximum; Vhr. §54(3) only requires whole numbers.
+- 0-credit subjects exist (SZTE §2.3, §2.9).
+- The largest real subjects found were 30 credits (a PTE MSc thesis and a Miskolc internship). Values above 30 are unusual and could be typos, but they're allowed after the confirmation.
+- If every course is 0-credit, GRADEIQ shows "no graded credits yet" instead of dividing by 0.
+
+**Depends on (not built yet)**
+- Signature-only subjects have no 1–5 grade, but the dashboard currently requires one. Entering them needs the subject flow (step 4: status chips) and pass/fail credits (D-01).
+- The "no graded credits yet" message is built in step 3 and gets its own test.
+
+Sources are owner-sourced; the exact document version and date still need citing for the thesis.
+
+### 3.2 D-09: default credits setting
+
+The default credits setting is the credit value pre-filled when a student adds a new subject. It stands for a typical subject. It is not a semester total, and it is not meant for one-off subjects like a thesis.
+
+| Value | What happens |
+|---|---|
+| Below 1 (including 0) | Rejected with a message |
+| 1–10 | Saved |
+| Above 10 | Rejected with a message |
+| Not a whole number | Rejected |
+
+Message shown when rejected:
+
+> "Default credits is the value for a typical subject (1–10). For a larger subject, like a thesis, or a 0-credit subject, like PE, enter its credits on the subject itself."
+
+**Other points**
+- No silent clamping. The current code silently forces values into 1–10 (`gpa/settings.php` lines 76–79). This is replaced by a visible message. The allowed range stays the same.
+- Starting value for new accounts: stays 3 (schema default).
+- Scope: applies only to the default. Each subject's own credit field has its own rule (D-08).
+
+**Why**
+- Most subjects are 2–6 credits, and 1-credit subjects exist (SZTE §2.2).
+- Large subjects (15–30 credit theses or internships) and 0-credit subjects (PE, signature-only) are one-offs, entered on the subject itself.
+- A default of 0 would make every new subject count for nothing in credits and averages. A default above 10 is almost always a typo or a misunderstanding ("credits per semester").
+- A hard range with an explanation prevents both. A confirmation wouldn't, because the student would just click "Yes".
+- No national rule sets these limits (Vhr. §54(3) only requires whole numbers), so 1–10 is a GRADEIQ design choice, not an official rule.
 
 ---
 
@@ -215,3 +269,4 @@ All data is synthetic.
 | 2026-11-10 | Plan created from the 9–10 Nov discussion. D-01 and D-02 decided; D-03 to D-08 proposed | Owner (with Claude) |
 | 2026-11-14 | Status only: step 1 (F-34) done; F-21 and F-08 recorded | Claude, at the owner's request |
 | 2026-11-14 | D-04 decided: Hungarian scale only. Step 7 (new design) moved ahead of steps 2–6: pages are migrated now, and each later step adds its screens straight into the new design | Owner |
+| 2026-11-15 | D-08 decided (credits on each subject) and D-09 added and decided (default credits setting); details in §3.1 and §3.2 | Owner (written in by Claude at the owner's request) |

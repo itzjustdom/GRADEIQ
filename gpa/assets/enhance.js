@@ -8,7 +8,7 @@
    Contents
      1. Settings shared by the sections below
      2. Pop-up menus: Escape closes, click outside closes, one at a time
-     3. "Hide Sidebar" button (remembered on this device)
+     3. "Hide Sidebar" button (remembered on this device), with the hover peek
      4. Public nav: full-width bar at the top, capsule once scrolled
      5. Public nav: the liquid pill that flows between the links
      6. Login ⇄ Create an Account flip
@@ -108,12 +108,92 @@
     var saved = null;
     try { saved = localStorage.getItem('gradeiq-sidebar'); } catch (err) { /* ignore */ }
 
+    /* PEEK (mouse or trackpad only). While the sidebar is hidden, resting
+       the mouse on the toolbar button shows the sidebar floating over the
+       page; moving into it keeps it open; leaving both slides it away.
+       Clicking the button pins it. Touch screens and the keyboard keep
+       the plain show/hide. The look is in 09-app-layout.css §1.        */
+    var sidebar = shell.querySelector('.sidebar');
+    var peekOn = finePointer && sidebar;
+    var openTimer = null;     // hover intent: wait before opening
+    var leaveTimer = null;    // wait before closing, so a small slip doesn't close it
+    var endTimer = null;      // removes the slide-out / pinning class when its animation ends
+    var peekBlocked = false;  // true right after a click hid the sidebar, until the mouse leaves the button
+
+    var collapsed = function () { return shell.classList.contains('sidebar-collapsed'); };
+    var peeking = function () { return shell.classList.contains('is-peeking'); };
+
+    var openPeek = function () {
+      clearTimeout(endTimer);
+      shell.classList.remove('is-peek-closing');
+      shell.classList.add('is-peeking');
+    };
+    var closePeek = function () {
+      clearTimeout(openTimer);
+      clearTimeout(leaveTimer);
+      if (!peeking()) return;
+      shell.classList.remove('is-peeking');
+      shell.classList.add('is-peek-closing');                          // slide-out animation
+      endTimer = setTimeout(function () {
+        // Back in its hidden column. Skip the 0.25 s "wait before hiding"
+        // (meant for the normal hide slide), or a 24 px strip flashes.
+        sidebar.style.transition = 'none';
+        shell.classList.remove('is-peek-closing');
+        void sidebar.offsetWidth;                                      // apply the change now…
+        sidebar.style.transition = '';                                 // …then give the CSS its transitions back
+      }, 200);
+    };
+    var closeSoon = function () {
+      clearTimeout(leaveTimer);
+      leaveTimer = setTimeout(closePeek, 300);
+    };
+
     toggles.forEach(function (b) {
       b.hidden = false;
       b.addEventListener('click', function () {
-        setSidebar(!shell.classList.contains('sidebar-collapsed'), true);
+        clearTimeout(openTimer);
+        clearTimeout(leaveTimer);
+        var hide = !collapsed();
+        if (!hide && peeking()) {
+          // Pin from a peek: stay floating while the page column slides
+          // back, then settle into the column, so nothing jumps.
+          clearTimeout(endTimer);
+          shell.classList.remove('is-peeking', 'is-peek-closing');
+          shell.classList.add('is-pinning');
+          endTimer = setTimeout(function () { shell.classList.remove('is-pinning'); }, 250);
+        }
+        if (hide) peekBlocked = true;          // the mouse is still on the button: don't peek straight back
+        setSidebar(hide, true);
+      });
+
+      if (!peekOn) return;
+      b.addEventListener('mouseenter', function () {
+        clearTimeout(leaveTimer);
+        if (!collapsed() || peekBlocked || peeking()) return;
+        openTimer = setTimeout(openPeek, 150);
+      });
+      b.addEventListener('mouseleave', function () {
+        peekBlocked = false;
+        clearTimeout(openTimer);
+        if (peeking()) closeSoon();
       });
     });
+
+    if (peekOn) {
+      sidebar.addEventListener('mouseenter', function () { clearTimeout(leaveTimer); });
+      sidebar.addEventListener('mouseleave', function () { if (peeking()) closeSoon(); });
+      document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || !peeking()) return;
+        // If the mouse is still on the button, don't reopen until it leaves.
+        toggles.forEach(function (b) { if (b.matches(':hover')) peekBlocked = true; });
+        closePeek();
+      });
+      // A page restored from the Back/Forward cache starts without a peek.
+      window.addEventListener('pageshow', function () {
+        shell.classList.remove('is-peeking', 'is-peek-closing', 'is-pinning');
+      });
+    }
+
     setSidebar(saved === 'hidden', false);   // restore the last choice without saving again
   }
 

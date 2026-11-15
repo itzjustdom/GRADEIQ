@@ -13,7 +13,7 @@
      Phones (< 768 px): no sidebar; a floating .tabbar at the bottom.
 
    Contents
-     1. Shell (the two columns) and hiding the sidebar
+     1. Shell (the two columns), hiding the sidebar, and the peek
      2. Sidebar contents
      3. Toolbar
      4. Main column and page width
@@ -34,6 +34,7 @@
     transition: grid-template-columns .25s var(--ease);  /* smooth slide when the sidebar is hidden */
   }
   .shell.sidebar-collapsed { grid-template-columns: 0 minmax(0, 1fr); }   /* "Hide Sidebar" (enhance.js) */
+  .shell > .main { grid-column: 2; }         /* always the content column, even while the sidebar floats (peek) */
 
   .sidebar {
     display: flex; flex-direction: column;
@@ -51,7 +52,36 @@
     visibility: hidden;                      /* hidden from mouse, keyboard and screen readers… */
     transition: visibility 0s linear .25s;   /* …but only after the slide has finished */
   }
+
+  /* PEEK (enhance.js §3, mouse only): while the sidebar is hidden, hovering
+     the toolbar button shows it floating over the page; clicking pins it.
+       is-peeking       floating, slid in
+       is-peek-closing  floating, sliding out (0.2 s)
+       is-pinning       floating while the page column slides back (0.25 s) */
+  .shell.sidebar-collapsed.is-peeking .sidebar,
+  .shell.sidebar-collapsed.is-peek-closing .sidebar,
+  .shell.is-pinning .sidebar {
+    position: fixed; top: 0; left: 0;        /* out of the grid: floats, the page doesn't move */
+    width: var(--sb-w); height: 100vh;
+    z-index: 50;                             /* above the page and the toolbar (40) */
+    visibility: visible;
+    transition: visibility 0s;               /* visible at once */
+    box-shadow: var(--shadow-pop);           /* "this floats" */
+  }
+  .shell.sidebar-collapsed.is-peeking .sidebar     { animation: sb-peek-in  .22s var(--ease) both; }
+  .shell.sidebar-collapsed.is-peek-closing .sidebar { animation: sb-peek-out .2s  var(--ease) both; }
+  .shell.is-pinning .sidebar { box-shadow: none; }   /* settling into its column */
+
+  .sb-brand { transition: padding-left .25s var(--ease); }
+  .shell.is-peeking .sb-brand,
+  .shell.is-peek-closing .sb-brand { padding-left: calc(var(--gutter) + 36px); }   /* room for the toolbar button on top */
+
+  .shell:is(.is-peeking, .is-peek-closing) .toolbar { z-index: 60; pointer-events: none; }   /* the button sits on top of the sidebar… */
+  .shell:is(.is-peeking, .is-peek-closing) .toolbar .sb-toggle { pointer-events: auto; }    /* …but only the button catches the mouse */
+  .shell:is(.is-peeking, .is-peek-closing) .toolbar::before { content: none; }              /* no blur band over the sidebar */
 }
+@keyframes sb-peek-in  { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes sb-peek-out { from { transform: none; } to { transform: translateX(-100%); } }
 
 /* ── 2. SIDEBAR CONTENTS ──────────────────────────────────────────── */
 .sb-brand {                                  /* the logo row at the top */
