@@ -1,9 +1,9 @@
 # GRADEIQ 1.0 — Everything Still To Do
 
-Created 2026-11-15 from `PLAN_1.0.md`, `TEST_FAILURES.md` and the current state of the `ui-migration` branch. **`PLAN_1.0.md` stays the guide**: this list only breaks it into tickable items. Tick with `[x]`.
+Created 2026-11-15 from `PLAN_1.0.md`, `TEST_FAILURES.md` and the current state of the `ui-migration` branch. **`PLAN_1.0.md` stays the guide**: this list only breaks it into tickable items. Tick with `[x]`. The milestone view (Grade Engine GE + Thesis-ready TR) is in `GRADEIQ_1.0_THESIS_READY.md`; hosting is `GRADEIQ_1.1_LAUNCH_READY.md`.
 
 **Who:** 👤 you · 🤖 Claude (only on your command) · 👥 together
-**Deadline:** not set yet (see D-05). About 13 days left if it's around 28 Nov.
+**Deadline:** **30 Nov 2026** (D-05). All 1.0 decisions are made.
 
 ---
 
@@ -35,26 +35,30 @@ Created 2026-11-15 from `PLAN_1.0.md`, `TEST_FAILURES.md` and the current state 
 
 ## B. Decisions — blocking steps 2–6
 
-- [ ] 👤 **D-03** How failed courses count. Recommended: left out of the main average; "fails as 0" shown only in projections, labelled "GRADEIQ's view"
-- [ ] 👤 **D-05** What "shipping 1.0" means and the date. Recommended: thesis-ready version, around 23 Nov
-- [ ] 👤 **D-06** Total-credits field (degree progress). Recommended: yes
-- [ ] 👤 **D-07** Approve database changes in `gradeiq_test`. Recommended: yes (`gradeiq` stays frozen)
+- [x] 👤 **D-03** Failed courses are left out of the average (national formula); "credits failed" shown next to it; no "counted as 0" view (decided 15 Nov)
+- [x] 👤 **D-05** 1.0 thesis-ready by **30 Nov 2026**; 1.1 launch-ready (decided 15 Nov)
+- [x] 👤 **D-06** No: semester averages and the overall average only; degree progress later (PL-06) (decided 15 Nov)
+- [x] 👤 **D-07** Yes: `gradeiq_test` changes approved; it stays the working database until hosting; `gradeiq` frozen (decided 15 Nov)
 - [x] 👤 **D-08** Credits on each subject: below 0 rejected · 0–30 saved · 31–99 "Are you sure?" · above 99 rejected · whole numbers only (decided 15 Nov, PLAN §3.1)
 - [x] 👤 **D-09** Default credits setting: whole numbers 1–10 only, anything else rejected with a message, no confirmation, no silent clamping (decided 15 Nov, PLAN §3.2)
-- [ ] 👤 F-04 / F-05: confirm "Forgot password?" and "Remember me" stay removed for 1.0 (the new login page already dropped them)
-- [ ] 👤 Record each decision in `PLAN_1.0.md` §3 (you change the plan) — D-08 and D-09 recorded 15 Nov (§3.1, §3.2)
+- [x] 👤 **D-12** Credits failed: "Failed this semester" (fixed) + "Still to pass" (shrinks via "Passed later" / "Won't retake") (decided 15 Nov, PLAN §3.3)
+- [x] 👤 **D-13** Semesters by academic year + half, student picks the current one, no future semesters, earlier ones stay editable (decided 15 Nov, PLAN §3.4)
+- [x] 👤 F-04 / F-05: "Forgot password?" and "Remember me" are built in 1.0, **after the Grade Engine is ready** (decided 15 Nov)
+- [x] 🤖 Record each decision in `PLAN_1.0.md` §3: all recorded 15 Nov
 - [ ] 👤 Open question: does your Neptun still show *Tanulmányi átlagok* with semester credits and averages?
 - [ ] 👤 Open question: which section of your TVSZ says how failed and pass/fail courses count?
 - [x] Open question: commit `fb29253` — now in local history, nothing to pull
 
-## C. Database (plan step 2) — after D-06, D-07
+## C. Database (plan step 2) — ready to start (D-07 ✅)
 
 - [ ] 👥 Subjects can have no grade (NULL) = in progress
 - [ ] 👥 Totals columns on semesters (credits earned, semester average, pass/fail credits)
 - [ ] 👥 Saved goal (per student / current semester), replacing the session value (F-11)
-- [ ] 👥 Total required credits on users (D-06)
 - [ ] 👥 `utf8mb4` connection and tables (F-23, emoji)
 - [ ] 👥 Credit limits per D-08
+- [ ] 👥 Academic year + half on semesters (unique per student) and the student's current semester (D-13)
+- [ ] 👥 "Passed later / won't retake" on failed subjects; credits failed and credits still to pass on totals semesters (D-12)
+- [ ] 👥 Back up `gradeiq_test` before the first change
 - [ ] 👥 Update `gradeiq_schema.sql` to match `gradeiq_test`
 - [ ] 👥 Check existing test data still loads; `gradeiq` untouched
 
@@ -66,8 +70,7 @@ Created 2026-11-15 from `PLAN_1.0.md`, `TEST_FAILURES.md` and the current state 
 - [ ] 👥 Highest possible / lowest if all passed
 - [ ] 👥 "Fails as 0" view (if D-03 keeps it)
 - [ ] 👥 Average needed on remaining credits, shown as example whole grades
-- [ ] 👥 Degree progress (D-06)
-- [ ] 👥 Tests T-01 to T-12 pass and are recorded with dates
+- [ ] 👥 Tests T-01 to T-12 (except T-10, T-12) and HG-01 to HG-08 pass and are recorded with dates
 
 ## E. Subject flow (plan step 4)
 
@@ -96,8 +99,8 @@ Created 2026-11-15 from `PLAN_1.0.md`, `TEST_FAILURES.md` and the current state 
 - [ ] 👥 "Semester finished" view and "What's Next"
 - [ ] 👥 Messages after saving on the dashboard (flash, like Settings)
 - [ ] 👥 New-account welcome card
-- [ ] 👥 Degree progress bar or "add your total credits" prompt (T-12)
 - [ ] 👥 T-03 to T-08 and T-11 work through the pages
+- [ ] 👥 After the Grade Engine is ready: "Forgot password?" and "Remember me" (F-04, F-05)
 
 ## H. Remaining bugs (plan step 8, "Must fix")
 

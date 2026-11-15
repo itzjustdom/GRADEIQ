@@ -10,6 +10,8 @@ Features planned for future versions. These are things GRADEIQ doesn't do yet, n
 | PL-02 | Logged-in version of the home page | Planned | 2026-11-07 |
 | PL-03 | Message when a subject can't be saved | Planned | 2026-11-07 |
 | PL-04 | Undo and audit trail (soft delete) | Planned | 2026-11-08 |
+| PL-05 | Future semesters and planned courses | Planned | 2026-11-15 |
+| PL-06 | Degree progress (total-credits field) | Planned | 2026-11-15 |
 
 ---
 
@@ -89,3 +91,28 @@ The browser controls Back 3. If the user started in a new tab, there may be noth
 - Whether users can see the audit trail, or it's only for the developer.
 
 **Relationship to F-08:** the cascade keys still make sense once this is built. They protect against leftover rows, and only run when something is removed for good.
+
+---
+
+## PL-05 — Future semesters and planned courses
+
+**What it adds:** semesters after the current one, holding **planned** courses, so a student can plan ahead (and later see what a plan would do to their average).
+
+**Why later:** D-13 (`PLAN_1.0.md` §3.4) allows no semesters after the current one in 1.0. "Planned" is a new course status beyond in progress / completed / failed.
+
+**What it needs:**
+- A "planned" status, never counted in Final numbers.
+- Moving planned courses into the current semester when it starts.
+- Clear labels: planned numbers are always Projections.
+
+**To decide:** whether planned courses feed the "what's needed" calculation, or stay a separate what-if view.
+
+---
+
+## PL-06 — Degree progress (total-credits field)
+
+**What it adds:** the student enters their degree's total credits (e.g. 180), and GRADEIQ shows credits earned against it.
+
+**Why later:** D-06 (`PLAN_1.0.md` §3) is "no" for 1.0: 1.0 shows semester averages and the overall average only.
+
+**What it needs:** a total-credits field on the account (national ranges: Bachelor's 180–240, Master's 60–120; `HUNGARIAN_GRADING_AND_CREDITS.md` N-C5), a progress bar, and the old tests T-10 and T-12 from `PLAN_1.0.md` §5.

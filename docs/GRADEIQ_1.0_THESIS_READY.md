@@ -1,0 +1,107 @@
+# GRADEIQ 1.0 — Thesis-ready: Grade Engine (GE) + Thesis-ready (TR)
+
+Created 2026-11-15. **Target: 30 November 2026** (D-05). **All 1.0 decisions are made**; nothing new is added unless the owner chooses to. GRADEIQ 1.0 is **thesis-ready**: it runs on the owner's laptop, calculates correctly, is tested, and is shown to the supervisor and 5–8 testers using synthetic data. Hosting for real students is **GRADEIQ 1.1** (`GRADEIQ_1.1_LAUNCH_READY.md`).
+
+- **`PLAN_1.0.md` stays the guide.** This file groups the work into two lists. The owner decides; Claude records the decisions in the plan.
+- **`CHECKLIST_1.0.md`** keeps the small step-by-step tasks.
+- Grading rules come from `HUNGARIAN_GRADING_AND_CREDITS.md`. Rules not confirmed for the owner's institution stay labelled "check your TVSZ".
+
+**Status:** ✅ Done · 🟡 Decided, not built · ⏳ Decision needed · ⬜ To do
+
+| List | Done | To do |
+|---|---|---|
+| Grade Engine (GE) | 3 | 15 |
+| Thesis-ready (TR) | 7 | 10 |
+
+---
+
+## 1. Grade Engine (GE)
+
+Everything GRADEIQ calculates or decides about grades, credits and averages: the main use of GRADEIQ. All of it is needed for 1.0.
+
+### To do
+
+| ID | Item | Status | Where |
+|---|---|---|---|
+| GE-01 | The average leaves out failed courses (national weighted average, N-A1), per semester and overall. Overall = P ÷ D, never an average of semester averages | 🟡 D-03 (15 Nov) | Plan step 3 |
+| GE-02 | Credits earned, plus failures: "Failed this semester" (never changes) and "Still to pass" on the dashboard (shrinks via "Passed later" / "Won't retake"; editable for totals semesters) | 🟡 D-12 (15 Nov) | Steps 2, 3, 6 |
+| GE-03 | Grade 1 = Failed: status "Failed", no credits earned | 🟡 D-02 | Step 4 |
+| GE-04 | Grades are whole numbers 1–5 only. Decimals rejected; a blank grade means "in progress", never 1 | ⬜ | Step 4 |
+| GE-05 | Course credits follow D-08: below 0 rejected · 0–30 saved · 31–99 "Are you sure?" · above 99 rejected · whole numbers only (fixes F-20) | 🟡 D-08 | Step 4 |
+| GE-06 | 0-credit courses (e.g. PE) count as completed and change no averages | ⬜ | Step 3 |
+| GE-07 | No graded credits yet → "No graded credits yet", not 0.00 | ⬜ | Step 3 |
+| GE-08 | Exact maths; round only on screen: 2 decimals, half up, labelled "check your TVSZ" (`calcGPA` rounds inside the calculation today) | ⬜ | Step 3 |
+| GE-09 | A changed grade replaces the old one (latest result counts), labelled "check your TVSZ" | ⬜ (works; label missing) | Step 4 |
+| GE-10 | Totals-only semesters: credits earned, Neptun's weighted average, pass/fail credits, and **credits failed (optional)** | 🟡 D-01 + owner, 15 Nov | Steps 2, 5 |
+| GE-11 | Possible range: highest possible and lowest if everything is passed | ⬜ | Step 6 |
+| GE-12 | Goal saved in the database (fixes F-11); "what's needed" from real remaining credits (fixes U-02); goal states none / reachable / not reachable / met / missed | ⬜ | Step 6 |
+| ~~GE-13~~ | *Not in 1.0: D-06 is "no". Semester averages and the overall average only. Later: `PLANS.md` PL-06* | — | — |
+| GE-14 | Semesters saved as academic year + half ("2025/26/1"), sorted in academic order; the student picks the current semester; no future semesters; earlier semesters stay editable (today they're sorted by creation date) | 🟡 D-13 (15 Nov) | Steps 2, 6 |
+| GE-15 | Every number labelled Final, In progress or Projection; every unconfirmed rule says so | ⬜ | Step 9 |
+| GE-16 | One test script that runs every worked example (PLAN §5 T-01–T-12 except T-10 and T-12, and HG-01–HG-08 below) | ⬜ | Step 3 |
+
+### GE work order (owner, 15 Nov 2026)
+
+**The Grade Engine comes first, most important to least. TR waits until it's done.** The order follows importance, then what each item needs first.
+
+| Phase | Items | Why this order |
+|---|---|---|
+| **1. Correct numbers now** (no database change) | GE-16 test script → GE-01 failed courses left out, overall average → GE-08 exact maths, round on screen → GE-07 "No graded credits yet" | The average is the main use and is wrong today. Tests come first so every later change can be checked |
+| **2. Input rules** (no database change) | GE-04 whole grades 1–5 only → GE-05 course credits (D-08) → GE-06 0-credit courses | Stops wrong data getting in |
+| **3. Database** (plan step 2, one change after a backup) | Blank grade = in progress; year + half and current semester; "passed later / won't retake"; totals columns; saved goal | Phases 4–5 need these columns |
+| **4. Semesters and status** | GE-04 blank = in progress → GE-03 Failed status → GE-14 semester order and current semester → GE-02 credits failed → GE-10 totals semesters | Makes the overall average work for real students |
+| **5. Goals and labels** | GE-12 saved goal and what's needed → GE-11 possible range → GE-09 "latest counts" label → GE-15 Final / In progress / Projection labels | Builds on everything above |
+
+**Grade Engine tests** (from `HUNGARIAN_GRADING_AND_CREDITS.md`, renamed so they don't clash with PLAN §5):
+
+| ID | Input | Expected |
+|---|---|---|
+| HG-01 | (5 cr, 4), (4 cr, 5), (6 cr, 3), (3 cr, 1) | Average **3.87**; "3 credits failed" |
+| HG-02 | The same, with the 6-credit course also failed | Average **4.44**; 9 credits completed |
+| HG-03 | A 0-credit course completed | Credits and average unchanged |
+| HG-04 | Grade 4.5, or credits 2.5 | Rejected |
+| HG-05 | Only 0-credit courses | "No graded credits yet" |
+| HG-06 | Course credits 45 / 120 | "Are you sure?" then saved / rejected |
+| HG-07 | Average exactly 4.505 | Shows **4.51** |
+| HG-08 | Totals: 25 cr earned, average 4.00, 0 pass/fail, 5 failed; plus a current course (4 cr, grade 1) | Average **4.00**; "9 credits failed" |
+
+### Done
+
+| ID | Item | Done |
+|---|---|---|
+| GE-D1 | Hungarian 1–5 scale only; US scale hidden behind `SHOW_US_SCALE` in `bootstrap.php`, kept for future scales (D-04 / D-10) | 14 Nov 2026 |
+| GE-D2 | Default credits follow D-09: 1–10 whole numbers, anything else rejected with the D-09 message, no silent clamping. Tested on the server and in Chrome | 15 Nov 2026 |
+| GE-D3 | Grading and credit rules researched across 8 institutions (`HUNGARIAN_GRADING_AND_CREDITS.md`) | 15 Nov 2026 |
+
+---
+
+## 2. Thesis-ready (TR)
+
+Everything else needed to finish the thesis version.
+
+### To do
+
+| ID | Item | Where |
+|---|---|---|
+| TR-01 | Finish the design: Settings grading-scale section follows `SHOW_US_SCALE`; `pageshow` on Settings; test the account, password and scale forms; delete `gpa/videos/`; push `ui-migration` | Checklist A |
+| TR-02 | Fix the confirmed bugs: F-09 (last semester can be deleted), F-18 (blank semester name), F-19 (blank subject name on edit), F-23 (emoji → "????", `utf8mb4`), S-14 (database errors shown to visitors) | Checklist H |
+| TR-03 | Retest the bugs the new design probably fixed: F-01, F-02, F-03, F-16, F-17, F-27 (Critical), F-28, F-29 (High), F-30, F-31, S-11 | Checklist H |
+| TR-04 | Help text: "GradeIQ 1.0 uses the Hungarian grading scale only, for now"; where to find the numbers in Neptun for totals semesters | Checklist H (S-11) |
+| TR-05 | Database: back up `gradeiq_test` before step 2; update `gradeiq_schema.sql` afterwards; `gradeiq` stays frozen | Step 2 |
+| TR-06 | Length limits on semester and course names | Step 4 |
+| TR-07 | README: features (Hungarian only) and setup from a fresh copy (Windows; Mac if available) | Checklist J |
+| TR-08 | Evaluation kit: tasks, a short questionnaire (e.g. SUS), a consent note; 5–8 testers on the owner's laptop with synthetic data | Checklist J, K |
+| TR-10 | Merge `ui-migration` into `main`; give the supervisor access | Checklist J, K |
+| TR-11 | **"Forgot password?" and "Remember me"** (F-04, F-05). **Start only after the Grade Engine is ready.** Note: "Forgot password?" usually sends an email, which needs a mail setup on the laptop; choose the method when this starts | PLAN §7 |
+
+### Done
+
+| ID | Item | Done |
+|---|---|---|
+| TR-D1 | Security and account fixes: F-24, F-25, F-10, F-06, F-07, S-15, F-33 | 31 Oct – 7 Nov 2026 |
+| TR-D2 | Data fixes: F-08 (deleting a semester leaves its subjects), F-21 | 14 Nov 2026 |
+| TR-D3 | F-34: every form redirects after saving (Post/Redirect/Get) | 14 Nov 2026 |
+| TR-D4 | New design on the public pages, login/register (with error messages) and dashboard | 14–15 Nov 2026 |
+| TR-D5 | Settings in the new design: preview parts removed, real user data, real semesters in the sidebar, success and error messages, Log Out ends the session | 15 Nov 2026 |
+| TR-D6 | Peek-and-pin sidebar on dashboard and Settings (hover the toolbar button to peek, click to pin) | 15 Nov 2026 |
+| TR-D7 | All 1.0 decisions made and recorded: D-03, D-05 (30 Nov), D-06 (no), D-07 (yes), D-08, D-09, D-12, D-13, F-04/F-05 (after GE) | 15 Nov 2026 |
