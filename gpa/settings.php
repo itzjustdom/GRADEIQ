@@ -223,7 +223,7 @@ function h($v): string {
               </fieldset>
               <div class="actions"><button type="submit" name="save_system" class="btn btn-gray btn-sm">Save</button></div>
             </form>
-            <p class="footnote">GradeIQ 1.0 uses the Hungarian scale only.</p>
+            <p class="footnote">GradeIQ 1.0 uses the Hungarian scale only, for now. More scales may be added in future updates</p>
           </section>
 
           <section aria-labelledby="d-acc-h">
