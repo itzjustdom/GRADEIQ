@@ -10,8 +10,8 @@ Created 2026-11-15. **Target: 30 November 2026** (D-05). **All 1.0 decisions are
 
 | List | Done | To do |
 |---|---|---|
-| Grade Engine (GE) | 5 | 15 (GE-12 part done) |
-| Thesis-ready (TR) | 7 | 10 |
+| Grade Engine (GE) | 6 | 15 (GE-01, GE-12 part done; GE-16 started) |
+| Thesis-ready (TR) | 7 | 11 |
 
 ---
 
@@ -23,7 +23,7 @@ Everything GRADEIQ calculates or decides about grades, credits and averages: the
 
 | ID | Item | Status | Where |
 |---|---|---|---|
-| GE-01 | The average leaves out failed courses (national weighted average, N-A1), per semester and overall. Overall = P ÷ D, never an average of semester averages | 🟡 D-03 (15 Nov) | Plan step 3 |
+| GE-01 | ~~The semester average leaves out failed courses~~ ✅ done 18 Nov (GE-D6). Still to do: the **overall** average across all semesters, P ÷ D, never an average of semester averages | 🟡 Part done | Plan step 3 |
 | GE-02 | Credits earned, plus failures: "Failed this semester" (never changes) and "Still to pass" on the dashboard (shrinks via "Passed later" / "Won't retake"; editable for totals semesters) | 🟡 D-12 (15 Nov) | Steps 2, 3, 6 |
 | GE-03 | Grade 1 = Failed: status "Failed", no credits earned | 🟡 D-02 | Step 4 |
 | GE-04 | Grades are whole numbers 1–5 only. Decimals rejected; a blank grade means "in progress", never 1 | ⬜ | Step 4 |
@@ -38,7 +38,7 @@ Everything GRADEIQ calculates or decides about grades, credits and averages: the
 | ~~GE-13~~ | *Not in 1.0: D-06 is "no". Semester averages and the overall average only. Later: `PLANS.md` PL-06* | — | — |
 | GE-14 | Semesters saved as academic year + half ("2025/26/1"), sorted in academic order; the student picks the current semester; no future semesters; earlier semesters stay editable (today they're sorted by creation date) | 🟡 D-13 (15 Nov) | Steps 2, 6 |
 | GE-15 | Every number labelled Final, In progress or Projection; every unconfirmed rule says so | ⬜ | Step 9 |
-| GE-16 | One test script that runs every worked example (PLAN §5 T-01–T-12 except T-10 and T-12, and HG-01–HG-08 below) | ⬜ | Step 3 |
+| GE-16 | One test script that runs every worked example (PLAN §5 T-01–T-12 except T-10 and T-12, and HG-01–HG-08 below). Started 18 Nov: `test/calc_test.php` runs HG-01 and HG-02 (`C:\xampp\php\php.exe test\calc_test.php`) | 🟡 Started | Step 3 |
 
 ### GE work order (owner, 15 Nov 2026)
 
@@ -74,6 +74,7 @@ Everything GRADEIQ calculates or decides about grades, credits and averages: the
 | GE-D2 | Default credits follow D-09: 1–10 whole numbers, anything else rejected with the D-09 message, no silent clamping. Tested on the server and in Chrome | 15 Nov 2026 |
 | GE-D3 | Grading and credit rules researched across 8 institutions (`HUNGARIAN_GRADING_AND_CREDITS.md`) | 15 Nov 2026 |
 | GE-D4 | `target_gpa` table fixed in `gradeiq_test` (phase 0): `UNIQUE KEY one_goal_per_semester (semester_id)`; foreign keys renamed `target_gpa_user_fk` / `target_gpa_sem_fk` with `ON DELETE CASCADE`. Table was empty; checked with `SHOW CREATE TABLE`. `gradeiq_schema.sql` re-exported by the owner the same evening (structure only) and checked | 15 Nov 2026 |
+| GE-D6 | **Failed courses left out of the semester average** (GE-01 part 1, D-03). `calcGPA($subjects, $gradingSystem)` in `bootstrap.php` skips grade 1 on the Hungarian scale; the scale parameter has no default, so a call without it errors instead of silently counting failures. Dashboard passes the scale; footnote now says failed courses are left out. Tested: `test/calc_test.php` HG-01 3.87 and HG-02 4.44 PASS (both FAILED before the fix: 3.39, 2.72); in Chrome, qa_user_25 semester 46: + failed 4-cr course → 5.00 (old code 3.40), + passed 4-cr grade 3 → 4.20 (old 3.29); no PHP or console errors; test courses 91 and 92 deleted | 18 Nov 2026 |
 | GE-D5 | **Phase 0 done: the goal is saved** in `target_gpa` (fixes **F-11**). Saved only for the user's own semester and within 1.00–5.00; no goal shows "No goal yet" instead of an invented 4.00. Tested P-98 – P-104. Interim: the goal belongs to the viewed semester until D-13's current semester exists | 15 Nov 2026 |
 
 ---
@@ -87,6 +88,7 @@ Everything else needed to finish the thesis version.
 | ID | Item | Where |
 |---|---|---|
 | TR-01 | Finish the design: Settings grading-scale section follows `SHOW_US_SCALE`; `pageshow` on Settings; test the account, password and scale forms; delete `gpa/videos/`; push `ui-migration` | Checklist A |
+| TR-12 | **Migrate the 19 Nov design (D-14)** on a new branch off `ui-migration`: new `dash.php` (overall standing + current semester), new `semesters.php` and `semester.php?id=`, the split CSS files and new `enhance.js`, phone tab bar Dashboard · Semesters · Settings. Grade Engine screens go straight into these pages. Charts, celebrations and Needs Attention: scope open | `baseuigpa/HANDOFF.md` |
 | TR-02 | Fix the confirmed bugs: F-09 (last semester can be deleted), F-18 (blank semester name), F-19 (blank subject name on edit), F-23 (emoji → "????", `utf8mb4`), S-14 (database errors shown to visitors) | Checklist H |
 | TR-03 | Retest the bugs the new design probably fixed: F-01, F-02, F-03, F-16, F-17, F-27 (Critical), F-28, F-29 (High), F-30, F-31, S-11 | Checklist H |
 | TR-04 | Help text: "GradeIQ 1.0 uses the Hungarian grading scale only, for now"; where to find the numbers in Neptun for totals semesters | Checklist H (S-11) |

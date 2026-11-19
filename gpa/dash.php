@@ -129,7 +129,7 @@ if ($activeSemId) {
     $subjects = $stmt->fetchAll();
 }
 
-$currentGPA   = calcGPA($subjects);
+$currentGPA   = calcGPA($subjects, $gradingSystem);
 $targetGPA    = null;
 if ($activeSemId) {
   $stmt = $db->prepare('SELECT target FROM target_gpa WHERE semester_id = ? AND user_id = ?');
@@ -389,9 +389,9 @@ $rulerGoal = $hasGoal ? number_format($targetGPA, 2, '.', '') : '';
           </ol>
           <p class="ruler-key" aria-hidden="true"><span><i class="k-now"></i>This semester</span><?php if ($hasGoal): ?><span><i class="k-goal"></i>Goal</span><?php endif; ?></p>
         </figure>
-        <!-- D-03 is still open: today's calcGPA counts a failed course as 1 -->
+        <!-- D-03 is still open: today's calcGPA counts a failed course as 1  UPDATED NOW CLOSED -->
         <p class="summary-foot">
-          <span>Failed courses (1) count in this average for now. <a class="unconfirmed" href="guide.html#rules">Rule not confirmed</a></span>
+          <span>Failed courses (1) are left out of this average, as the national rule requires. <a class="unconfirmed" href="guide.html#rules">Check your TVSZ</a></span>
           <span>Shown to 2 decimals. <a class="unconfirmed" href="guide.html#rules">Rounding not confirmed</a></span>
         </p>
         <?php endif; ?>

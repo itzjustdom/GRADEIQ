@@ -73,9 +73,10 @@ function percentToLetter(float $pct, string $system = 'us_4'): string {
     return 'F';
 }
 
-function calcGPA(array $subjects): float {
+function calcGPA(array $subjects, string $gradingSystem): float {
     $totalPoints = 0; $totalCredits = 0;
     foreach ($subjects as $s) {
+        if($gradingSystem === 'hu_5' && $s['grade_points'] <= 1) continue;
         $totalPoints  += $s['grade_points'] * $s['credits'];
         $totalCredits += $s['credits'];
     }

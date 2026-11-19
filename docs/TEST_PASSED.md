@@ -151,5 +151,9 @@ Checks run after fixes; full details in `docs/FIXED_RECORDED.md`. `login.html` b
 | P-102 | F-11 | Send goals 6 and 0.5 | Not saved | ✅ Still 4.20 | qa_user_25 |
 | P-103 | F-11 | Send a goal for semester 11 (qa_user_07's) | Refused | ✅ Own goal unchanged; database not inspected | qa_user_25; semester 11 |
 | P-104 | F-11, F-08 | Create semester 49, set goal 3.33, delete it | Deleted with its goal, no error | ✅ No foreign-key error; semester gone | qa_user_25; semester 49 |
+| P-105 | GE-01, HG-01 | `test/calc_test.php`: (5,4), (4,5), (6,3), (3,1 failed) (2026-11-18) | 3.87 | ✅ 3.87 (3.39 before the fix) | none (no database) |
+| P-106 | GE-01, HG-02 | `test/calc_test.php`: (5,4), (4,5), (6,1 failed), (3,1 failed) | 4.44 | ✅ 4.44 (2.72 before the fix) | none (no database) |
+| P-107 | GE-01 | Dashboard: add a failed course (4 cr, grade 1) next to a 6-cr grade 5 | Average stays 5.00 | ✅ 5.00; row shows "Failed, Retake needed" | qa_user_25; semester 46, subject 91 (deleted) |
+| P-108 | GE-01 | Then add a passed course (4 cr, grade 3) | (30 + 12) ÷ 10 = 4.20 | ✅ 4.20; no PHP warnings | qa_user_25; semester 46, subject 92 (deleted) |
 
 **Total: 97 confirmed passes** (P-01 – P-97).
