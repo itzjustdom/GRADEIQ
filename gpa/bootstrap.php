@@ -83,6 +83,68 @@ function calcGPA(array $subjects, string $gradingSystem): float {
     return $totalCredits > 0 ? round($totalPoints / $totalCredits, 2) : 0.0;
 }
 
+// Credits earned: credits of passed courses only (a failed course earns none, D-02).
+// Hungarian scale: grade 2–5 passes. Hidden US scale: anything above 0 (F) passes.
+function creditsEarned(array $subjects, string $gradingSystem): int {
+    $earned = 0;
+    foreach ($subjects as $s) {
+        $passed = $gradingSystem === 'hu_5' ? $s['grade_points'] > 1 : $s['grade_points'] > 0;
+        if ($passed) $earned += (int)$s['credits'];
+    }
+    return $earned;
+}
+
+// Escape text for HTML (course and semester names, username). Shared by every page.
+function h($v): string {
+    return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
+}
+
+// Hungarian word for a 1–5 grade
+function huWord(int $g): string {
+    return [5 => 'jeles', 4 => 'jó', 3 => 'közepes', 2 => 'elégséges', 1 => 'elégtelen'][$g] ?? '';
+}
+
+// A failed course: 1 (elégtelen) on the Hungarian scale, F on the hidden US scale
+function isFailed(array $s, bool $isHu): bool {
+    return $isHu ? (int)$s['grade_points'] <= 1 : trim((string)$s['letter_grade']) === 'F';
+}
+
+// The grade field in the add and edit rows: 5–1 buttons (Hungarian) or a % box (old US accounts).
+// No "Not Yet" yet: an empty grade would be saved as a fail (Grade Engine phase 4, GE-04).
+function gradeField(string $prefix, bool $isHu, $current = null): string {
+    if (!$isHu) {
+        $val = $current === null ? '' : h($current);
+        return '<div class="field"><label for="' . $prefix . '-grade">Grade %</label>'
+             . '<input class="input input-num" type="number" id="' . $prefix . '-grade" name="grade_pct" min="0" max="100" step="0.1" inputmode="decimal" value="' . $val . '" required></div>';
+    }
+    $out = '<fieldset class="field"><legend class="field-label">Grade</legend><div class="seg">';
+    foreach ([5, 4, 3, 2, 1] as $g) {
+        $id      = $prefix . '-g' . $g;
+        $word    = huWord($g);
+        $title   = $g === 1 ? $word . ': failed' : $word;
+        $spoken  = $g === 1 ? $word . ', failed' : $word;
+        $req     = $g === 5 ? ' required' : '';
+        $checked = ($current !== null && (int)$current === $g) ? ' checked' : '';
+        $out .= '<input type="radio" name="grade_pct" id="' . $id . '" value="' . $g . '"' . $req . $checked . '>'
+              . '<label for="' . $id . '" title="' . $title . '">' . $g . '<span class="sr-only"> ' . $spoken . '</span></label>';
+    }
+    return $out . '</div></fieldset>';
+}
+
+// The student's semesters, newest first (the sidebar order of D-14).
+// Interim until D-13 adds academic year + half: newest = created last.
+function userSemesters(PDO $db, int $userId): array {
+    $stmt = $db->prepare('SELECT * FROM semesters WHERE user_id = ? ORDER BY created_at DESC, id DESC');
+    $stmt->execute([$userId]);
+    return $stmt->fetchAll();
+}
+
+// The current semester's id. Interim until D-13's "Make Current":
+// the newest semester. 0 when the student has none.
+function currentSemesterId(array $semesters): int {
+    return empty($semesters) ? 0 : (int)$semesters[0]['id'];
+}
+
 function neededGrade(float $targetGPA, array $subjects, int $remainingCredits, $system = 'us_4'): ?float {
     $currentPoints = 0; $currentCredits = 0;
     foreach ($subjects as $s) {

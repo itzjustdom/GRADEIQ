@@ -16,7 +16,10 @@
      2. Text: labels, .hint, .field-error
      3. .input (text, email, password, number)
      4. .seg — segmented control (the 5-4-3-2-1 grade picker)
+        .icon-seg — the same with an icon before each word (Settings)
      5. .radio-row — a radio button with a title and description
+     6. select.input — a pull-down (Add Semester: academic year)
+     7. .tiles — radio choices drawn as two cards (Courses / Totals)
    ===================================================================== */
 
 /* ── 1. LAYOUT ────────────────────────────────────────────────────── */
@@ -130,7 +133,7 @@
 }
 .seg input:checked + label:hover { background: var(--surface); }   /* the chosen tile doesn't change on hover */
 .seg input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 1px; }   /* keyboard focus ring */
-.seg input[value="1"]:checked + label { color: var(--bad); }      /* choosing 1 (failed) turns its digit rose */
+.seg input[name="grade_pct"][value="1"]:checked + label { color: var(--bad); }   /* choosing grade 1 (failed) turns its digit rose (only grades: Autumn is value 1 too) */
 .seg .is-wide { padding-inline: 12px; }                            /* the wider "Not Yet" option */
 :where(:root[data-theme="dark"]) {
   .seg input:checked + label       { background: var(--midnight-500); box-shadow: inset 0 1px 0 rgb(185 200 255 / .12); }
@@ -151,3 +154,59 @@
 }
 .radio-row b     { display: block; }             /* title on its own line */
 .radio-row .hint { display: block; margin-top: 2px; }   /* description under the title */
+
+/* .icon-seg: [◐ System | ☀ Light | ☾ Dark], [On | Off]. The segmented
+   control above, with an icon and a word side by side in each option. */
+.icon-seg { display: grid; gap: var(--s2); justify-items: start; }
+.icon-seg .seg label {
+  grid-auto-flow: column;                        /* icon and word side by side */
+  gap: 7px;
+  padding-inline: 14px;
+}
+.icon-seg .seg i { font-size: .95em; }
+
+/* ── 6. PULL-DOWN ─────────────────────────────────────────────────────
+   <select class="input">: the browser's own list (best on phones), with
+   our field look and a chevron drawn in the label colour.             */
+select.input {
+  appearance: none;
+  padding-right: 36px;                           /* room for the chevron */
+  background-image: linear-gradient(45deg, transparent 50%, var(--label-2) 50%),
+                    linear-gradient(135deg, var(--label-2) 50%, transparent 50%);   /* two small triangles make a "⌄" */
+  background-position: right 18px top 50%, right 13px top 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums; font-feature-settings: var(--nums);
+}
+
+/* ── 7. TILES: TWO RADIO CHOICES AS CARDS ─────────────────────────────
+   <div class="tiles">
+     <label class="tile"><input type="radio" name="sem_kind" value="courses">
+       <span><b>Courses</b><span class="hint">…</span></span></label>
+   The whole card is the radio's label, so it's one big target. The
+   chosen card gets a cobalt outline AND a filled radio dot, so the
+   choice never shows by colour alone.                                 */
+.tiles { display: grid; gap: var(--s2); }
+@media (min-width: 420px) {
+  .tiles { grid-template-columns: 1fr 1fr; }
+}
+.tile {
+  display: flex; align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--field-on-glass);             /* these sit inside a glass pop-up */
+  box-shadow: inset 0 0 0 1px var(--control-border);
+  font-size: var(--t-sub);
+  cursor: pointer;
+  transition: box-shadow .18s var(--ease), background-color .18s var(--ease);
+}
+.tile input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--accent-fill); }
+.tile b { display: block; font-size: var(--t-body); }
+.tile .hint { display: block; margin-top: 2px; }
+.tile:has(input:checked) { background: var(--accent-tint); box-shadow: inset 0 0 0 2px var(--accent); }
+.tile:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover:not(:has(input:checked)) { box-shadow: inset 0 0 0 1px var(--label-2); }
+}

@@ -99,6 +99,21 @@
                                                       "Failed" red, so colour-blind people can still tell them apart */
   --good-tint:       rgb(var(--lime-rgb) / .28);
   --bad:             var(--rose-700);              /* "Failed", errors, delete — 6.2 : 1 */
+
+  /* Earned / failed as SHAPES (credits bar, chart columns). The same two
+     in light and dark. Picked with the dataviz palette validator (OKLab
+     ΔE×100, Machado colour-blind simulation), because the obvious pair
+     lime-800 + rose-700 looked IDENTICAL to deuteranopes (ΔE 2.7):
+       lime-700 vs rose-700   colour-blind worst 11.2 (target 8),
+                              normal vision 30.8 (floor 15),
+                              both inside the lightness band
+       contrast  light: 3.4 and 6.2 : 1 · dark: 5.1 and 2.8 : 1 (the
+                 2.8 is allowed because every chart has a key, the
+                 numbers on the columns and a table view)
+     "In progress" isn't a colour here: it's amber hatching with an amber
+     outline, so the texture carries it.                                 */
+  --good-fill:       var(--lime-700);
+  --bad-fill:        var(--rose-700);
   --bad-tint:        rgb(var(--rose-rgb) / .12);
 
   --signal:          var(--lime-400);     /* the "now" dot on the 1–5 ruler */
@@ -205,8 +220,7 @@
     --projection:      var(--iris-200);    /* 11 : 1. Paler than the cobalt-300 links, so the two differ in lightness too */
     --projection-tint: rgb(199 151 253 / .14);   /* iris-300 at 14 % */
     --good:            var(--lime-300);    /* 15.3 : 1 */
-    --good-tint:       rgb(var(--lime-rgb) / .12);
-    --bad:             var(--rose-400);    /* 6.3 : 1 */
+    --good-tint:       rgb(var(--lime-rgb) / .12);    --bad:             var(--rose-400);    /* 6.3 : 1 */
     --bad-tint:        rgb(var(--rose-rgb) / .14);
 
     --signal:          var(--lime-400);

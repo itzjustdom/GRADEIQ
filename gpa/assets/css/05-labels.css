@@ -5,8 +5,8 @@
                       .tag-final       solid      — settled by entered grades
                       .tag-progress    dashed     — can still change
                       .tag-projection  iris, "≈"  — what could happen
-                      .tag-optional    grey       — an optional part (D-06, D-03)
-   2. "Rule not confirmed" link   <a class="unconfirmed">
+                      .tag-optional    grey       — neutral: "Empty", "Totals"
+   2. "Check your TVSZ" link   <a class="unconfirmed">
    3. Course status   <span class="status status-done">…Completed</span>
                       .status-done / .status-progress / .status-failed
                       .retake — the "Retake needed" line under Failed
@@ -38,7 +38,9 @@
 .tag-projection::before { content: "≈"; font-weight: 700; }       /* "about": a projection, not a fact */
 .tag-optional   { background: var(--fill); color: var(--label-2); }
 
-/* ── 2. "RULE NOT CONFIRMED" ──────────────────────────────────────── */
+/* ── 2. "CHECK YOUR TVSZ" ─────────────────────────────────────────────
+   Marks a rule that follows the national definition but can differ at
+   a university. Links to guide.html#rules.                            */
 .unconfirmed {
   display: inline-flex; align-items: center; gap: 4px;
   font-size: var(--t-caption);

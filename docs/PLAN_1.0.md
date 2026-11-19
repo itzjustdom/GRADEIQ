@@ -65,7 +65,7 @@ CREATE SEMESTER
 - The two choices disappear once something is saved, so no "don't show again" setting is needed.
 - A semester finishes by itself when no subject is in progress.
 - Wrong grade → edit it, and everything recalculates. Dropped subject → delete it (no "dropped" status in 1.0).
-- Retake → add the subject again in a later semester. Attempts aren't linked automatically in 1.0; the student marks the failure "Passed later" or "Won't retake" (D-12).
+- Retake → add it in a later semester through "Retaking a failed course?", which links it to the failure; when it passes, the failure leaves "Still to pass" (D-12). Without a link, the student marks the failure "Passed later" or "Won't retake".
 - Semesters are sorted by academic year and half; the student picks the current one (D-13).
 
 ---
@@ -83,7 +83,7 @@ CREATE SEMESTER
 | D-07 | Approve database changes in `gradeiq_test` (reverses "no migrations until after launch") | ✅ Decided (owner, 15 Nov 2026): **yes** | Steps 2–6 change `gradeiq_test`, which stays the working database until hosting (1.1). `gradeiq` stays frozen |
 | D-08 | Credits allowed on each subject (replaces F-20, which expected 10) | ✅ Decided (owner, 15 Nov 2026) | Whole numbers only. Below 0: rejected. 0–30: saved. 31–99: "Are you sure?", then saved. Above 99: rejected. Details: §3.1 |
 | D-09 | Default credits setting (Settings → New Courses) | ✅ Decided (owner, 15 Nov 2026) | Whole numbers 1–10 only; anything else rejected with a message. No confirmation, no silent clamping. New accounts start at 3. Details: §3.2 |
-| D-12 | What "credits failed" means after a retake (GE-02) | ✅ Decided (owner, 15 Nov 2026) | Two views: "Failed this semester" (never changes) and "Still to pass" on the dashboard (shrinks when the student marks a failure "Passed later" or "Won't retake"). Details: §3.3 |
+| D-12 | What "credits failed" means after a retake (GE-02) | ✅ Decided (owner, 15 Nov 2026; retake link added 19 Nov 2026) | Two views: "Failed this semester" (never changes) and "Still to pass" on the dashboard. A failure leaves "Still to pass" when **a retake the student linked to it passes**, or when marked "Passed later" or "Won't retake". Details: §3.3 |
 | D-13 | Semester order and the current semester (GE-14) | ✅ Decided (owner, 15 Nov 2026) | Academic year + half ("2025/26/1"), sorted in academic order; the student picks the current semester; no semesters after it in 1.0. Details: §3.4 |
 | D-14 | Interface structure: three places instead of one dashboard | ✅ Decided (owner, 19 Nov 2026) | **Dashboard** (`dash.php`): the overall average (hero number, Final), credits earned and still to pass, the current semester's courses with in-row grade entry, the goal card. **Semesters** (`semesters.php`, new): Add Semester, the current semester, earlier semesters by academic year. **One semester** (`semester.php?id=`, new): that semester's own average, credits earned, failed this semester, its courses or totals, Passed Later / Won't Retake, Make Current. Phone tab bar: Dashboard · Semesters · Settings. Design: `baseuigpa`, `HANDOFF.md` (19 Nov). Migrated on a new branch from `ui-migration`, merged back into `ui-migration`, then `main`. The design's charts, celebrations and Needs Attention come **after 1.0** (owner, 19 Nov; `PLANS.md` PL-07) |
 
@@ -149,11 +149,17 @@ Message shown when rejected:
 | Semester view | **"Failed this semester"** | Credits of courses failed in that semester. History: it never changes, even after a later pass |
 | Dashboard | **"Still to pass"** | Failures the student still has to deal with. It shrinks when a failure is marked as handled |
 
-**How a failure is marked as handled.** Attempts aren't linked automatically in 1.0 (names can differ, and totals semesters have no course names), so the student does it:
-- On a failed course: **"Passed later"** or **"Won't retake"** (e.g. a failed elective replaced by another). Either removes it from "Still to pass"; "Failed this semester" is unchanged.
-- On a totals semester: an editable **"credits still to pass"** number, starting at its optional "credits failed" value (D-01).
+**Linking a retake (owner, 19 Nov 2026).** GRADEIQ never matches attempts by name (names can differ). The **student** links them:
+- While the student has failures still to pass, the add-course row offers **"Retaking a failed course?"** with a list of those courses only.
+- Picking one fills in its name and credits and saves the new course with a link to the failed one (`retake_of` = the failed course's id). The new row shows "Retake of *name* · *semester*".
+- **Retake passes (2–5):** the linked failure leaves "Still to pass" by itself. **Retake fails again:** both stay, and the credits are counted once. **Retake in progress:** nothing changes yet.
+- Deleting the retake removes the link; deleting the failed course empties the link (`ON DELETE SET NULL`). Typing the name instead of picking it creates no link.
 
-Neither view changes the average: failed courses are always left out (D-03).
+**Marking a failure by hand** (no linked retake):
+- On a failed course: **"Passed later"** or **"Won't retake"** (e.g. a failed elective replaced by another). Either removes it from "Still to pass"; "Failed this semester" is unchanged. **"Mark as still to pass"** undoes it.
+- On a totals semester: an editable **"credits still to pass"** number, starting at its optional "credits failed" value (D-01), since totals have no rows to link.
+
+"Still to pass" is calculated on every page load: credits of failed courses, minus those with a passing linked retake or a manual mark. Nothing in this section changes the average: failed courses are always left out (D-03), and the old grade is never changed.
 
 ### 3.4 D-13: semester order and the current semester
 
@@ -190,7 +196,7 @@ Neither view changes the average: failed courses are always left out (D-03).
 - Neptun import or any Neptun connection.
 - Goals for graduation or diploma classification.
 - Grades within a course (assessments and exam scores).
-- Retake linking, "dropped" and "recognised" statuses.
+- Automatic matching of retakes by name (the student links them instead, D-12), retake history, "dropped" and "recognised" statuses.
 - Pass/fail subjects in subject-by-subject semesters (pass/fail credits are only entered through totals).
 - Rule-profile settings, explain views and a what-if screen.
 - Undo and audit trail (PL-04), grade history (F-12) and session timeout (PL-01).
@@ -255,7 +261,7 @@ All data is synthetic.
 | Step | What | Done when | Depends on | Status |
 |---|---|---|---|---|
 | 1 | **Finish F-34:** Set Target redirect; Settings' four forms with messages kept across the redirect; then test all 17 F-34 checks in Chrome | All 17 checks pass and are recorded | — | ✅ Done 2026-11-14 (one follow-up: `pageshow` reload on `dash.php` and `settings.php`) |
-| 2 | **Database (`gradeiq_test` only):** subjects without a grade count as in progress; totals columns on semesters (incl. optional credits failed and credits still to pass); a saved goal; academic year + half on semesters and the student's current semester (D-13); "passed later / won't retake" on failed subjects (D-12); `utf8mb4` connection (F-23). Back up `gradeiq_test` first. Update `gradeiq_schema.sql` | The schema file matches the test database; existing test data still loads | D-07 ✅ | ⬜ Ready to start |
+| 2 | **Database (`gradeiq_test` only):** subjects without a grade count as in progress; totals columns on semesters (incl. optional credits failed and credits still to pass); a saved goal; academic year + half on semesters and the student's current semester (D-13); "passed later / won't retake" on failed subjects and a `retake_of` link (nullable, `ON DELETE SET NULL`) on subjects (D-12); `utf8mb4` connection (F-23). Back up `gradeiq_test` first. Update `gradeiq_schema.sql` | The schema file matches the test database; existing test data still loads | D-07 ✅ | ✅ Done 19 Nov (schema file needs its CHECK rules added by hand; `utf8mb4` connection, F-23, is a code change still to do) |
 | 3 | **Calculations:** the §5 formulas in `bootstrap.php`, replacing `calcGPA`/`neededGrade` | T-01 to T-12 give the expected results | D-03, step 2 | ⬜ |
 | 4 | **Subject flow:** add without a grade, enter a grade later, statuses shown as text chips (replaces F-15's styling) | Flow in §2 works in Chrome | Step 3 | ⬜ |
 | 5 | **Totals-only semesters:** the two choices in an empty semester, the totals form with validation, replacing totals with subjects | T-02 and T-09 work through the pages | Step 3 | ⬜ |
@@ -330,3 +336,5 @@ All data is synthetic.
 | 2026-11-15 | D-05 date set: 30 Nov 2026. D-06: no degree progress in 1.0 (T-10, T-12 removed; PL-06). D-07: yes, `gradeiq_test` used until hosting; step 2 ready to start. F-04/F-05 built in 1.0 after the Grade Engine. Step 7 records the peek sidebar. **All 1.0 decisions are now made** | Owner (written in by Claude) |
 | 2026-11-15 | Grade Engine first, most important to least (work order in `GRADEIQ_1.0_THESIS_READY.md`) | Owner (written in by Claude) |
 | 2026-11-19 | D-14: three-place interface (Dashboard, Semesters, One semester) from the updated design (`baseuigpa/HANDOFF.md`), migrated on a new branch off `ui-migration`. Charts, celebrations and Needs Attention: after 1.0 (PL-07) | Owner (written in by Claude) |
+| 2026-11-19 | D-12 extended: the student links a retake to the failed course ("Retaking a failed course?" in the add row, `retake_of`); a passing linked retake removes the failure from "Still to pass". §2, §3.3, §4 and step 2 updated. Not built yet | Owner (written in by Claude) |
+| 2026-11-19 | Status: the 19 Nov design migrated on `ui1.0` (TR-12 done); overall average and credits earned built (GE-01 done); F-18, F-19 resolved; F-09 fix written | Claude, at the owner's request |

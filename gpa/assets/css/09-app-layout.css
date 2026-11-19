@@ -1,7 +1,7 @@
 /* =====================================================================
    09 · APP LAYOUT — the frame of the signed-in pages
    =====================================================================
-   (dash.html, settings.html)
+   (dash.html, semesters.html, semester.html, settings.html)
 
      ┌──────────┬──────────────────────────────┐
      │ .sidebar │ .main                        │
@@ -53,8 +53,9 @@
     transition: visibility 0s linear .25s;   /* …but only after the slide has finished */
   }
 
-  /* PEEK (enhance.js §3, mouse only): while the sidebar is hidden, hovering
-     the toolbar button shows it floating over the page; clicking pins it.
+  /* PEEK (GradeIQ addition, owner 15 Nov 2026; enhance.js §3, mouse only):
+     while the sidebar is hidden, hovering the toolbar button shows it
+     floating over the page; clicking pins it.
        is-peeking       floating, slid in
        is-peek-closing  floating, sliding out (0.2 s)
        is-pinning       floating while the page column slides back (0.25 s) */
@@ -68,7 +69,7 @@
     transition: visibility 0s;               /* visible at once */
     box-shadow: var(--shadow-pop);           /* "this floats" */
   }
-  .shell.sidebar-collapsed.is-peeking .sidebar     { animation: sb-peek-in  .22s var(--ease) both; }
+  .shell.sidebar-collapsed.is-peeking .sidebar      { animation: sb-peek-in  .22s var(--ease) both; }
   .shell.sidebar-collapsed.is-peek-closing .sidebar { animation: sb-peek-out .2s  var(--ease) both; }
   .shell.is-pinning .sidebar { box-shadow: none; }   /* settling into its column */
 
@@ -93,14 +94,15 @@
 
 .sb-group { display: grid; gap: 2px; }       /* a block of links (nav, or the semester list) */
 
-.sb-h {                                      /* small group heading, e.g. "Semesters" + the + button */
+.sb-h {                                      /* small group heading: "Semesters", itself a link to the list page */
   display: flex; align-items: center; justify-content: space-between;
   padding: 0 6px 4px 10px;
   font-size: var(--t-foot); font-weight: 600;
   letter-spacing: .01em;
   color: var(--label-2);
 }
-.sb-h h2 { font-size: inherit; font-weight: inherit; }   /* the heading inside looks like the row, not a big h2 */
+.sb-h a { color: inherit; }                  /* grey like a heading; underline on hover says it's a link */
+.sb-h a[aria-current="page"] { color: var(--label); }
 
 .sb-link {                                   /* one sidebar row (Dashboard, Settings, a semester…) */
   display: flex; align-items: center;
@@ -125,6 +127,7 @@
 :where(:root[data-theme="dark"]) {
   .sb-link[aria-current="page"] { background: rgb(var(--cobalt-rgb) / .22); }
 }
+.sb-link.is-add { color: var(--accent); font-weight: 500; }   /* "+ Add Semester": a visible text row at the end of the list, not a tiny + */
 @media (hover: hover) and (pointer: fine) {
   .sb-link:hover i { transform: scale(1.08); }   /* the icon grows slightly under the mouse */
 }
@@ -201,7 +204,9 @@
 }
 
 /* ── 5. PHONE TAB BAR ─────────────────────────────────────────────────
-   A floating glass capsule with Dashboard · Settings · Help.           */
+   A floating glass capsule with Dashboard · Semesters · Settings.
+   Navigation only, never actions (HIG tab-bars.md). Help is reached
+   from Settings and the sidebar.                                      */
 .tabbar {
   position: fixed;                                   /* stays at the bottom of the screen */
   left: 12px; right: 12px;
@@ -254,9 +259,13 @@
   margin-left: auto;
 }
 .page-sub { flex-basis: 100%; font-size: var(--t-sub); color: var(--label-2); }   /* a line of text under the title */
+.page-h .eyebrow { flex-basis: 100%; margin-bottom: -6px; }   /* sits tight above the title */
 
-@media (min-width: 768px) {
-  .sem-pick { display: none; }               /* the phone-only "Semesters" picker (the sidebar has the list) */
+.eyebrow {                                   /* a small line above a title: "2026/27/1 · Current semester" */
+  font-size: var(--t-foot); font-weight: 600;
+  letter-spacing: 0;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums; font-feature-settings: var(--nums);
 }
 
 /* ── 7. SECTIONS AND CARDS ────────────────────────────────────────── */

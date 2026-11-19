@@ -10,8 +10,8 @@ Created 2026-11-15. **Target: 30 November 2026** (D-05). **All 1.0 decisions are
 
 | List | Done | To do |
 |---|---|---|
-| Grade Engine (GE) | 6 | 15 (GE-01, GE-12 part done; GE-16 started) |
-| Thesis-ready (TR) | 7 | 11 |
+| Grade Engine (GE) | 7 | 14 (GE-07, GE-12 part done; GE-16 started) |
+| Thesis-ready (TR) | 8 | 10 |
 
 ---
 
@@ -23,13 +23,13 @@ Everything GRADEIQ calculates or decides about grades, credits and averages: the
 
 | ID | Item | Status | Where |
 |---|---|---|---|
-| GE-01 | ~~The semester average leaves out failed courses~~ ✅ done 18 Nov (GE-D6). Still to do: the **overall** average across all semesters, P ÷ D, never an average of semester averages | 🟡 Part done | Plan step 3 |
-| GE-02 | Credits earned, plus failures: "Failed this semester" (never changes) and "Still to pass" on the dashboard (shrinks via "Passed later" / "Won't retake"; editable for totals semesters) | 🟡 D-12 (15 Nov) | Steps 2, 3, 6 |
+| GE-01 | ~~Failed courses left out; overall average across all semesters~~ ✅ done 18–19 Nov (GE-D6, GE-D7). Totals semesters join it with GE-10 | ✅ | Plan step 3 |
+| GE-02 | Failures: "Failed this semester" (never changes) and "Still to pass" (both shown since 19 Nov). Still to build: **"Retaking a failed course?" in the add row, linking the retake (`retake_of`)** so a passing retake removes the failure from "Still to pass" by itself; "Passed later" / "Won't retake" / undo by hand; editable "still to pass" for totals semesters (D-12, extended 19 Nov) | 🟡 Part done | Steps 2, 4 |
 | GE-03 | Grade 1 = Failed: status "Failed", no credits earned | 🟡 D-02 | Step 4 |
 | GE-04 | Grades are whole numbers 1–5 only. Decimals rejected; a blank grade means "in progress", never 1 | ⬜ | Step 4 |
 | GE-05 | Course credits follow D-08: below 0 rejected · 0–30 saved · 31–99 "Are you sure?" · above 99 rejected · whole numbers only (fixes F-20) | 🟡 D-08 | Step 4 |
 | GE-06 | 0-credit courses (e.g. PE) count as completed and change no averages | ⬜ | Step 3 |
-| GE-07 | No graded credits yet → "No graded credits yet", not 0.00 | ⬜ | Step 3 |
+| GE-07 | No graded credits yet → "No graded credits yet", not 0.00. Dashboard and semester pages done 19 Nov; `calcGPA` itself still returns 0.0 when nothing counts (callers check credits earned first) | 🟡 Part done | Step 3 |
 | GE-08 | Exact maths; round only on screen: 2 decimals, half up, labelled "check your TVSZ" (`calcGPA` rounds inside the calculation today) | ⬜ | Step 3 |
 | GE-09 | A changed grade replaces the old one (latest result counts), labelled "check your TVSZ" | ⬜ (works; label missing) | Step 4 |
 | GE-10 | Totals-only semesters: credits earned, Neptun's weighted average, pass/fail credits, and **credits failed (optional)** | 🟡 D-01 + owner, 15 Nov | Steps 2, 5 |
@@ -49,7 +49,7 @@ Everything GRADEIQ calculates or decides about grades, credits and averages: the
 | **0. Saved goal first** (owner, 15 Nov) | GE-12, the saving part: the goal is stored in `target_gpa` instead of the session (fixes F-11); one goal per semester, deleted with its semester. "What's needed" and goal states stay in phase 5 | The owner's priority: today the goal is lost at logout |
 | **1. Correct numbers now** (no database change) | GE-16 test script → GE-01 failed courses left out, overall average → GE-08 exact maths, round on screen → GE-07 "No graded credits yet" | The average is the main use and is wrong today. Tests come first so every later change can be checked |
 | **2. Input rules** (no database change) | GE-04 whole grades 1–5 only → GE-05 course credits (D-08) → GE-06 0-credit courses | Stops wrong data getting in |
-| **3. Database** (plan step 2, one change after a backup) | Blank grade = in progress; year + half and current semester; "passed later / won't retake"; totals columns; saved goal | Phases 4–5 need these columns |
+| **3. Database** (plan step 2, one change after a backup) — ✅ done 19 Nov (GE-D8) | Blank grade = in progress; year + half and current semester; "passed later / won't retake"; totals columns; saved goal | Phases 4–5 need these columns |
 | **4. Semesters and status** | GE-04 blank = in progress → GE-03 Failed status → GE-14 semester order and current semester → GE-02 credits failed → GE-10 totals semesters | Makes the overall average work for real students |
 | **5. Goals and labels** | GE-12 saved goal and what's needed → GE-11 possible range → GE-09 "latest counts" label → GE-15 Final / In progress / Projection labels | Builds on everything above |
 
@@ -74,6 +74,8 @@ Everything GRADEIQ calculates or decides about grades, credits and averages: the
 | GE-D2 | Default credits follow D-09: 1–10 whole numbers, anything else rejected with the D-09 message, no silent clamping. Tested on the server and in Chrome | 15 Nov 2026 |
 | GE-D3 | Grading and credit rules researched across 8 institutions (`HUNGARIAN_GRADING_AND_CREDITS.md`) | 15 Nov 2026 |
 | GE-D4 | `target_gpa` table fixed in `gradeiq_test` (phase 0): `UNIQUE KEY one_goal_per_semester (semester_id)`; foreign keys renamed `target_gpa_user_fk` / `target_gpa_sem_fk` with `ON DELETE CASCADE`. Table was empty; checked with `SHOW CREATE TABLE`. `gradeiq_schema.sql` re-exported by the owner the same evening (structure only) and checked | 15 Nov 2026 |
+| GE-D8 | **Phase 3 done: the database change** (by the owner, phpMyAdmin, `gradeiq_test`): `subjects` gets `failure_resolution`, `retake_of` (FK to `subjects`, ON DELETE SET NULL), and `grade_pct` / `grade_points` default NULL (empty = in progress); `semesters` gets `academic_year_start`, `half`, `UNIQUE one_semester_per_half (user_id, academic_year_start, half)`, `CHECK half_is_1_or_2`; `users` gets `current_semester_id` (FK to `semesters`, ON DELETE SET NULL); new table `semester_totals` (PK `semester_id`, FK ON DELETE CASCADE; `credits_earned`, `weighted_avg` DECIMAL(3,2), `pass_fail_credits` default 0, `credits_failed`, `credits_still_to_pass`; 3 CHECK rules). Each table checked with `SHOW CREATE TABLE`. `gradeiq_schema.sql` re-exported: phpMyAdmin left out the 4 CHECK rules and ENGINE/charset on `semesters` and `semester_totals` (live database was correct; the file was completed by hand on 20 Nov from the owner's `SHOW CREATE TABLE`). Optional clean-ups (target_gpa's redundant key, `grading_system` default) not done | 19 Nov 2026 |
+| GE-D7 | **Overall average across all semesters** (GE-01 part 2) and **credits earned** (`creditsEarned()` in `bootstrap.php`), shown as the Dashboard's hero numbers; "Still to pass" = credits of failed courses (none can be marked dealt with yet, D-12); "No graded credits yet" instead of 0.00 on the Dashboard (GE-07, Dashboard part). Goal now compared with the overall average. Tests HG-10a–c PASS; checked in Chrome: (9 + 30 + 15) ÷ 12 = 4.50, then 70 ÷ 18 = 3.89 after edits | 19 Nov 2026 |
 | GE-D6 | **Failed courses left out of the semester average** (GE-01 part 1, D-03). `calcGPA($subjects, $gradingSystem)` in `bootstrap.php` skips grade 1 on the Hungarian scale; the scale parameter has no default, so a call without it errors instead of silently counting failures. Dashboard passes the scale; footnote now says failed courses are left out. Tested: `test/calc_test.php` HG-01 3.87 and HG-02 4.44 PASS (both FAILED before the fix: 3.39, 2.72); in Chrome, qa_user_25 semester 46: + failed 4-cr course → 5.00 (old code 3.40), + passed 4-cr grade 3 → 4.20 (old 3.29); no PHP or console errors; test courses 91 and 92 deleted | 18 Nov 2026 |
 | GE-D5 | **Phase 0 done: the goal is saved** in `target_gpa` (fixes **F-11**). Saved only for the user's own semester and within 1.00–5.00; no goal shows "No goal yet" instead of an invented 4.00. Tested P-98 – P-104. Interim: the goal belongs to the viewed semester until D-13's current semester exists | 15 Nov 2026 |
 
@@ -88,7 +90,7 @@ Everything else needed to finish the thesis version.
 | ID | Item | Where |
 |---|---|---|
 | TR-01 | Finish the design: Settings grading-scale section follows `SHOW_US_SCALE`; `pageshow` on Settings; test the account, password and scale forms; delete `gpa/videos/`; push `ui-migration` | Checklist A |
-| TR-12 | **Migrate the 19 Nov design (D-14)** on a new branch off `ui-migration`: new `dash.php` (overall standing + current semester), new `semesters.php` and `semester.php?id=`, the split CSS files and new `enhance.js`, phone tab bar Dashboard · Semesters · Settings. Grade Engine screens go straight into these pages. Charts, celebrations and Needs Attention are left out (after 1.0, PL-07) | `baseuigpa/HANDOFF.md` |
+| ~~TR-12~~ | ~~Migrate the 19 Nov design (D-14)~~ ✅ Done 19 Nov on `ui1.0` (TR-D8). Grade Engine screens go straight into these pages from now on | `baseuigpa/HANDOFF.md` |
 | TR-02 | Fix the confirmed bugs: F-09 (last semester can be deleted), F-18 (blank semester name), F-19 (blank subject name on edit), F-23 (emoji → "????", `utf8mb4`), S-14 (database errors shown to visitors) | Checklist H |
 | TR-03 | Retest the bugs the new design probably fixed: F-01, F-02, F-03, F-16, F-17, F-27 (Critical), F-28, F-29 (High), F-30, F-31, S-11 | Checklist H |
 | TR-04 | Help text: "GradeIQ 1.0 uses the Hungarian grading scale only, for now"; where to find the numbers in Neptun for totals semesters | Checklist H (S-11) |
@@ -109,4 +111,5 @@ Everything else needed to finish the thesis version.
 | TR-D4 | New design on the public pages, login/register (with error messages) and dashboard | 14–15 Nov 2026 |
 | TR-D5 | Settings in the new design: preview parts removed, real user data, real semesters in the sidebar, success and error messages, Log Out ends the session | 15 Nov 2026 |
 | TR-D6 | Peek-and-pin sidebar on dashboard and Settings (hover the toolbar button to peek, click to pin) | 15 Nov 2026 |
+| TR-D8 | **19 Nov design migrated (TR-12, D-14)** on branch `ui1.0`, by Claude at the owner's request: new CSS (split `10-grades`, `10a-overview`, `10b-semesters`, `10c-charts`; `99-preview` removed) and `enhance.js` with the **peek and pin re-applied**; public pages `index`, `about`, `guide`; new `settings.php` (This Device, scale as information unless `SHOW_US_SCALE`, Help, `pageshow`); new `dash.php` (overall standing, current semester, goal card); **new `semesters.php` and `semester.php?id=`**. Shared code: `partials/sidebar.php` (keeps the owner's Log Out button), `partials/tabbar.php`, `partials/course_list.php`, `course_actions.php`; `h()`, `huWord()`, `isFailed()`, `gradeField()`, `userSemesters()`, `currentSemesterId()` moved into `bootstrap.php`. Interim: current semester = newest; credits boxes 1–30 until GE-05. Fixed along the way: F-18, F-19 (blank names), F-09 (last semester; refusal not yet tested). Checked: `php -l` on all files, tests PASS, partials return 404 when opened directly, every form in Chrome (qa_user_25), phone width on all 4 pages, peek, console clean | 19 Nov 2026 |
 | TR-D7 | All 1.0 decisions made and recorded: D-03, D-05 (30 Nov), D-06 (no), D-07 (yes), D-08, D-09, D-12, D-13, F-04/F-05 (after GE) | 15 Nov 2026 |

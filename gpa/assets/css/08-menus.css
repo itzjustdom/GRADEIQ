@@ -11,6 +11,8 @@
 
    Panel options:  .is-left   open towards the right (anchored left)
                    .is-form   a panel that holds a small form
+                   .is-sheet  on phones, rises from the bottom of the
+                              screen as a sheet (Add Semester)
    Inside:         .menu-item, .menu-sep (a divider)
    Confirmation:   <details class="pop confirm"> inside a panel, with a
                    .confirm-box holding the text and the real form.
@@ -35,7 +37,33 @@
 .pop-panel.is-left { right: auto; left: 0; }                       /* opens towards the right */
 .pop-panel.is-form { padding: var(--s4); width: min(340px, calc(100vw - 32px)); }   /* roomier, fixed width for a form */
 
-.menu-form { padding: 6px 10px 8px; }     /* a small form sitting among menu items (phone Semesters picker) */
+.pop-panel.is-form.is-wide { width: min(400px, calc(100vw - 32px)); max-width: min(400px, calc(100vw - 32px)); }   /* a longer form (Add Semester) */
+
+/* Bottom sheet (phones): a form that's too tall for a pop-up rises from
+   the bottom edge, where a thumb can reach it, over a dimmed page.
+   Still the same <details>, so it opens and closes without JavaScript. */
+@media (max-width: 639px) {
+  .pop-panel.is-sheet {
+    position: fixed;
+    top: auto; left: 8px; right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    z-index: 70;                          /* above the tab bar (50) */
+    width: auto; max-width: none;
+    max-height: calc(100vh - 48px);
+    overflow: auto;                       /* a long form scrolls inside the sheet */
+    padding: var(--s5);
+    border-radius: 24px;
+  }
+  .pop[open]:has(> .pop-panel.is-sheet)::before {   /* the dimmed page behind the sheet; a tap on it closes the sheet (enhance.js §2) */
+    content: "";
+    position: fixed; inset: 0;
+    z-index: 65;
+    background: rgb(5 7 13 / .35);
+  }
+}
+
+.menu-form { padding: 6px 10px 8px; }     /* a small form sitting among menu items */
+button.menu-item { font: inherit; }        /* a menu row that submits a form looks like the link rows */
 
 .menu-item {
   display: flex; align-items: center;

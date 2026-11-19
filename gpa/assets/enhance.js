@@ -15,6 +15,9 @@
      7. Glass light that follows the mouse
      8. Focus the error summary after a failed save
      9. Appearance: System / Light / Dark (Settings)
+    10. Open a pop-up from a link (…/semesters.html#add-semester)
+    11. Celebrations: the setting, and the rare "well done" moment
+    12. Charts: Escape hides a tooltip
 
    Each section starts by looking for its elements and simply does
    nothing on pages that don't have them.
@@ -72,6 +75,15 @@
   document.addEventListener('click', function (e) {
     if (!e.target.closest(POPS)) closeAllPops(null);
 
+    // On phones, Add Semester is a bottom sheet over a dimmed page. The
+    // dimmed part is drawn by the <details> itself (08-menus.css), so a
+    // tap on it lands on the <details> element: close that sheet.
+    if (e.target.matches && e.target.matches(POPS) && e.target.open) {
+      e.target.open = false;
+      var opener = e.target.querySelector('summary');
+      if (opener) opener.focus();
+    }
+
     var cancel = e.target.closest('[data-close]');
     if (!cancel) return;
     var d = cancel.closest('details');
@@ -108,11 +120,12 @@
     var saved = null;
     try { saved = localStorage.getItem('gradeiq-sidebar'); } catch (err) { /* ignore */ }
 
-    /* PEEK (mouse or trackpad only). While the sidebar is hidden, resting
-       the mouse on the toolbar button shows the sidebar floating over the
-       page; moving into it keeps it open; leaving both slides it away.
-       Clicking the button pins it. Touch screens and the keyboard keep
-       the plain show/hide. The look is in 09-app-layout.css §1.        */
+    /* PEEK (GradeIQ addition, owner 15 Nov 2026; mouse or trackpad only).
+       While the sidebar is hidden, resting the mouse on the toolbar button
+       shows the sidebar floating over the page; moving into it keeps it
+       open; leaving both slides it away. Clicking the button pins it.
+       Touch screens and the keyboard keep the plain show/hide.
+       The look is in 09-app-layout.css §1.                             */
     var sidebar = shell.querySelector('.sidebar');
     var peekOn = finePointer && sidebar;
     var openTimer = null;     // hover intent: wait before opening
@@ -571,5 +584,97 @@
         applyTheme(radio.value, true);
       });
     });
+  });
+
+
+  /* ── 10. OPEN A POP-UP FROM A LINK ─────────────────────────────────
+     The sidebar's "+ Add Semester" links to semesters.html#add-semester.
+     If the #name in the address is a pop-up (<details class="pop">) or
+     something inside one, open it and put the cursor in its first
+     field. Works on page load and when the #name changes.
+     Without JavaScript the link still lands next to the Add Semester
+     button, one tap away.                                            */
+  function openFromHash() {
+    var id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    var target = document.getElementById(id);
+    if (!target) return;
+    var pop = target.matches(POPS) ? target : target.closest(POPS);
+    if (!pop) return;
+    pop.open = true;
+    var field = pop.querySelector('select, input:not([type="hidden"]):not([type="radio"])');
+    if (field) setTimeout(function () { field.focus({ preventScroll: true }); }, 60);   // after the pop-up has drawn
+  }
+  openFromHash();
+  window.addEventListener('hashchange', openFromHash);
+
+
+  /* ── 11. CELEBRATIONS ──────────────────────────────────────────────
+     A .celebrate card is printed by the server only after a rare
+     moment (semester finished, goal met, best semester so far). This
+     adds the small animation: the badge pops and a few lime sparks
+     drift out, once (10a-overview.css §5).
+     It's skipped when:
+       • Settings → Celebrations is Off (saved on this device,
+         localStorage "gradeiq-celebrate" = "off"), or
+       • the device asks for less motion.
+     The card itself always shows; only the motion is optional.      */
+  var CELEBRATE_KEY = 'gradeiq-celebrate';
+  var SPARKS = 12;                              // how many sparks
+
+  function celebrationsOn() {
+    try { return localStorage.getItem(CELEBRATE_KEY) !== 'off'; }
+    catch (err) { return true; }                // storage blocked: the default (On)
+  }
+
+  // The On / Off control in Settings
+  document.querySelectorAll('[data-celebrate-setting]').forEach(function (section) {
+    section.hidden = false;                     // it works now that the script runs
+    section.querySelectorAll('input[name="celebrate"]').forEach(function (radio) {
+      radio.checked = radio.value === (celebrationsOn() ? 'on' : 'off');
+      radio.addEventListener('change', function () {
+        if (!radio.checked) return;
+        try {
+          if (radio.value === 'on') localStorage.removeItem(CELEBRATE_KEY);
+          else localStorage.setItem(CELEBRATE_KEY, 'off');
+        } catch (err) { /* storage blocked: nothing to remember */ }
+      });
+    });
+  });
+
+  // Play it on every celebration card on the page
+  if (celebrationsOn() && !reduceMotion) {
+    document.querySelectorAll('.celebrate').forEach(function (card) {
+      var badge = card.querySelector('.celebrate-badge');
+      if (!badge) return;
+      for (var i = 0; i < SPARKS; i++) {
+        var spark = document.createElement('span');
+        spark.className = 'spark';
+        spark.setAttribute('aria-hidden', 'true');
+        spark.style.setProperty('--i', i);                                  // start one after another
+        spark.style.setProperty('--a', (i * 360 / SPARKS) + 'deg');          // evenly round the badge
+        spark.style.setProperty('--d', (36 + (i % 3) * 12) + 'px');          // three distances, so it isn't a perfect ring
+        badge.appendChild(spark);
+      }
+      card.classList.add('is-playing');         // CSS runs it (on a hidden design state, it runs when the state shows)
+    });
+  }
+
+
+  /* ── 12. CHARTS: ESCAPE HIDES A TOOLTIP ────────────────────────────
+     Chart tooltips show on hover and focus (pure CSS, 10c-charts.css
+     §5). WCAG 1.4.13 asks that they can be dismissed without moving
+     the pointer: Escape hides them until the pointer leaves the chart
+     or focus moves to another mark.                                  */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var focused = document.activeElement && document.activeElement.closest ? document.activeElement.closest('.chart') : null;
+    if (focused) focused.classList.add('tips-off');
+    document.querySelectorAll('.chart:hover').forEach(function (c) { c.classList.add('tips-off'); });
+  });
+  document.querySelectorAll('.chart').forEach(function (chart) {
+    var showAgain = function () { chart.classList.remove('tips-off'); };
+    chart.addEventListener('pointerleave', showAgain);
+    chart.addEventListener('focusin', showAgain);
   });
 })();

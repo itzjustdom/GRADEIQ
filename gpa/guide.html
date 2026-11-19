@@ -87,7 +87,7 @@
         <li><a href="#grades">Enter grades</a></li>
         <li><a href="#finished">When a semester finishes</a></li>
         <li><a href="#average">How the average works</a></li>
-        <li><a href="#rules">Rules not yet confirmed</a></li>
+        <li><a href="#rules">Check your TVSZ</a></li>
         <li><a href="#not">What 1.0 doesn't do</a></li>
       </ol>
     </nav>
@@ -96,13 +96,14 @@
       <h2 id="account">Create your account</h2>
       <p>Choose a username, enter your email, and pick a password of at least 8 characters. You're signed in straight away, with an empty first semester ready.</p>
 
-      <h2 id="semester">Start a semester</h2>
-      <p>An empty semester gives you two choices:</p>
+      <h2 id="semester">Add a semester</h2>
+      <p>Go to <strong>Semesters</strong> and choose <strong>Add Semester</strong>. Pick the academic year and the half (autumn or spring), then what you'll enter:</p>
       <ul class="ticks">
-        <li><span><strong>Add Your First Course</strong>, for the semester you're taking now.</span></li>
-        <li><span><strong>Already Finished? Enter Totals Only</strong>, for a semester that's over. Copy three numbers from Neptun: credits earned, the semester's weighted average (<span lang="hu">súlyozott tanulmányi átlag</span>, not the <span lang="hu">kreditindex</span>), and pass/fail credits.</span></li>
+        <li><span><strong>Courses</strong>, for the semester you're taking now: each course and, later, its grade.</span></li>
+        <li><span><strong>Totals</strong>, for a semester that's over. Copy the numbers from Neptun: credits earned, the semester's weighted average (<span lang="hu">súlyozott tanulmányi átlag</span>, not the <span lang="hu">kreditindex</span>), pass/fail credits and credits failed.</span></li>
       </ul>
-      <p>A semester holds totals or courses, never both, so nothing is counted twice. You can replace totals with courses later. The two choices disappear once you've saved something.</p>
+      <p>A semester holds totals or courses, never both, so nothing is counted twice. You can replace totals with courses later. Only semesters that have started can be added; adding one later than your current semester makes it the current one.</p>
+      <p>Your <strong>Dashboard</strong> shows your overall numbers and your current semester's courses, so that's where most grades go in. Every other semester is a tap away under <strong>Semesters</strong>, and stays editable for late grades.</p>
 
       <h2 id="courses">Add your courses</h2>
       <p>Use the row at the end of the course list. Each course needs a name and its credits. You know the credits from the start; the grade comes later, so leave the grade on <strong>Not Yet</strong>. The course then shows as <span class="status status-progress"><i class="fa-regular fa-clock" aria-hidden="true"></i>In progress</span>.</p>
@@ -137,6 +138,7 @@
 
       <h2 id="finished">When a semester finishes</h2>
       <p>When no course is in progress, the semester finishes on its own. Its numbers become Final, and you'll see whether you met your goal.</p>
+      <p><strong>Failed this semester</strong> is a record and never changes. <strong>Still to pass</strong> counts the failed credits you haven't dealt with yet. When you pass a retake, open the failed course's <strong>…</strong> menu and choose <strong>Passed Later</strong>; if you won't retake it, choose <strong>Won't Retake</strong>. Both only change "Still to pass".</p>
 
       <h2 id="average">How the average works</h2>
       <p>Your overall average is credit-weighted: each completed course's grade is multiplied by its credits, those are added up, and the total is divided by the credits of those courses. Bigger courses count more.</p>
@@ -144,9 +146,9 @@
       <p>Example: (5 credits, 4), (4 credits, 5), (6 credits, 3) and (3 credits, 1). The failed course is left out, so it's 58 ÷ 15 = <strong>3.87</strong>.</p>
       <p>GradeIQ never averages your semester averages. That would give a different, wrong number.</p>
 
-      <h2 id="rules">Rules not yet confirmed</h2>
+      <h2 id="rules">Check your TVSZ</h2>
       <div class="callout is-warn">
-        <p>Where you see <span class="unconfirmed">Rule not confirmed</span>, GradeIQ follows the national definition, but it hasn't been checked against your university's study and exam regulations (<span lang="hu">TVSZ</span>) yet:</p>
+        <p>Where you see <span class="unconfirmed">Check your TVSZ</span>, GradeIQ follows the national rule, but your university's study and exam regulations (<span lang="hu">TVSZ</span>) may say something different:</p>
         <ul class="ticks">
           <li><span>Failed courses are left out of the average.</span></li>
           <li><span>Pass/fail credits count as earned credits but not in the average.</span></li>

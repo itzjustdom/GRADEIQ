@@ -22,17 +22,30 @@
 }
 .info dt { color: var(--label-2); }
 
-/* Appearance: [System | Light | Dark]
-   The segmented control from 06-forms.css, with an icon before each
-   word. It applies instantly and is saved on this device by
-   enhance.js (section 9); it's not part of any form.                  */
-.theme-pick { display: grid; gap: var(--s2); justify-items: start; }
-.theme-pick .seg label {
-  grid-auto-flow: column;      /* icon and word side by side (the control stacks them by default) */
-  gap: 7px;
-  padding-inline: 14px;
+/* Appearance [System | Light | Dark] and Celebrations [On | Off] use
+   .icon-seg from 06-forms.css. Both apply at once and are saved on this
+   device by enhance.js (§9 and §11); neither is part of a form.
+   A device setting row: the control, then a one-line hint. */
+.device-row { display: grid; gap: var(--s4); }
+.device-row + .device-row { padding-top: var(--s4); border-top: 1px solid var(--separator); }
+.device-row h3 { font-size: var(--t-body); font-weight: 600; }
+
+/* Grading Scale: plain information, not a form (1.0 has one scale) */
+.scale-info b { display: block; }
+.scale-info .hint { display: block; margin-top: 2px; }
+
+/* "Help and guide ›" — a row that links out of Settings */
+.link-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+  color: var(--label);
 }
-.theme-pick .seg i { font-size: .95em; }
+.link-row:hover { text-decoration: none; }
+.link-row i { color: var(--label-2); font-size: 13px; }
+@media (hover: hover) and (pointer: fine) {
+  .link-row:hover { color: var(--accent); }
+  .link-row:hover i { color: var(--accent); }
+}
 
 /* "Signed in as [USERNAME]   [Log Out]" — the last card */
 .signout {

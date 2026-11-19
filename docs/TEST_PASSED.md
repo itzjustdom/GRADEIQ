@@ -155,5 +155,18 @@ Checks run after fixes; full details in `docs/FIXED_RECORDED.md`. `login.html` b
 | P-106 | GE-01, HG-02 | `test/calc_test.php`: (5,4), (4,5), (6,1 failed), (3,1 failed) | 4.44 | ✅ 4.44 (2.72 before the fix) | none (no database) |
 | P-107 | GE-01 | Dashboard: add a failed course (4 cr, grade 1) next to a 6-cr grade 5 | Average stays 5.00 | ✅ 5.00; row shows "Failed, Retake needed" | qa_user_25; semester 46, subject 91 (deleted) |
 | P-108 | GE-01 | Then add a passed course (4 cr, grade 3) | (30 + 12) ÷ 10 = 4.20 | ✅ 4.20; no PHP warnings | qa_user_25; semester 46, subject 92 (deleted) |
+| P-109 | GE-01, GE-D7 | New Dashboard (19 Nov design, branch `ui1.0`, 2026-11-19): overall average and credits earned over 2 semesters | (9 + 30 + 15) ÷ 12 = 4.50; 12 earned | ✅ 4.50; 12 | qa_user_25; semesters 46, 50 |
+| P-110 | GE-D7 | Add a failed course (4 cr) on the semester page | Overall unchanged; still to pass 4 cr; semester shows 4 cr failed | ✅ 4.50; 4 cr "From 1 failed course"; semester 3.00 · 3 · 4 cr | qa_user_25; subject 94 (deleted) |
+| P-111 | GE-D7 | Add a course from the Dashboard (2 cr, 4); edit the failed one to grade 2 | Returns to the right page; overall 70 ÷ 18 = 3.89 | ✅ dash.php / semester.php?id=50; 3.89; 18 earned; 0 cr to pass | qa_user_25; subjects 94, 95 (deleted) |
+| P-112 | F-19 | Edit a course with a blank name | Not saved; old name kept | ✅ Name kept | qa_user_25; subject 94 |
+| P-113 | F-18 | Add a semester with a blank name | Not added | ✅ Sidebar unchanged | qa_user_25 |
+| P-114 | D-14 | Add semester "MIG2 Test Semester" | Opens its page, becomes current (newest); empty state + add row; older arrow only | ✅ semester.php?id=51; marked Current | qa_user_25; semester 51 (deleted) |
+| P-115 | F-11, D-14 | Set goal 4.10 for the current semester; open another student's semester page (id 11) | Goal shown on Dashboard; foreign page refused | ✅ "Goal 4.10 · Below your goal so far"; redirected to semesters.php | qa_user_25; semesters 51, 11 |
+| P-116 | D-14 | Delete semester 51 (2+ semesters) | Deleted with its goal; back to Semesters | ✅ semesters.php; sidebar back to 2 semesters | qa_user_25 |
+| P-117 | D-09 | Settings: save default credits 12 | Rejected with the D-09 message; value kept | ✅ | qa_user_25 |
+| P-118 | D-14 | 390 px width: dash, semesters, semester, settings | No sideways scroll; tab bar instead of sidebar | ✅ all 4 | qa_user_25 |
+| P-119 | D-14 | Sidebar "+ Add Semester" link; peek and pin on the new Dashboard; console | Pop-up opens; peek floats and pins; no errors | ✅ | qa_user_25 |
+| P-120 | D-14 | Open `partials/*.php` and `course_actions.php` directly | Nothing shown | ✅ 404 for all 4 | logged out |
+| P-121 | Phase 3, TR-05 | Import the hand-fixed `gradeiq_schema.sql` into an empty throwaway database (owner, 2026-11-20); compare `SHOW CREATE TABLE` | Same structure as `gradeiq_test`, CHECK rules included | ✅ `semesters` and `semester_totals` identical (only `AUTO_INCREMENT` differs, as expected for an empty database) | throwaway import database; no test data |
 
 **Total: 97 confirmed passes** (P-01 – P-97).

@@ -17,8 +17,14 @@
    success / error messages                07-messages.css
    pop-up menus and delete confirmations   08-menus.css
    sidebar, toolbar, phone tab bar         09-app-layout.css
-   dashboard (summary, ruler, courses,
-     goal, empty semester, totals)         10-dashboard.css
+   pieces shared by Dashboard and
+     semester page (ruler, course rows,
+     credits bar, totals, goal result)     10-grades.css
+   Dashboard only (standing card, goal
+     card, needs attention, celebration)   10a-overview.css
+   Semesters list, Add Semester form,
+     semester page header                  10b-semesters.css
+   the two charts and their tables         10c-charts.css
    settings page                           11-settings.css
    landing, guide, about, creator pages    12-public.css
    login / register page and the flip      13-auth.css
@@ -47,7 +53,8 @@
       "Reduce motion" (see the bottom of 14-motion.css).
 
    Breakpoints used everywhere: 640px (large phone), 768px (tablet:
-   sidebar appears), 900px (course rows go side by side), 1024px (desktop).
+   sidebar appears), 900px (course rows and the charts go side by side),
+   1024px (desktop: goal card and Needs attention side by side).
 
    Note for production: @import loads these files one after another. That
    is fine here; if you later want fewer requests, paste them into one
@@ -63,7 +70,10 @@
 @import url("07-messages.css");
 @import url("08-menus.css");
 @import url("09-app-layout.css");
-@import url("10-dashboard.css");
+@import url("10-grades.css");
+@import url("10a-overview.css");
+@import url("10b-semesters.css");
+@import url("10c-charts.css");
 @import url("11-settings.css");
 @import url("12-public.css");
 @import url("13-auth.css");

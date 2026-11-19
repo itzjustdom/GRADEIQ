@@ -25,6 +25,7 @@ erDiagram
     SEMESTER ||--o{ COURSE : "contains (course-by-course semester)"
     SEMESTER ||--o| SEMESTER_TOTALS : "is summarised by (totals-only semester)"
     SEMESTER ||--o| GRADE_GOAL : "has"
+    COURSE |o--o{ COURSE : "is retaken by (retake_of)"
 
     STUDENT {
         int id PK "existing users.id; account details not shown"
@@ -47,12 +48,13 @@ erDiagram
         int credits "NOT NULL, whole number 0-99 (D-08)"
         tinyint grade "NULL = in progress; 1-5 when known"
         varchar failure_resolution "NULL, or passed_later / wont_retake; only when grade = 1 (D-12)"
+        int retake_of FK "NULL, or the failed course this one retakes (D-12, 19 Nov); ON DELETE SET NULL"
     }
 
     SEMESTER_TOTALS {
         int semester_id PK, FK "one row per totals-only semester (D-01)"
         int credits_earned "NOT NULL, 0 or more"
-        decimal weighted_average "1.00-5.00 from Neptun; NULL if no graded credits"
+        decimal weighted_avg "1.00-5.00 from Neptun; NULL if no graded credits"
         int pass_fail_credits "NOT NULL, default 0, at most credits_earned"
         int credits_failed "optional, NULL = not entered (D-01)"
         int credits_still_to_pass "NULL, or 0 to credits_failed (D-12)"
@@ -148,7 +150,7 @@ stateDiagram-v2
 |---|---|
 | Course status | From `grade` (§4) |
 | Semester weighted average | Σ(credits × grade) ÷ Σ credits, over **completed** courses of that semester (National, D-03). For a totals semester it is the stored Neptun value |
-| Points of a totals semester | weighted_average × (credits_earned − pass_fail_credits) (PLAN §5) |
+| Points of a totals semester | weighted_avg × (credits_earned − pass_fail_credits) (PLAN §5) |
 | Overall average | P ÷ D: all completed-course points plus all totals points, divided by all graded credits. **Never an average of semester averages** (PLAN §5) |
 | Credits earned | Credits of completed courses + credits_earned of totals semesters |
 | Failed this semester | Credits of that semester's failed courses, or its credits_failed |
@@ -167,7 +169,7 @@ Student "Anna" (fictional), goal 4.20 for her current semester.
 
 | Semester | Type | Records |
 |---|---|---|
-| 2024/25/1 (autumn) | Totals | credits_earned 25, weighted_average 4.00, pass_fail_credits 0, credits_failed 5, credits_still_to_pass 5 |
+| 2024/25/1 (autumn) | Totals | credits_earned 25, weighted_avg 4.00, pass_fail_credits 0, credits_failed 5, credits_still_to_pass 5 |
 | 2025/26/1 (autumn), **current** | Courses | Linear Algebra, 6 cr, grade 5 · Discrete Maths, 4 cr, grade 1 · Programming, 5 cr, grade empty |
 
 | Value | Result |
@@ -212,7 +214,7 @@ From `gradeiq_schema.sql` (8 Nov 2026). The live `gradeiq_test` may differ sligh
 | U1 | **Which grade counts after a retake or improvement** | Decides whether 1.0 can keep "latest edit replaces" or needs an attempts table | The owner's TVSZ section on retakes; 5 of 5 institutions that state it use "latest counts", others weren't checked |
 | U2 | **Pass/fail and three-level results (5/3/1)** | Whether they get their own grade type on courses; whether 5/3/1 is a national or institutional mapping | Vhr. 56. § (7) read directly on NJT; the owner's TVSZ |
 | U3 | **Rounding of averages** | Only affects display, because nothing rounded is stored | The owner's TVSZ (the decree states none) |
-| U4 | **Neptun's semester average is the weighted average without failures** | `SEMESTER_TOTALS.weighted_average` depends on the student copying the right number | A look at Neptun → Tanulmányi átlagok (PLAN §9) |
+| U4 | **Neptun's semester average is the weighted average without failures** | `SEMESTER_TOTALS.weighted_avg` depends on the student copying the right number | A look at Neptun → Tanulmányi átlagok (PLAN §9) |
 | U5 | **Precision of totals** | Neptun shows averages rounded to 2 decimals, so points rebuilt from them can be slightly off | Accept a small difference, or store points instead of the average |
 | U6 | **Recognised or transferred credits** | Not modelled; institutions treat them differently (V8) | Out of 1.0 scope |
 | U7 | **Vhr. 57. § wording** | The national basis for leaving failures out | Read on NJT directly (`GRADERULE.md` §9) |

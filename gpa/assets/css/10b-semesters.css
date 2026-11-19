@@ -1,0 +1,161 @@
+/* =====================================================================
+   10b · SEMESTERS — the Semesters list and the semester page
+   =====================================================================
+   semesters.html (all semesters) and semester.html (one semester).
+   The course rows, totals and credits bar they show are shared with
+   the Dashboard and live in 10-grades.css.
+
+   Contents
+     1. Semesters list: the current semester card
+     2. Semesters list: earlier semesters, grouped by academic year
+     3. Add Semester form (opens as a pop-up; a bottom sheet on phones)
+     4. Semester page header: back link, ‹ › arrows
+     5. Empty semester
+     6. "Start next semester" card
+   ===================================================================== */
+
+/* ── 1. CURRENT SEMESTER CARD ──────────────────────────────────────────
+   The whole card can be clicked, but only its title is the link:
+   <h3><a class="stretch" href="…">2026/27 autumn</a></h3>. The link's
+   ::after covers the card, so screen readers hear a short link name
+   ("2026/27 autumn") instead of every number in the card.            */
+.sem-current {
+  position: relative;                        /* the stretched link covers this */
+  display: grid; gap: var(--s4);
+  transition: box-shadow .22s var(--ease), transform .18s var(--ease);
+}
+.stretch { color: inherit; }
+.stretch::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.sem-current:has(.stretch:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }   /* the ring goes round the whole card */
+.stretch:focus-visible { outline: none; }
+.sem-current-top {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 6px 10px;
+}
+.sem-current-top h3 { font-size: var(--t-title2); font-weight: 700; letter-spacing: -.021em; }
+.sem-current-top .eyebrow { flex-basis: 100%; }
+.sem-current-top .chev { margin-left: auto; font-size: var(--t-sub); font-weight: 600; color: var(--accent); }
+.sem-current .cbar { margin-top: 0; }
+.sem-current .cbar-key { margin-top: calc(var(--s2) - var(--s4)); }   /* the key sits close under its bar */
+@media (hover: hover) and (pointer: fine) {
+  .sem-current:has(.stretch:hover) { transform: translateY(-2px); box-shadow: var(--shadow-pop), 0 0 0 2px var(--accent); }   /* lifts, like the choice cards */
+}
+
+/* ── 2. EARLIER SEMESTERS, GROUPED BY ACADEMIC YEAR ────────────────────
+   <section class="sem-year"><h2 class="list-h">2025/26</h2>
+     <ul class="card"><li><a class="sem-row">…</a></li>…</ul>
+   Each row:  name + kind · average · credits · status · ›
+   Phones: name and status on top, the numbers underneath.            */
+.sem-year + .sem-year { margin-top: var(--s5); }
+.sem-year > .list-h { padding: 0 4px var(--s2); }
+
+.sem-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    "name status go"
+    "nums nums   nums";
+  align-items: center;
+  gap: 6px var(--s3);
+  min-height: 60px;
+  padding: 12px var(--s4);
+  color: var(--label);
+  transition: background-color .18s var(--ease);
+}
+.sem-row:hover { text-decoration: none; }
+li + li > .sem-row::before {                 /* divider between rows */
+  content: "";
+  position: absolute; top: 0; left: var(--s4); right: 0;
+  height: 1px;
+  background: var(--separator);
+}
+li:first-child > .sem-row { border-radius: var(--r-card) var(--r-card) 0 0; }
+li:last-child  > .sem-row { border-radius: 0 0 var(--r-card) var(--r-card); }
+li:only-child  > .sem-row { border-radius: var(--r-card); }
+
+.sem-row-name   { grid-area: name; min-width: 0; }
+.sem-row-name b { display: block; font-size: var(--t-head); font-weight: 600; }
+.sem-row-name span { font-size: var(--t-foot); letter-spacing: 0; color: var(--label-2); }   /* "Totals" / "6 courses" */
+.sem-row-nums {
+  grid-area: nums;
+  display: flex; flex-wrap: wrap;
+  gap: 2px 16px;
+  font-size: var(--t-sub);
+  color: var(--label-2);
+}
+.sem-row-nums b { color: var(--label); font-weight: 600; font-variant-numeric: tabular-nums; font-feature-settings: var(--nums); }
+.sem-row-status { grid-area: status; }
+.sem-row-go     { grid-area: go; color: var(--label-2); font-size: 13px; }   /* the › */
+
+@media (min-width: 768px) {
+  .sem-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px) 96px 16px;   /* fixed columns so the numbers line up row to row */
+    grid-template-areas: "name nums status go";
+    padding-inline: var(--s5);
+  }
+  li + li > .sem-row::before { left: var(--s5); }
+  .sem-row-nums { flex-wrap: nowrap; justify-content: flex-start; }
+  .sem-row-status { justify-self: start; }
+}
+@media (hover: hover) and (pointer: fine) {
+  a.sem-row:hover { background: rgb(var(--neutral-rgb) / .07); }
+  a.sem-row:hover .sem-row-go { color: var(--accent); }
+}
+
+/* A semester without an academic year (from before years existed):
+   not a link, because it needs fixing first. */
+.sem-row.is-fix { grid-template-areas: "name status go" "nums nums nums"; background: var(--progress-tint); }
+@media (min-width: 768px) {
+  .sem-row.is-fix { grid-template-areas: "name nums status go"; }
+}
+
+/* ── 3. ADD SEMESTER FORM ──────────────────────────────────────────────
+   Inside <details class="pop" id="add-semester"> on the Semesters page.
+   Fields: academic year (select) · half (Autumn / Spring) · what to
+   enter (Courses / Totals) · an optional name.                        */
+.addsem { display: grid; gap: var(--s4); }
+.addsem h2 { font-size: var(--t-head); font-weight: 700; }
+.addsem-when { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s3); align-items: end; }   /* year | half, side by side */
+.addsem .hint { margin-top: -6px; }          /* pulls a hint up under the field it explains */
+.addsem .actions { margin-top: 0; }
+
+/* ── 4. SEMESTER PAGE HEADER ───────────────────────────────────────────
+   ‹ Semesters                                         ‹  ›
+   2026/27/1
+   2026/27 autumn  [In progress]                     [Add Course] […]
+   The arrows go to the previous / next semester. At either end the
+   arrow is simply left out (not greyed), so it never looks broken.  */
+.sem-nav {
+  display: flex; align-items: center;
+  gap: 8px;
+  margin: calc(var(--s2) * -1) 0 var(--s3);  /* pulls it up towards the toolbar */
+}
+.back-link {                                 /* "‹ Semesters" */
+  display: inline-flex; align-items: center;
+  gap: 6px;
+  min-height: 44px;                          /* full touch height, though it looks like text */
+  font-size: var(--t-sub); font-weight: 600;
+}
+.back-link i { font-size: 12px; }
+.sem-step { display: flex; gap: 4px; margin-left: auto; }   /* the ‹ › pair at the right */
+.sem-step .icon-btn { width: 44px; height: 44px; border-radius: var(--r-pill); color: var(--accent); }
+
+/* ── 5. EMPTY SEMESTER ─────────────────────────────────────────────────
+   What it is + why it's empty + how to start (NN/g empty states).    */
+.empty {
+  display: grid; justify-items: start;
+  gap: var(--s2);
+  padding: var(--s6) var(--s5) var(--s4);
+}
+.empty i  { font-size: 22px; color: var(--label-2); }
+.empty h3 { font-size: var(--t-head); font-weight: 600; }
+.empty p  { max-width: 52ch; font-size: var(--t-sub); color: var(--label-2); }
+
+/* ── 6. "START NEXT SEMESTER" CARD ────────────────────────────────── */
+.next-card {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--s3) var(--s5);
+}
+.next-card p { max-width: 52ch; font-size: var(--t-sub); color: var(--label-2); }
+.next-card h3 { font-size: var(--t-head); font-weight: 600; }

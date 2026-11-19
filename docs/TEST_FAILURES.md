@@ -61,7 +61,7 @@ All users use `gradeiq-test-NN@example.com` unless noted. Every record except su
 | **1 Security & account access** | <span style="color:green">✅ **F-24**</span> | <span style="color:green">Password set in Settings with surrounding spaces locks the account</span> | <span style="color:green">**Resolved 2026-10-31**</span> | High |
 | | <span style="color:green">✅ **F-25**</span> | <span style="color:green">Session ID never changes; session cookie readable by scripts</span> | <span style="color:green">**Resolved 2026-11-04**</span> | Medium |
 | | <span style="color:green">✅ **F-10**</span> | <span style="color:green">A user can attach a subject to another user's semester</span> | <span style="color:green">**Resolved 2026-11-07**</span> | Medium |
-| | F-09 | Server accepts deleting the last semester, which the UI hides | Confirmed | Medium |
+| | F-09 | Server accepts deleting the last semester, which the UI hides | **Fix written 2026-11-19** (`semester.php` counts semesters first); refusal not yet tested | Medium |
 | | S-10 | No CSRF protection on any form | Suspected | — |
 | | S-13 | Disabled login-bypass code in `requireLogin` | **Not a failure — intentional** (owner decision, 2026-10-31) | — |
 | | S-14 | Database connection errors shown to visitors | Suspected (code) | Medium |
@@ -71,8 +71,8 @@ All users use `gradeiq-test-NN@example.com` unless noted. Every record except su
 | | F-22 | Switching Hungarian → US doesn't convert; GPA and target exceed 4.0 | Confirmed | Medium |
 | | <span style="color:green">✅ **F-11**</span> | <span style="color:green">Target GPA lost on logout</span> | <span style="color:green">**Resolved 2026-11-15**</span> | Medium |
 | | F-12 | No grade history | Confirmed | Medium |
-| | F-19 | Editing a subject can save a blank name | Confirmed | Low |
-| | F-18 | Blank semester names accepted | Confirmed | Low |
+| | <span style="color:green">✅ **F-19**</span> | <span style="color:green">Editing a subject can save a blank name</span> | <span style="color:green">**Resolved 2026-11-19** (P-112)</span> | Low |
+| | <span style="color:green">✅ **F-18**</span> | <span style="color:green">Blank semester names accepted</span> | <span style="color:green">**Resolved 2026-11-19** (P-113)</span> | Low |
 | | F-20 | Credits above 10 accepted | Confirmed | Low |
 | | F-23 | Emoji saved as "????" | Confirmed | Low |
 | | <span style="color:green">✅ **F-34**</span> | <span style="color:green">Saving a form leaves old pages in history: Back and resubmission repeat or undo saves (dashboard and Settings)</span> | <span style="color:green">**Resolved 2026-11-14** (one follow-up noted)</span> | High (provisional) |

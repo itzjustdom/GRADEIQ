@@ -51,13 +51,14 @@ Created 2026-11-15 from `PLAN_1.0.md`, `TEST_FAILURES.md` and the current state 
 
 ## C. Database (plan step 2) — ready to start (D-07 ✅)
 
-- [ ] 👥 Subjects can have no grade (NULL) = in progress
-- [ ] 👥 Totals columns on semesters (credits earned, semester average, pass/fail credits)
+- [x] 👥 Subjects can have no grade (NULL) = in progress (grade defaults NULL, 19 Nov)
+- [x] 👥 Totals for semesters: new table `semester_totals` (19 Nov)
 - [x] 👥 Saved goal (per semester), replacing the session value (F-11): `target_gpa` fixed and used, 15 Nov
 - [ ] 👥 `utf8mb4` connection and tables (F-23, emoji)
 - [ ] 👥 Credit limits per D-08
-- [ ] 👥 Academic year + half on semesters (unique per student) and the student's current semester (D-13)
-- [ ] 👥 "Passed later / won't retake" on failed subjects; credits failed and credits still to pass on totals semesters (D-12)
+- [x] 👥 Academic year + half on semesters (unique per student) and the student's current semester (D-13) (19 Nov)
+- [x] 👥 "Passed later / won't retake" on failed subjects; `retake_of` link on subjects (nullable, `ON DELETE SET NULL`); credits failed and credits still to pass on totals semesters (D-12) (19 Nov)
+- [x] 👥 Fix `gradeiq_schema.sql` by hand: the 4 CHECK rules and ENGINE/charset on `semesters` and `semester_totals` (phpMyAdmin's export dropped them) — done 20 Nov from the owner's `SHOW CREATE TABLE`
 - [ ] 👥 Back up `gradeiq_test` before the first change
 - [ ] 👥 Update `gradeiq_schema.sql` to match `gradeiq_test`
 - [ ] 👥 Check existing test data still loads; `gradeiq` untouched

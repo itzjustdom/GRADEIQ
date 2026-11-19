@@ -100,29 +100,27 @@ $success = $_SESSION['flash_success'] ?? '';
 $error   = $_SESSION['flash_error']   ?? '';
 unset($_SESSION['flash_success'], $_SESSION['flash_error']);
 
-// ── LOAD DATA ──
-$semesters = $db->prepare('SELECT * FROM semesters WHERE user_id = ? ORDER BY created_at ASC');
-$semesters->execute([$userId]);
-$semesters = $semesters->fetchAll();
-
-// Escape text for HTML (course and semester names, username)
-function h($v): string {
-    return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
-}
-
+// ── LOAD DATA FOR THE PAGE ──
+$semesters    = userSemesters($db, $userId);
+$currentSemId = currentSemesterId($semesters);
+$navPage      = 'settings';
+$navName      = $user['username'];
 ?>
 <!doctype html>
 <!--
-  SETTINGS (settings.php)
+  SETTINGS (settings.php), migrated from the 19 Nov design (settings.html)
   ───────────────────────────────────────
   Structure
     .wallpaper, .shell > nav.sidebar + .main > header.toolbar   css/09-app-layout.css
+      (sidebar and phone tab bar: partials/sidebar.php, partials/tabbar.php)
       main.page
         .page-h           "Settings"
         .settings         one <section> per form:              css/11-settings.css
-          Appearance (browser-only, enhance.js §9) · Grading Scale ·
-          Account · Password · New Courses · Log Out
-    nav.tabbar            phones only
+          messages after saving (flash) ·
+          This Device: Appearance + Celebrations (browser-only, enhance.js §9, §11) ·
+          Grading Scale (information; the save_system form only if SHOW_US_SCALE) ·
+          Account · Password · New Courses · Help · Log Out
+    nav.tabbar            phones only: Dashboard · Semesters · Settings
   Form fields and buttons: css/06-forms.css, css/04-buttons.css.
 -->
 <html lang="en">
@@ -142,7 +140,7 @@ function h($v): string {
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     })();
   </script>
-  <title>Settings — GradeIQ</title>
+  <title><?= $error ? 'Error: ' : '' ?>Settings — GradeIQ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wdth,wght@100..125,700..900&family=Inter:opsz,wght@14..32,400..800&display=swap">
@@ -155,23 +153,7 @@ function h($v): string {
 <div class="wallpaper" aria-hidden="true"></div>
 
 <div class="shell">
-  <nav class="sidebar liquid is-thick" aria-label="GradeIQ">
-    <div class="sb-brand"><a class="wordmark" href="dash.php">Grade<span>IQ</span></a></div>
-    <div class="sb-group">
-      <a class="sb-link" href="dash.php"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Dashboard</a>
-      <a class="sb-link" href="settings.php" aria-current="page"><i class="fa-solid fa-gear" aria-hidden="true"></i>Settings</a>
-      <a class="sb-link" href="guide.html"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Help</a>
-    </div>
-    <div class="sb-group">
-      <h2 class="sb-h">Semesters</h2>
-      <ul>
-      <?php foreach ($semesters as $sem): ?>
-      <li><a class="sb-link" href="dash.php?sem=<?= (int)$sem['id'] ?>"><?= h($sem['name']) ?></a></li>
-      <?php endforeach; ?>
-      </ul>
-    </div>
-    <div class="sb-who"><i class="fa-solid fa-circle-user" aria-hidden="true"></i><span><?= h($user['username'])?></span><a class="btn btn-gray btn-sm" href="logout.php">Log Out</a></div>
-  </nav>
+<?php include __DIR__ . '/partials/sidebar.php'; ?>
 
   <div class="main">
     <header class="toolbar">
@@ -184,95 +166,131 @@ function h($v): string {
     <main id="main" tabindex="-1" class="page">
       <div class="page-h"><h1>Settings</h1></div>
 
-        <div class="settings">
-      <?php if ($success): ?>
-      <div class="msg msg-success" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><p><?= h($success)?></p></div>
-      <?php endif; ?>
-      <?php if ($error): ?>
-      <div class="msg msg-error" role="alert" tabindex='-1'><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><p><?= h($error)?></p></div>
-      <?php endif; ?>
+      <div class="settings">
+        <?php if ($success): ?>
+        <div class="msg msg-success" role="status"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><p><strong><?= h($success) ?></strong></p></div>
+        <?php endif; ?>
+        <?php if ($error): ?>
+        <div class="msg msg-error" role="alert" tabindex="-1"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i><p><?= h($error) ?></p></div>
+        <?php endif; ?>
 
-          <!-- Appearance: works in the browser only (enhance.js §9) and is
-               saved on this device. NOT a form, nothing is sent to the
-               server, so settings.php needs no change for it. Hidden until
-               the script shows it, because without JavaScript it can't work. -->
-          <section aria-labelledby="d-look-h" data-theme-setting hidden>
-            <div class="section-h"><h2 id="d-look-h">Appearance</h2></div>
-            <div class="card card-pad">
-              <fieldset class="theme-pick" aria-describedby="d-look-hint">
-                <legend class="sr-only">Appearance</legend>
+        <!-- This Device: Appearance and Celebrations work in the browser
+             only (enhance.js §9 and §11) and are saved on this device.
+             Not forms: nothing is sent to the server. Hidden until the
+             script shows it, because without JavaScript it can't work. -->
+        <section aria-labelledby="d-dev-h" data-theme-setting data-celebrate-setting hidden>
+          <div class="section-h"><h2 id="d-dev-h">This Device</h2></div>
+          <div class="card card-pad">
+            <div class="device-row">
+              <h3 id="d-look-h">Appearance</h3>
+              <fieldset class="icon-seg" aria-labelledby="d-look-h" aria-describedby="d-look-hint">
                 <div class="seg">
                   <input type="radio" name="theme" id="d-theme-system" value="system"><label for="d-theme-system"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>System</label>
                   <input type="radio" name="theme" id="d-theme-light" value="light"><label for="d-theme-light"><i class="fa-solid fa-sun" aria-hidden="true"></i>Light</label>
                   <input type="radio" name="theme" id="d-theme-dark" value="dark"><label for="d-theme-dark"><i class="fa-solid fa-moon" aria-hidden="true"></i>Dark</label>
                 </div>
-                <p class="hint" id="d-look-hint">System matches your device. Saved on this device.</p>
+                <p class="hint" id="d-look-hint">System matches your device.</p>
               </fieldset>
             </div>
-          </section>
-
-          <section aria-labelledby="d-scale-h">
-            <div class="section-h"><h2 id="d-scale-h">Grading Scale</h2></div>
-            <form method="POST" class="card card-pad">
-              <fieldset>
-                <legend class="sr-only">Grading scale</legend>
-                <label class="radio-row" for="d-hu_5">
-                  <input type="radio" name="grading_system" id="d-hu_5" value="hu_5" checked>
-                  <span><b>Hungarian 1–5</b><span class="hint"><span lang="hu">jeles</span> 5 · <span lang="hu">jó</span> 4 · <span lang="hu">közepes</span> 3 · <span lang="hu">elégséges</span> 2 · <span lang="hu">elégtelen</span> 1</span></span>
-                </label>
+            <div class="device-row">
+              <h3 id="d-cel-h">Celebrations</h3>
+              <fieldset class="icon-seg" aria-labelledby="d-cel-h" aria-describedby="d-cel-hint">
+                <div class="seg">
+                  <input type="radio" name="celebrate" id="d-cel-on" value="on"><label for="d-cel-on"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>On</label>
+                  <input type="radio" name="celebrate" id="d-cel-off" value="off"><label for="d-cel-off"><i class="fa-solid fa-minus" aria-hidden="true"></i>Off</label>
+                </div>
+                <p class="hint" id="d-cel-hint">A short animation when a semester is finished or a goal is met. The message shows either way.</p>
               </fieldset>
-              <div class="actions"><button type="submit" name="save_system" class="btn btn-gray btn-sm">Save</button></div>
-            </form>
-            <p class="footnote">GradeIQ 1.0 uses the Hungarian scale only, for now. More scales may be added in future updates</p>
-          </section>
-
-          <section aria-labelledby="d-acc-h">
-            <div class="section-h"><h2 id="d-acc-h">Account</h2></div>
-            <form method="POST" class="card card-pad form-stack">
-              <div class="field"><label for="d-username">Username</label><input class="input" type="text" id="d-username" name="username" value="<?= h($user['username'])?>" required autocomplete="username" autocapitalize="none" spellcheck="false"></div>
-              <div class="field"><label for="d-email">Email</label><input class="input" type="email" id="d-email" name="email" value="<?= h($user['email'])?>" required autocomplete="email"></div>
-              <dl><div class="info"><dt>Member since</dt><dd><?= h(date('Y M j', strtotime($user['created_at'])))?></dd></div></dl>
-              <div class="actions"><button type="submit" name="save_account" class="btn btn-primary btn-sm">Save Changes</button></div>
-            </form>
-          </section>
-
-          <section aria-labelledby="d-pw-h">
-            <div class="section-h"><h2 id="d-pw-h">Password</h2></div>
-            <form method="POST" class="card card-pad form-stack">
-              <div class="field"><label for="d-current_password">Current password</label><input class="input" type="password" id="d-current_password" name="current_password" required autocomplete="current-password"></div>
-              <div class="form-row">
-                <div class="field"><label for="d-new_password">New password</label><input class="input" type="password" id="d-new_password" name="new_password" required minlength="8" autocomplete="new-password" aria-describedby="d-new-h"><p class="hint" id="d-new-h">At least 8 characters.</p></div>
-                <div class="field"><label for="d-confirm_password">Repeat new password</label><input class="input" type="password" id="d-confirm_password" name="confirm_password" required minlength="8" autocomplete="new-password"></div>
-              </div>
-              <div class="actions"><button type="submit" name="save_password" class="btn btn-primary btn-sm">Change Password</button></div>
-            </form>
-          </section>
-
-          <section id="credits" aria-labelledby="d-cr-h">
-            <div class="section-h"><h2 id="d-cr-h">New Courses</h2></div>
-            <form method="POST" class="card card-pad form-stack">
-              <div class="field"><label for="d-default_credits">Credits filled in for a new course</label><input class="input input-num" type="number" id="d-default_credits" name="default_credits" min="1" max="10" step="1" inputmode="numeric" value="<?=h($user['default_credits'])?>" required aria-describedby="d-cr-hint"><p class="hint" id="d-cr-hint">Whole number from 1 to 10. You can still change it for each course.</p></div>
-              <div class="actions"><button type="submit" name="save_credits" class="btn btn-gray btn-sm">Save</button></div>
-            </form>
-            <p class="footnote"><span class="tag tag-optional">Optional · D-06</span> A "Total credits for your degree" field would go here, for degree progress. Not in the form contract yet.</p>
-          </section>
-
-          <section aria-labelledby="d-out-h">
-            <h2 class="sr-only" id="d-out-h">Log out</h2>
-            <div class="card card-pad signout">
-              <span class="muted">Signed in as <?= h($user['username'])?></span>
-              <a class="btn btn-gray btn-sm" href="logout.php">Log Out</a>
             </div>
-          </section>
-        </div>
+          </div>
+          <p class="footnote">Saved on this device only.</p>
+        </section>
+
+        <!-- Grading Scale: information in 1.0 (D-04). The save_system form
+             comes back only when SHOW_US_SCALE is true in bootstrap.php. -->
+        <section aria-labelledby="d-scale-h">
+          <div class="section-h"><h2 id="d-scale-h">Grading Scale</h2></div>
+          <?php if (SHOW_US_SCALE): ?>
+          <form method="POST" class="card card-pad">
+            <fieldset>
+              <legend class="sr-only">Grading scale</legend>
+              <label class="radio-row" for="d-hu_5">
+                <input type="radio" name="grading_system" id="d-hu_5" value="hu_5"<?= $user['grading_system'] === 'hu_5' ? ' checked' : '' ?> required>
+                <span><b>Hungarian 1–5</b><span class="hint"><span lang="hu">jeles</span> 5 · <span lang="hu">jó</span> 4 · <span lang="hu">közepes</span> 3 · <span lang="hu">elégséges</span> 2 · <span lang="hu">elégtelen</span> 1 (failed)</span></span>
+              </label>
+              <label class="radio-row" for="d-us_4">
+                <input type="radio" name="grading_system" id="d-us_4" value="us_4"<?= $user['grading_system'] === 'us_4' ? ' checked' : '' ?>>
+                <span><b>US 4.0</b><span class="hint">Percentages turned into letter grades</span></span>
+              </label>
+            </fieldset>
+            <div class="actions"><button type="submit" name="save_system" class="btn btn-gray btn-sm">Save</button></div>
+          </form>
+          <?php else: ?>
+          <div class="card card-pad scale-info">
+            <b>Hungarian 1–5</b>
+            <span class="hint"><span lang="hu">jeles</span> 5 · <span lang="hu">jó</span> 4 · <span lang="hu">közepes</span> 3 · <span lang="hu">elégséges</span> 2 · <span lang="hu">elégtelen</span> 1 (failed)</span>
+          </div>
+          <?php endif; ?>
+          <p class="footnote">GradeIQ 1.0 uses the Hungarian scale only, for now. More scales may be added in future updates.</p>
+        </section>
+
+        <section aria-labelledby="d-acc-h">
+          <div class="section-h"><h2 id="d-acc-h">Account</h2></div>
+          <form method="POST" class="card card-pad form-stack">
+            <div class="field"><label for="d-username">Username</label><input class="input" type="text" id="d-username" name="username" value="<?= h($user['username']) ?>" required autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+            <div class="field"><label for="d-email">Email</label><input class="input" type="email" id="d-email" name="email" value="<?= h($user['email']) ?>" required autocomplete="email"></div>
+            <dl><div class="info"><dt>Member since</dt><dd><?= h(date('Y M j', strtotime($user['created_at']))) ?></dd></div></dl>
+            <div class="actions"><button type="submit" name="save_account" class="btn btn-primary btn-sm">Save Changes</button></div>
+          </form>
+        </section>
+
+        <section aria-labelledby="d-pw-h">
+          <div class="section-h"><h2 id="d-pw-h">Password</h2></div>
+          <form method="POST" class="card card-pad form-stack">
+            <div class="field"><label for="d-current_password">Current password</label><input class="input" type="password" id="d-current_password" name="current_password" required autocomplete="current-password"></div>
+            <div class="form-row">
+              <div class="field"><label for="d-new_password">New password</label><input class="input" type="password" id="d-new_password" name="new_password" required minlength="8" autocomplete="new-password" aria-describedby="d-new-h"><p class="hint" id="d-new-h">At least 8 characters.</p></div>
+              <div class="field"><label for="d-confirm_password">Repeat new password</label><input class="input" type="password" id="d-confirm_password" name="confirm_password" required minlength="8" autocomplete="new-password"></div>
+            </div>
+            <div class="actions"><button type="submit" name="save_password" class="btn btn-primary btn-sm">Change Password</button></div>
+          </form>
+        </section>
+
+        <section id="credits" aria-labelledby="d-cr-h">
+          <div class="section-h"><h2 id="d-cr-h">New Courses</h2></div>
+          <form method="POST" class="card card-pad form-stack">
+            <div class="field"><label for="d-default_credits">Credits filled in for a new course</label><input class="input input-num" type="number" id="d-default_credits" name="default_credits" min="1" max="10" step="1" inputmode="numeric" value="<?= (int)$user['default_credits'] ?>" required aria-describedby="d-cr-hint"><p class="hint" id="d-cr-hint">Whole number from 1 to 10. You can still change it for each course.</p></div>
+            <div class="actions"><button type="submit" name="save_credits" class="btn btn-gray btn-sm">Save</button></div>
+          </form>
+        </section>
+
+        <section aria-labelledby="d-help-h">
+          <div class="section-h"><h2 id="d-help-h">Help</h2></div>
+          <div class="card card-pad">
+            <a class="link-row" href="guide.html"><span>How GradeIQ works, and its rules</span><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></a>
+          </div>
+        </section>
+
+        <section aria-labelledby="d-out-h">
+          <h2 class="sr-only" id="d-out-h">Log out</h2>
+          <div class="card card-pad signout">
+            <span class="muted">Signed in as <?= h($user['username']) ?></span>
+            <a class="btn btn-gray btn-sm" href="logout.php">Log Out</a>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
 </div>
 
-<nav class="tabbar liquid is-interactive" aria-label="GradeIQ">
-  <a href="dash.php"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>Dashboard</a>
-  <a href="settings.php" aria-current="page"><i class="fa-solid fa-gear" aria-hidden="true"></i>Settings</a>
-  <a href="guide.html"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>Help</a>
-</nav>
+<?php include __DIR__ . '/partials/tabbar.php'; ?>
+
+<script>
+  // F-34 follow-up: a copy restored from the Back/Forward cache is reloaded,
+  // so an old form can never be sent again.
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) location.reload();
+  });
+</script>
 </body>
 </html>

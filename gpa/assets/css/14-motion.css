@@ -15,7 +15,7 @@
       (closed <details> content isn't drawn, so it replays).
    3. Pop-up panels ease in from their button.
    4. Links to a spot on the same page ("On this page", "Skip to
-      content", "Rule not confirmed"…) glide there instead of jumping.
+      content", "Check your TVSZ"…) glide there instead of jumping.
    5. Reduce motion: when the device asks for less motion, everything
       that moves is switched off.
    ===================================================================== */
@@ -73,6 +73,10 @@ main:not(.auth) :is(.state, .settings, .hero) > :nth-child(n+6), main:not(.auth)
 /* ── 3. POP-UPS EASE IN ───────────────────────────────────────────── */
 .pop[open] > .pop-panel         { animation: pop-in .22s var(--ease) both; transform-origin: top right; }   /* grows from the button's corner */
 .pop[open] > .pop-panel.is-left { transform-origin: top left; }
+@keyframes sheet-up { from { translate: 0 100%; } to { translate: 0 0; } }
+@media (max-width: 639px) {
+  .pop[open] > .pop-panel.is-sheet { animation: sheet-up .32s var(--ease-out) both; }   /* phones: the sheet rises from the bottom */
+}
 
 /* ── 4. SMOOTH SCROLLING TO #LINKS ────────────────────────────────────
    Any link to "#something" on the same page scrolls there smoothly.
@@ -91,11 +95,13 @@ main:not(.auth) :is(.state, .settings, .hero) > :nth-child(n+6), main:not(.auth)
   main:not(.auth) :is(.state > *, .page > .page-h, .settings > *, .hero > *),
   main:not(.auth) > :is(.band, .doc-head, .doc, .prose),
   .pop-panel form, .confirm-box form,
-  .pop[open] > .pop-panel { animation: none !important; }
+  .pop[open] > .pop-panel,
+  .celebrate .spark { animation: none !important; }   /* (enhance.js also skips the celebration with Reduce motion) */
 
   .btn:active, .icon-btn:active, .seg label:active, .tabbar a:active,
   .btn-primary:hover, .btn-destructive:hover, .choice-card:hover,
-  .toolbar .icon-btn.liquid:hover, .sb-link:hover i { transform: none; }   /* no lifting, pressing or growing */
+  .toolbar .icon-btn.liquid:hover, .sb-link:hover i, .sem-current:has(.stretch:hover) { transform: none; }   /* no lifting, pressing or growing */
+  .pt:hover::before, .pt:focus-visible::before { scale: none; }
 
   *, *::before, *::after {
     animation-duration: .01ms !important;

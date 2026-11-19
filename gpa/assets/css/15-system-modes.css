@@ -15,11 +15,21 @@
   .seg input:checked + label { outline: 3px solid Highlight; }   /* the chosen grade */
   .ruler-range { border: 2px solid Highlight; }   /* the possible range on the ruler */
   .ruler-now   { background: CanvasText; }        /* the "now" dot */
+  .tile, .sem-row, .celebrate { border: 1px solid CanvasText; }
+  .tile:has(input:checked) { outline: 3px solid Highlight; }
+  /* Credits bar and chart: fills become system colours; the hatching
+     and the hollow dot keep "in progress" apart without colour */
+  .cbar > i, .col > i, .k-earned, .k-failed, .k-prog { forced-color-adjust: none; background: CanvasText; }
+  .cbar > .is-prog, .col > .is-prog, .k-prog { background: repeating-linear-gradient(135deg, CanvasText 0 2px, Canvas 2px 5px); }
+  .cbar > .is-failed, .col > .is-failed, .k-failed { background: repeating-linear-gradient(45deg, CanvasText 0 1px, Canvas 1px 3px); }
+  .line polyline { stroke: CanvasText; }
+  .pt::before { forced-color-adjust: none; background: CanvasText; }
+  .pt.is-prog::before { background: Canvas; box-shadow: inset 0 0 0 2px CanvasText; }
 }
 
 /* Printing: keep the numbers and labels, drop navigation and controls */
 @media print {
   .sidebar, .toolbar, .tabbar, .site-nav, .preview, .dnote,
-  .row-act, .row-more, .add-row, .goal-form { display: none !important; }
+  .row-act, .row-more, .add-row, .goal-form, .goal-edit, .attn-act { display: none !important; }
   .shell { display: block; }
 }

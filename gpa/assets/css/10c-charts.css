@@ -1,0 +1,237 @@
+/* =====================================================================
+   10c · CHARTS — "Average by semester" and "Credits by semester"
+   =====================================================================
+   Used on the Dashboard, and only once at least 2 semesters are
+   finished (one dot isn't a trend, it's a number in disguise).
+
+   No chart library. The marks are plain HTML; the server writes each
+   value as a CSS number and CSS places it, the same way the 1–5 ruler
+   works (10-grades.css §2):
+     on the plot     style="--y-min:3; --y-max:5"   the axis range
+     on each mark    style="--v:4.00"                 a value (dot, gridline)
+                     style="--c:9"                    credits (a column part)
+     a position is   (value − y-min) ÷ (y-max − y-min) × the plot height
+   The line between the dots is one small SVG drawn in a 0–100 box that
+   stretches to the plot (preserveAspectRatio="none"); its stroke stays
+   2 px thanks to vector-effect. The server writes its points as
+   "x,y" where x = the column's centre in % and y = 100 − height in %.
+
+   Every chart has: a title, a one-sentence summary, a key, a
+   tooltip on hover AND keyboard focus (Escape hides it, enhance.js
+   §12), and "Show as Table" with the same numbers. Nothing is shown
+   by colour alone.
+
+   Contents
+     1. Chart frame: title, summary, key
+     2. Plot area, axis and gridlines (shared by both charts)
+     3. Line chart: dots, line, the overall-average reference line
+     4. Column chart: stacked credits columns
+     5. Tooltip
+     6. Table view
+   ===================================================================== */
+
+/* ── 1. CHART FRAME ───────────────────────────────────────────────── */
+.chart-grid { display: grid; gap: var(--s5); }
+@media (min-width: 900px) {
+  .chart-grid { grid-template-columns: 1fr 1fr; }   /* the two charts side by side */
+}
+.chart { display: grid; gap: var(--s4); align-content: start; }
+.chart-h h3   { font-size: var(--t-head); font-weight: 600; }
+.chart-h p    { margin-top: 2px; font-size: var(--t-sub); color: var(--label-2); }   /* the one-sentence summary */
+
+.chart-key {                                 /* the key: a mark like the chart's, then a word */
+  display: flex; flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: var(--t-foot);
+  letter-spacing: 0;
+  color: var(--label-2);
+}
+.chart-key li { display: inline-flex; align-items: center; gap: 6px; }
+.k { flex: none; display: inline-block; }
+.k-dot   { width: 10px; height: 10px; border-radius: 50%; background: var(--label); }                                  /* a Final semester */
+.k-open  { width: 10px; height: 10px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 2px var(--progress); }  /* in progress */
+.k-ref   { width: 16px; height: 0; border-top: 1.5px solid var(--label-2); }                                         /* the overall-average line */
+.k-earned { width: 12px; height: 12px; border-radius: 3px; background: var(--good-fill); }
+.k-failed { width: 12px; height: 12px; border-radius: 3px; background: var(--bad-fill); }
+.k-prog   { width: 12px; height: 12px; border-radius: 3px;
+            background: repeating-linear-gradient(135deg, var(--solar-400) 0 2px, transparent 2px 5px), var(--progress-tint);
+            box-shadow: inset 0 0 0 1px var(--progress); }
+
+/* ── 2. PLOT AREA, AXIS AND GRIDLINES ─────────────────────────────────
+   .plot is the drawing area. The y-axis numbers hang into the 32 px
+   left margin; the semester names (.x-axis) sit underneath.          */
+.plot {
+  position: relative;
+  height: 190px;
+  margin: 10px 0 0 32px;                     /* 10 px headroom for a dot or label at the top; 32 px for axis numbers */
+}
+.plot.is-cols { margin-top: 26px; }          /* columns carry a number on their cap, so more headroom */
+.y-axis li {                                 /* one gridline + its number */
+  position: absolute; left: 0; right: 0;
+  bottom: calc((var(--v) - var(--y-min)) / (var(--y-max) - var(--y-min)) * 100%);
+  height: 0;
+  border-top: 1px solid var(--separator);    /* hairline, solid, recessive */
+}
+.y-axis span {
+  position: absolute; right: calc(100% + 8px); top: -.7em;
+  font-size: var(--t-caption);
+  line-height: 1.4;
+  letter-spacing: 0;
+  color: var(--label-2);
+  font-variant-numeric: tabular-nums; font-feature-settings: var(--nums);
+}
+
+.x-axis, .marks {                            /* both share the same columns, one per semester */
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+}
+.x-axis { margin: var(--s2) 0 0 32px; }
+.x-axis li {
+  padding-inline: 2px;
+  text-align: center;
+  font-size: var(--t-caption);
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--label-2);
+}
+.x-axis b { display: block; color: var(--label); font-weight: 600; }   /* "2025/26" on top, "autumn" under it */
+.marks { position: absolute; inset: 0; }
+.marks > li { position: relative; }          /* one column; the mark inside is placed by its value */
+
+/* ── 3. LINE CHART ─────────────────────────────────────────────────── */
+.line {                                      /* the SVG that draws the line under the dots */
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  overflow: visible;
+}
+.line polyline {
+  fill: none;
+  stroke: var(--label);
+  stroke-width: 2;
+  stroke-linejoin: round; stroke-linecap: round;
+  vector-effect: non-scaling-stroke;         /* 2 px however the box stretches */
+}
+.line polyline.is-prog { stroke: var(--progress); stroke-dasharray: 4 4; }   /* the step into the semester still in progress is dashed */
+
+.ref {                                       /* overall average: a thin solid line across the plot */
+  position: absolute; left: 0; right: 0;
+  bottom: calc((var(--v) - var(--y-min)) / (var(--y-max) - var(--y-min)) * 100%);
+  border-top: 1.5px solid var(--label-2);
+  pointer-events: none;
+}
+.ref span {                                  /* its label at the LEFT end, above the line (the newest dot is at the right end, so the label never sits on it) */
+  position: absolute; left: 0; bottom: 3px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--surface);                /* stays readable where the line crosses it */
+  font-size: var(--t-caption); font-weight: 600;
+  letter-spacing: 0;
+  color: var(--label-2);
+  white-space: nowrap;
+}
+
+.pt {                                        /* one dot. The focusable box is 28 px (easy to hit); the dot is 10 px */
+  position: absolute; left: 50%;
+  bottom: calc((var(--v) - var(--y-min)) / (var(--y-max) - var(--y-min)) * 100%);
+  width: 28px; height: 28px;
+  translate: -50% 50%;                       /* centre the box on the value */
+  display: grid; place-items: center;
+  border-radius: 50%;
+  cursor: default;
+}
+.pt::before {                                /* the dot itself, with a 2 px ring in the card colour */
+  content: "";
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--label);
+  box-shadow: 0 0 0 2px var(--surface);
+  transition: scale .18s var(--ease);
+}
+.pt.is-prog::before { background: var(--surface); box-shadow: inset 0 0 0 2px var(--progress), 0 0 0 2px var(--surface); }   /* hollow: not final yet */
+.pt:hover::before, .pt:focus-visible::before { scale: 1.3; }   /* the dot responds under the mouse and focus */
+.pt:focus-visible { outline-offset: 0; }
+
+/* ── 4. COLUMN CHART ───────────────────────────────────────────────────
+   Each column stacks a semester's credits from the baseline up:
+   earned (bottom) · failed · in progress (top). Leave out a part that
+   is 0. Columns are at most 24 px wide; the top part gets 4 px round
+   corners, the baseline stays square; a 2 px gap separates parts.
+   The number on the cap is the semester's credits taken in total.   */
+.col {                                       /* the focusable column: full height, so it's easy to hit */
+  position: absolute; inset: 0 0 0 50%;
+  width: 40px;
+  translate: -50% 0;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  gap: 2px;                                  /* the surface gap between parts */
+  border-radius: 8px;
+  cursor: default;
+}
+.col > i {                                   /* one part: height = its credits on the axis */
+  flex: none;
+  width: 24px;
+  height: calc(var(--c) / (var(--y-max) - var(--y-min)) * 100%);
+  min-height: 3px;
+}
+.col > i:first-of-type { border-radius: 4px 4px 0 0; }   /* rounded data end, square at the baseline */
+.col > .is-earned { background: var(--good-fill); }
+.col > .is-failed { background: var(--bad-fill); }
+.col > .is-prog   { background: repeating-linear-gradient(135deg, var(--solar-400) 0 2px, transparent 2px 5px), var(--progress-tint);
+                    box-shadow: inset 0 0 0 1px var(--progress); }
+.col-cap {                                   /* "27" above the column */
+  font-size: var(--t-caption); font-weight: 600;
+  letter-spacing: 0;
+  color: var(--label);
+  font-variant-numeric: tabular-nums; font-feature-settings: var(--nums);
+}
+.col:hover > i, .col:focus-visible > i { filter: brightness(1.08) saturate(1.1); }   /* the column responds under the mouse */
+.col:focus-visible { outline-offset: 2px; }
+
+/* ── 5. TOOLTIP ────────────────────────────────────────────────────────
+   Inside each .pt / .col: <span class="tip" role="tooltip">. Hidden
+   with display (not opacity), so a hidden tip never widens the page.
+   Value first and strongest, the semester under it. The first and
+   last columns anchor their tip to the inside edge, so it never runs
+   off the card.                                                       */
+.tip {
+  position: absolute; bottom: calc(100% + 8px); left: 50%;
+  z-index: 5;
+  display: none;
+  min-width: 150px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  translate: -50% 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--t-foot);
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-align: left;
+  color: var(--label-2);
+  white-space: nowrap;
+}
+.tip b { display: block; font-size: var(--t-body); font-weight: 650; color: var(--label); }
+.tip span { display: flex; align-items: center; gap: 6px; }
+.col .tip { bottom: auto; top: 0; translate: -50% calc(-100% - 8px); }   /* above the top of the column area */
+.marks > li:first-child .tip { left: 0; translate: 0 0; }
+.marks > li:last-child  .tip { left: auto; right: 0; translate: 0 0; }
+.marks > li:first-child .col .tip { translate: 0 calc(-100% - 8px); }
+.marks > li:last-child  .col .tip { translate: 0 calc(-100% - 8px); }
+.pt:hover .tip, .pt:focus-visible .tip,
+.col:hover .tip, .col:focus-visible .tip { display: block; }
+.chart.tips-off .tip { display: none !important; }   /* Escape pressed: hidden until the pointer or focus moves on */
+
+/* ── 6. TABLE VIEW ─────────────────────────────────────────────────── */
+.chart-table > summary { list-style: none; justify-self: start; }
+.chart-table > summary::-webkit-details-marker { display: none; }
+.chart-table[open] > summary .when-closed,
+.chart-table:not([open]) > summary .when-open { display: none; }   /* "Show as Table" ⇄ "Hide Table" */
+.table-wrap { margin-top: var(--s3); overflow-x: auto; }   /* a wide table scrolls by itself, never the page */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--t-sub);
+}
+.data-table th, .data-table td { padding: 8px 10px; border-bottom: 1px solid var(--separator); text-align: left; white-space: nowrap; }
+.data-table thead th { font-size: var(--t-foot); font-weight: 600; color: var(--label-2); }
+.data-table td.n, .data-table th.n { text-align: right; font-variant-numeric: tabular-nums; font-feature-settings: var(--nums); }   /* numbers line up on the right */
+.data-table tbody th { font-weight: 600; }
