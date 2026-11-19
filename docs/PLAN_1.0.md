@@ -85,7 +85,7 @@ CREATE SEMESTER
 | D-09 | Default credits setting (Settings → New Courses) | ✅ Decided (owner, 15 Nov 2026) | Whole numbers 1–10 only; anything else rejected with a message. No confirmation, no silent clamping. New accounts start at 3. Details: §3.2 |
 | D-12 | What "credits failed" means after a retake (GE-02) | ✅ Decided (owner, 15 Nov 2026) | Two views: "Failed this semester" (never changes) and "Still to pass" on the dashboard (shrinks when the student marks a failure "Passed later" or "Won't retake"). Details: §3.3 |
 | D-13 | Semester order and the current semester (GE-14) | ✅ Decided (owner, 15 Nov 2026) | Academic year + half ("2025/26/1"), sorted in academic order; the student picks the current semester; no semesters after it in 1.0. Details: §3.4 |
-| D-14 | Interface structure: three places instead of one dashboard | ✅ Decided (owner, 19 Nov 2026) | **Dashboard** (`dash.php`): the overall average (hero number, Final), credits earned and still to pass, the current semester's courses with in-row grade entry, the goal card. **Semesters** (`semesters.php`, new): Add Semester, the current semester, earlier semesters by academic year. **One semester** (`semester.php?id=`, new): that semester's own average, credits earned, failed this semester, its courses or totals, Passed Later / Won't Retake, Make Current. Phone tab bar: Dashboard · Semesters · Settings. Design: `baseuigpa`, `HANDOFF.md` (19 Nov). Migrated on a new branch from `ui-migration`, merged back into `ui-migration`, then `main`. **Open:** whether the charts, celebrations and Needs Attention are in 1.0 |
+| D-14 | Interface structure: three places instead of one dashboard | ✅ Decided (owner, 19 Nov 2026) | **Dashboard** (`dash.php`): the overall average (hero number, Final), credits earned and still to pass, the current semester's courses with in-row grade entry, the goal card. **Semesters** (`semesters.php`, new): Add Semester, the current semester, earlier semesters by academic year. **One semester** (`semester.php?id=`, new): that semester's own average, credits earned, failed this semester, its courses or totals, Passed Later / Won't Retake, Make Current. Phone tab bar: Dashboard · Semesters · Settings. Design: `baseuigpa`, `HANDOFF.md` (19 Nov). Migrated on a new branch from `ui-migration`, merged back into `ui-migration`, then `main`. The design's charts, celebrations and Needs Attention come **after 1.0** (owner, 19 Nov; `PLANS.md` PL-07) |
 
 *D-10 and D-11 are not used here: `HUNGARIAN_GRADING_AND_CREDITS.md` uses those names for D-04 and D-03.*
 
@@ -198,6 +198,7 @@ Neither view changes the average: failed courses are always left out (D-03).
 - Future semesters and planned courses (D-13).
 - Credit indexes (*kreditindex*, corrected credit indexes), pass/fail and signature-only grade types in subject-by-subject semesters.
 - Degree progress and a total-credits field (D-06; `PLANS.md` PL-06).
+- The design's charts, celebrations and Needs Attention (D-14; `PLANS.md` PL-07).
 - Hosting, CSRF, login limits, GDPR and backups: **GRADEIQ 1.1** (`GRADEIQ_1.1_LAUNCH_READY.md`).
 - Multiple programmes per student.
 
@@ -328,4 +329,4 @@ All data is synthetic.
 | 2026-11-15 | D-12 decided (credits failed: "Failed this semester" + "Still to pass", §3.3) and D-13 decided (semester order and current semester, §3.4). §2, §4 and step 2 updated to match | Owner (written in by Claude) |
 | 2026-11-15 | D-05 date set: 30 Nov 2026. D-06: no degree progress in 1.0 (T-10, T-12 removed; PL-06). D-07: yes, `gradeiq_test` used until hosting; step 2 ready to start. F-04/F-05 built in 1.0 after the Grade Engine. Step 7 records the peek sidebar. **All 1.0 decisions are now made** | Owner (written in by Claude) |
 | 2026-11-15 | Grade Engine first, most important to least (work order in `GRADEIQ_1.0_THESIS_READY.md`) | Owner (written in by Claude) |
-| 2026-11-19 | D-14: three-place interface (Dashboard, Semesters, One semester) from the updated design (`baseuigpa/HANDOFF.md`), migrated on a new branch off `ui-migration`. Scope of charts, celebrations and Needs Attention still open | Owner (written in by Claude) |
+| 2026-11-19 | D-14: three-place interface (Dashboard, Semesters, One semester) from the updated design (`baseuigpa/HANDOFF.md`), migrated on a new branch off `ui-migration`. Charts, celebrations and Needs Attention: after 1.0 (PL-07) | Owner (written in by Claude) |

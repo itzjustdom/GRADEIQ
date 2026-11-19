@@ -88,7 +88,7 @@ Everything else needed to finish the thesis version.
 | ID | Item | Where |
 |---|---|---|
 | TR-01 | Finish the design: Settings grading-scale section follows `SHOW_US_SCALE`; `pageshow` on Settings; test the account, password and scale forms; delete `gpa/videos/`; push `ui-migration` | Checklist A |
-| TR-12 | **Migrate the 19 Nov design (D-14)** on a new branch off `ui-migration`: new `dash.php` (overall standing + current semester), new `semesters.php` and `semester.php?id=`, the split CSS files and new `enhance.js`, phone tab bar Dashboard · Semesters · Settings. Grade Engine screens go straight into these pages. Charts, celebrations and Needs Attention: scope open | `baseuigpa/HANDOFF.md` |
+| TR-12 | **Migrate the 19 Nov design (D-14)** on a new branch off `ui-migration`: new `dash.php` (overall standing + current semester), new `semesters.php` and `semester.php?id=`, the split CSS files and new `enhance.js`, phone tab bar Dashboard · Semesters · Settings. Grade Engine screens go straight into these pages. Charts, celebrations and Needs Attention are left out (after 1.0, PL-07) | `baseuigpa/HANDOFF.md` |
 | TR-02 | Fix the confirmed bugs: F-09 (last semester can be deleted), F-18 (blank semester name), F-19 (blank subject name on edit), F-23 (emoji → "????", `utf8mb4`), S-14 (database errors shown to visitors) | Checklist H |
 | TR-03 | Retest the bugs the new design probably fixed: F-01, F-02, F-03, F-16, F-17, F-27 (Critical), F-28, F-29 (High), F-30, F-31, S-11 | Checklist H |
 | TR-04 | Help text: "GradeIQ 1.0 uses the Hungarian grading scale only, for now"; where to find the numbers in Neptun for totals semesters | Checklist H (S-11) |

@@ -12,6 +12,7 @@ Features planned for future versions. These are things GRADEIQ doesn't do yet, n
 | PL-04 | Undo and audit trail (soft delete) | Planned | 2026-11-08 |
 | PL-05 | Future semesters and planned courses | Planned | 2026-11-15 |
 | PL-06 | Degree progress (total-credits field) | Planned | 2026-11-15 |
+| PL-07 | Dashboard extras from the 19 Nov design: charts, celebrations, Needs Attention | Planned | 2026-11-19 |
 
 ---
 
@@ -116,3 +117,16 @@ The browser controls Back 3. If the user started in a new tab, there may be noth
 **Why later:** D-06 (`PLAN_1.0.md` §3) is "no" for 1.0: 1.0 shows semester averages and the overall average only.
 
 **What it needs:** a total-credits field on the account (national ranges: Bachelor's 180–240, Master's 60–120; `HUNGARIAN_GRADING_AND_CREDITS.md` N-C5), a progress bar, and the old tests T-10 and T-12 from `PLAN_1.0.md` §5.
+
+---
+
+## PL-07 — Dashboard extras: charts, celebrations, Needs Attention
+
+**What it adds** (all already designed in `baseuigpa`, `HANDOFF.md` of 19 Nov 2026):
+- **Two charts** on the Dashboard: "Average by semester" (dots joined by a line on the grade scale) and "Credits by semester" (stacked columns: earned · failed · in progress), each with a one-sentence summary, a key, tooltips and Show as Table. Shown only with 2+ finished semesters. Styles: `10c-charts.css`.
+- **Celebration card**, shown once after a semester finishes, a goal is met, or a semester is the student's best; Settings → This Device → Celebrations On/Off. Styles: `10a-overview.css` §5; script: `enhance.js` §11.
+- **Needs Attention**: a short list of things to act on (a course without a grade, a failure still to pass), left out when empty.
+
+**Why later:** the owner kept 1.0 to the Grade Engine and the three-place structure (D-14, 19 Nov 2026), with 30 Nov as the deadline.
+
+**What it needs:** the Grade Engine's numbers per semester (averages, credits earned and failed); a celebration flash type in `$_SESSION['flash']`; the server-written chart values described in `10c-charts.css`.
