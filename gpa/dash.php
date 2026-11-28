@@ -71,7 +71,9 @@ $hasGraded      = $overallEarned > 0;                                    // GE-0
 $curGPA     = calcGPA($curCourses, $gradingSystem);
 $curEarned  = creditsEarned($curCourses, $gradingSystem);
 $curTaken   = array_sum(array_column($curCourses, 'credits'));
-$curFailed  = $curTaken - $curEarned;
+$curProg    = creditsInProgress($curCourses);                     // GE-04 part 2: no grade yet (amber)
+// Only real failures. Before Not Yet this was taken − earned, which would count in-progress credits as failed.
+$curFailed  = array_sum(array_column(array_filter($curCourses, fn($c) => isFailed($c, $isHu)), 'credits'));
 
 // Goal for the current semester, from target_gpa (null = none saved yet), compared with the OVERALL average
 $targetGPA = null;
@@ -82,13 +84,17 @@ if ($currentSemId) {
     if ($row) $targetGPA = (float)$row['target'];
 }
 $hasGoal   = $targetGPA !== null;
-$goalMet   = $hasGoal && $hasGraded && $overallGPA >= $targetGPA;
-$rulerNow  = number_format($overallGPA, 2, '.', '');
+$goalMet   = $hasGoal && $hasGraded && round($overallGPA, 2) >= $targetGPA;
+$rulerNow  = $hasGraded ? number_format($overallGPA, 2, '.', '') : '';
 $rulerGoal = $hasGoal ? number_format($targetGPA, 2, '.', '') : '';
 
 $isNewAccount = empty($allCourses);   // no course anywhere yet: welcome + two ways to start
 
 // For the shared sidebar, tab bar and course rows
+// GE-05: values held by course_actions.php for "Are you sure?" (31–99 credits), shown once
+$creditCheck = $_SESSION['credit_check'] ?? null;
+unset($_SESSION['credit_check']);
+
 $navPage = 'dash';
 $navName = $name;
 ?>
@@ -241,7 +247,7 @@ $navName = $name;
           <div class="cur-sum">
             <dl class="summary-figs">
               <div class="sfig">
-                <dt>Semester average</dt>
+                <dt>Semester average<?php if ($curProg): ?> so far <span class="tag tag-progress">In progress</span><?php endif; ?></dt>
                 <?php if ($curEarned > 0): ?>
                 <dd class="fig"><?= number_format($curGPA, 2) ?></dd>
                 <?php else: ?>
@@ -250,10 +256,11 @@ $navName = $name;
               </div>
             </dl>
             <div>
-              <div class="cbar" role="img" aria-label="<?= (int)$curTaken ?> credits this semester: <?= (int)$curEarned ?> earned, <?= (int)$curFailed ?> failed"><?php if ($curEarned): ?><i class="is-earned" style="--n:<?= (int)$curEarned ?>"></i><?php endif; ?><?php if ($curFailed): ?><i class="is-failed" style="--n:<?= (int)$curFailed ?>"></i><?php endif; ?></div>
+              <div class="cbar" role="img" aria-label="<?= (int)$curTaken ?> credits this semester: <?= (int)$curEarned ?> earned, <?= (int)$curFailed ?> failed, <?= (int)$curProg ?> in progress"><?php if ($curEarned): ?><i class="is-earned" style="--n:<?= (int)$curEarned ?>"></i><?php endif; ?><?php if ($curFailed): ?><i class="is-failed" style="--n:<?= (int)$curFailed ?>"></i><?php endif; ?><?php if ($curProg): ?><i class="is-prog" style="--n:<?= (int)$curProg ?>"></i><?php endif; ?></div>
               <ul class="cbar-key" aria-hidden="true">
                 <li class="is-earned"><i class="fa-solid fa-circle-check"></i><b><?= (int)$curEarned ?></b> earned</li>
                 <?php if ($curFailed): ?><li class="is-failed"><i class="fa-solid fa-circle-xmark"></i><b><?= (int)$curFailed ?></b> failed</li><?php endif; ?>
+                <?php if ($curProg): ?><li class="is-prog"><i class="fa-regular fa-clock"></i><b><?= (int)$curProg ?></b> in progress</li><?php endif; ?>
               </ul>
             </div>
           </div>
@@ -265,10 +272,11 @@ $navName = $name;
             $listBack    = 'dash';
             $listEditId  = 0;
             $listShowAdd = true;
+            $listCheck   = $creditCheck;
             include __DIR__ . '/partials/course_list.php';
           ?>
         </div>
-        <p class="footnote"><span lang="hu">5 jeles · 4 jó · 3 közepes · 2 elégséges</span> · <span lang="hu">1 elégtelen</span> means failed: no credits, retake needed. Credits are whole numbers; most courses have 1 to 30.</p>
+        <p class="footnote"><span lang="hu">5 jeles · 4 jó · 3 közepes · 2 elégséges</span> · <span lang="hu">1 elégtelen</span> means failed: no credits, retake needed. Not Yet means in progress: left out of every number until it has a grade. Credits are whole numbers from 0 to 99; most courses have 1 to 30.</p>
       </section>
 
       <!-- Goal: the overall average aimed for by the end of the current semester -->

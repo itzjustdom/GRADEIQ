@@ -75,13 +75,13 @@ Created 2026-11-15 from `PLAN_1.0.md`, `TEST_FAILURES.md` and the current state 
 
 ## E. Subject flow (plan step 4)
 
-- [ ] 👥 Add a course with "Not Yet" (no grade)
-- [ ] 👥 In-progress rows: enter the grade later with the 5–1 buttons + Save
-- [ ] 👥 Edit row: "Not Yet" option to set a grade back
-- [ ] 👥 Status chips: Completed / Failed / In progress
-- [ ] 👥 Courses in progress never change a Final number
-- [ ] 👥 Course credits follow D-08 on add and edit (server checks, both Credits boxes, the footnote on `dash.php`); fixes F-20
-- [ ] 👥 Signature-only / 0-credit subjects can be entered without a 1–5 grade (D-08 dependency)
+- [x] 👥 Add a course with "Not Yet" (no grade) — done 20 Nov (GE-D14)
+- [x] 👥 In-progress rows: enter the grade later with the 5–1 buttons + Save — done 20 Nov (GE-D14)
+- [x] 👥 Edit row: "Not Yet" option to set a grade back (D-16) — done 20 Nov (GE-D14)
+- [x] 👥 Status chips: Completed / Failed / In progress — done 20 Nov (GE-D14)
+- [x] 👥 Courses in progress never change a Final number — done 20 Nov (GE-D14, P-134, P-135)
+- [x] 👥 Course credits follow D-08 on add and edit (server checks, both Credits boxes, the footnote on `dash.php`); fixes F-20 — done 20 Nov (GE-D12, P-128 – P-132)
+- [x] 👥 ~~Signature-only subjects can be entered without a 1–5 grade~~ Moved after 1.0 (`PLANS.md` PL-08, 20 Nov). Graded 0-credit subjects work (GE-05)
 
 ## F. Totals-only semesters (plan step 5)
 

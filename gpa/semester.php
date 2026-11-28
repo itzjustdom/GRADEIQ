@@ -58,13 +58,19 @@ $courses = $stmt->fetchAll();
 $semGPA    = calcGPA($courses, $gradingSystem);
 $semEarned = creditsEarned($courses, $gradingSystem);
 $semTaken  = array_sum(array_column($courses, 'credits'));
-$semFailed = $semTaken - $semEarned;
+$semProg   = creditsInProgress($courses);                                    // GE-04 part 2: no grade yet
+$semFailed = array_sum(array_column(array_filter($courses, fn($c) => isFailed($c, $isHu)), 'credits'));   // only real failures
+$semGradedCount = count(array_filter($courses, fn($c) => !isInProgress($c)));
 
 // Editing a course (?edit=): only one that belongs to this semester
 $editId = (int)($_GET['edit'] ?? 0);
 if ($editId && !in_array($editId, array_map('intval', array_column($courses, 'id')), true)) {
     $editId = 0;
 }
+
+// GE-05: values held by course_actions.php for "Are you sure?" (31–99 credits), shown once
+$creditCheck = $_SESSION['credit_check'] ?? null;
+unset($_SESSION['credit_check']);
 
 $openSemId = $semId;
 $navPage   = 'semester';
@@ -85,9 +91,9 @@ $navName   = $name;
         summary card       .summary-figs + .cbar                       css/10-grades.css §1, §3
         Courses            .list > .list-h + .row ×n + .add-row        css/10-grades.css §4–5
     nav.tabbar (partials/tabbar.php)  phones only
-  Not here yet (Grade Engine phases 3–4): courses in progress, totals,
-  Passed Later / Won't Retake, Edit Semester (year + half), Make Current,
-  the 31–99 credits check.
+  Not here yet (Grade Engine phase 4): totals, Passed Later / Won't Retake,
+  Edit Semester (year + half), Make Current. (Courses in progress: GE-04,
+  20 Nov 2026. The 31–99 credits check: GE-05, 20 Nov 2026.)
 -->
 <html lang="en">
 <head>
@@ -171,13 +177,13 @@ $navName   = $name;
         <h2 class="sr-only" id="sum-h">This semester in numbers</h2>
         <dl class="summary-figs">
           <div class="sfig">
-            <dt>Semester average</dt>
+            <dt>Semester average<?php if ($semProg): ?> so far <span class="tag tag-progress">In progress</span><?php endif; ?></dt>
             <?php if ($semEarned > 0): ?>
             <dd class="fig"><?= number_format($semGPA, 2) ?></dd>
             <?php else: ?>
             <dd class="fig"><span class="fig-empty">None yet</span></dd>
             <?php endif; ?>
-            <dd class="fig-note">From <?= count($courses) ?> graded <?= count($courses) === 1 ? 'course' : 'courses' ?>, failed ones left out</dd>
+            <dd class="fig-note">From <?= $semGradedCount ?> graded <?= $semGradedCount === 1 ? 'course' : 'courses' ?>, failed ones left out</dd>
           </div>
           <div class="sfig">
             <dt>Credits earned <span class="tag tag-final">Final</span></dt>
@@ -190,10 +196,11 @@ $navName   = $name;
             <dd class="fig-note">A record: it stays, even after a retake</dd>
           </div>
         </dl>
-        <div class="cbar" role="img" aria-label="<?= (int)$semTaken ?> credits: <?= (int)$semEarned ?> earned, <?= (int)$semFailed ?> failed"><?php if ($semEarned): ?><i class="is-earned" style="--n:<?= (int)$semEarned ?>"></i><?php endif; ?><?php if ($semFailed): ?><i class="is-failed" style="--n:<?= (int)$semFailed ?>"></i><?php endif; ?></div>
+        <div class="cbar" role="img" aria-label="<?= (int)$semTaken ?> credits: <?= (int)$semEarned ?> earned, <?= (int)$semFailed ?> failed, <?= (int)$semProg ?> in progress"><?php if ($semEarned): ?><i class="is-earned" style="--n:<?= (int)$semEarned ?>"></i><?php endif; ?><?php if ($semFailed): ?><i class="is-failed" style="--n:<?= (int)$semFailed ?>"></i><?php endif; ?><?php if ($semProg): ?><i class="is-prog" style="--n:<?= (int)$semProg ?>"></i><?php endif; ?></div>
         <ul class="cbar-key" aria-hidden="true">
           <li class="is-earned"><i class="fa-solid fa-circle-check"></i><b><?= (int)$semEarned ?></b> earned</li>
           <?php if ($semFailed): ?><li class="is-failed"><i class="fa-solid fa-circle-xmark"></i><b><?= (int)$semFailed ?></b> failed</li><?php endif; ?>
+          <?php if ($semProg): ?><li class="is-prog"><i class="fa-regular fa-clock"></i><b><?= (int)$semProg ?></b> in progress</li><?php endif; ?>
         </ul>
       </section>
       <?php endif; ?>
@@ -205,7 +212,7 @@ $navName   = $name;
           <div class="empty">
             <i class="fa-solid fa-book-open" aria-hidden="true"></i>
             <h3>Add your courses</h3>
-            <p>Name, credits and the grade you received.</p>
+            <p>Name and credits. Leave the grade on Not Yet until you have it.</p>
           </div>
           <?php endif; ?>
           <?php
@@ -215,10 +222,11 @@ $navName   = $name;
             $listBack    = 'semester';
             $listEditId  = $editId;
             $listShowAdd = true;
+            $listCheck   = $creditCheck;
             include __DIR__ . '/partials/course_list.php';
           ?>
         </div>
-        <p class="footnote"><span lang="hu">5 jeles · 4 jó · 3 közepes · 2 elégséges</span> · <span lang="hu">1 elégtelen</span> means failed: no credits, retake needed. Credits are whole numbers; most courses have 1 to 30.</p>
+        <p class="footnote"><span lang="hu">5 jeles · 4 jó · 3 közepes · 2 elégséges</span> · <span lang="hu">1 elégtelen</span> means failed: no credits, retake needed. Not Yet means in progress: left out of every number until it has a grade. Credits are whole numbers from 0 to 99; most courses have 1 to 30.</p>
       </section>
     </main>
   </div>

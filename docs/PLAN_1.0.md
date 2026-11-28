@@ -85,7 +85,9 @@ CREATE SEMESTER
 | D-09 | Default credits setting (Settings → New Courses) | ✅ Decided (owner, 15 Nov 2026) | Whole numbers 1–10 only; anything else rejected with a message. No confirmation, no silent clamping. New accounts start at 3. Details: §3.2 |
 | D-12 | What "credits failed" means after a retake (GE-02) | ✅ Decided (owner, 15 Nov 2026; retake link added 19 Nov 2026) | Two views: "Failed this semester" (never changes) and "Still to pass" on the dashboard. A failure leaves "Still to pass" when **a retake the student linked to it passes**, or when marked "Passed later" or "Won't retake". Details: §3.3 |
 | D-13 | Semester order and the current semester (GE-14) | ✅ Decided (owner, 15 Nov 2026) | Academic year + half ("2025/26/1"), sorted in academic order; the student picks the current semester; no semesters after it in 1.0. Details: §3.4 |
+| D-15 | Which average the goal is compared with | ✅ Decided (owner, 20 Nov 2026) | The **rounded** overall average, as shown on screen (2 decimals, half up): the goal is met when `round(overall, 2) ≥ goal`. Calculations along the way stay exact (GE-08). Matches how universities report averages (V1, "check your TVSZ") and never contradicts the screen |
 | D-14 | Interface structure: three places instead of one dashboard | ✅ Decided (owner, 19 Nov 2026) | **Dashboard** (`dash.php`): the overall average (hero number, Final), credits earned and still to pass, the current semester's courses with in-row grade entry, the goal card. **Semesters** (`semesters.php`, new): Add Semester, the current semester, earlier semesters by academic year. **One semester** (`semester.php?id=`, new): that semester's own average, credits earned, failed this semester, its courses or totals, Passed Later / Won't Retake, Make Current. Phone tab bar: Dashboard · Semesters · Settings. Design: `baseuigpa`, `HANDOFF.md` (19 Nov). Migrated on a new branch from `ui-migration`, merged back into `ui-migration`, then `main`. The design's charts, celebrations and Needs Attention come **after 1.0** (owner, 19 Nov; `PLANS.md` PL-07) |
+| D-16 | Can a graded course go back to "Not Yet"? (GE-04 part 2) | ✅ Decided (owner, 20 Nov 2026) | **Yes.** The edit row offers Not Yet next to 5–1, so a grade entered by mistake can be undone; the course then shows "In progress" and leaves every Final number |
 
 *D-10 and D-11 are not used here: `HUNGARIAN_GRADING_AND_CREDITS.md` uses those names for D-04 and D-03.*
 
@@ -110,7 +112,7 @@ The credit value entered on each subject: the real value from the student's curr
 - If every course is 0-credit, GRADEIQ shows "no graded credits yet" instead of dividing by 0.
 
 **Depends on (not built yet)**
-- Signature-only subjects have no 1–5 grade, but the dashboard currently requires one. Entering them needs the subject flow (step 4: status chips) and pass/fail credits (D-01).
+- Signature-only subjects have no 1–5 grade. **Decided 2026-11-20: not in 1.0** (`PLANS.md` PL-08). In 1.0 they are left out; being 0 credits, they change no average or credits earned. Graded 0-credit subjects work.
 - The "no graded credits yet" message is built in step 3 and gets its own test.
 
 Sources are owner-sourced; the exact document version and date still need citing for the thesis.
@@ -202,7 +204,7 @@ Message shown when rejected:
 - Undo and audit trail (PL-04), grade history (F-12) and session timeout (PL-01).
 - The US scale (hidden by D-04, kept for future scales).
 - Future semesters and planned courses (D-13).
-- Credit indexes (*kreditindex*, corrected credit indexes), pass/fail and signature-only grade types in subject-by-subject semesters.
+- Credit indexes (*kreditindex*, corrected credit indexes), pass/fail and signature-only grade types in subject-by-subject semesters (signature-only: `PLANS.md` PL-08).
 - Degree progress and a total-credits field (D-06; `PLANS.md` PL-06).
 - The design's charts, celebrations and Needs Attention (D-14; `PLANS.md` PL-07).
 - Hosting, CSRF, login limits, GDPR and backups: **GRADEIQ 1.1** (`GRADEIQ_1.1_LAUNCH_READY.md`).
@@ -230,6 +232,7 @@ The average follows the national weighted-average formula (Vhr. §57(3); `HUNGAR
 | Average needed on the remaining credits | (G × (D + N) − P) ÷ N. Above 5 means "not reachable this semester" |
 
 **Display rules**
+- Calculations keep exact values; rounding to 2 decimals happens only when a number is shown (GE-08). "Goal met" compares the rounded overall average with the goal (D-15).
 - "Needed" is shown as example whole grades, never as a grade like "4.77".
 - The possible range always says "if you pass everything" and shows credits earned next to it.
 - Overall averages are never calculated by averaging semester averages.
@@ -336,5 +339,11 @@ All data is synthetic.
 | 2026-11-15 | D-05 date set: 30 Nov 2026. D-06: no degree progress in 1.0 (T-10, T-12 removed; PL-06). D-07: yes, `gradeiq_test` used until hosting; step 2 ready to start. F-04/F-05 built in 1.0 after the Grade Engine. Step 7 records the peek sidebar. **All 1.0 decisions are now made** | Owner (written in by Claude) |
 | 2026-11-15 | Grade Engine first, most important to least (work order in `GRADEIQ_1.0_THESIS_READY.md`) | Owner (written in by Claude) |
 | 2026-11-19 | D-14: three-place interface (Dashboard, Semesters, One semester) from the updated design (`baseuigpa/HANDOFF.md`), migrated on a new branch off `ui-migration`. Charts, celebrations and Needs Attention: after 1.0 (PL-07) | Owner (written in by Claude) |
+| 2026-11-20 | GE-04 part 2 done: "Not Yet" = in progress, built by Claude at the owner's request for review next session (GE-D14) | Claude, at the owner's request |
+| 2026-11-20 | D-16 decided: a graded course can be set back to Not Yet | Owner (written in by Claude) |
+| 2026-11-20 | GE-06 done: 0-credit courses proved by 5 tests and a Chrome check (GE-D13); phase 2 complete | Claude, on the owner's approval |
+| 2026-11-20 | GE-05 done: D-08 credit rules built and checked in Chrome (GE-D12); F-20 resolved | Claude, on the owner's approval |
+| 2026-11-20 | Signature-only courses (*aláírás*) kept out of 1.0, planned as `PLANS.md` PL-08; §3.1 and §4 updated | Owner (written in by Claude) |
+| 2026-11-20 | D-15 decided: "goal met" compares the rounded (shown) overall average with the goal; calculations stay exact | Owner (written in by Claude) |
 | 2026-11-19 | D-12 extended: the student links a retake to the failed course ("Retaking a failed course?" in the add row, `retake_of`); a passing linked retake removes the failure from "Still to pass". §2, §3.3, §4 and step 2 updated. Not built yet | Owner (written in by Claude) |
 | 2026-11-19 | Status: the 19 Nov design migrated on `ui1.0` (TR-12 done); overall average and credits earned built (GE-01 done); F-18, F-19 resolved; F-09 fix written | Claude, at the owner's request |

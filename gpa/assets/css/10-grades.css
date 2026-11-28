@@ -294,6 +294,7 @@
   font-size: var(--t-sub);
 }
 .credit-check .edit-actions { margin-top: 2px; }
+.add-form > .credit-check { grid-column: 1 / -1; }   /* GradeIQ addition (GE-05): in the add row, the check takes a full line under the fields */
 
 /* ── 5. ADD-A-COURSE ROW ──────────────────────────────────────────────
    Always present at the end of the list, like "New Reminder".         */

@@ -73,8 +73,9 @@ All users use `gradeiq-test-NN@example.com` unless noted. Every record except su
 | | F-12 | No grade history | Confirmed | Medium |
 | | <span style="color:green">✅ **F-19**</span> | <span style="color:green">Editing a subject can save a blank name</span> | <span style="color:green">**Resolved 2026-11-19** (P-112)</span> | Low |
 | | <span style="color:green">✅ **F-18**</span> | <span style="color:green">Blank semester names accepted</span> | <span style="color:green">**Resolved 2026-11-19** (P-113)</span> | Low |
-| | F-20 | Credits above 10 accepted | Confirmed | Low |
+| | <span style="color:green">✅ **F-20**</span> | <span style="color:green">Credits above 10 accepted</span> | <span style="color:green">**Resolved 2026-11-20** (GE-05, replaced by D-08): above 99 refused; 31–99 only after "Are you sure?" (P-129 – P-132)</span> | Low |
 | | F-23 | Emoji saved as "????" | Confirmed | Low |
+| | F-35 | Credits typed as "3.0" or "1e1" pass the browser but are refused silently | Suspected (browser part checked, server part from the code) | Low |
 | | <span style="color:green">✅ **F-34**</span> | <span style="color:green">Saving a form leaves old pages in history: Back and resubmission repeat or undo saves (dashboard and Settings)</span> | <span style="color:green">**Resolved 2026-11-14** (one follow-up noted)</span> | High (provisional) |
 | **3 Core functionality** | F-27 | Dashboard unusable on phones | Confirmed | Critical |
 | | F-28 | Dashboard cut off on tablets | Confirmed | High |
@@ -215,12 +216,22 @@ Suspected causes and unverified items are listed after the confirmed failures.
 - **Reproduced:** Yes — semester 7 (spaces) and semester 24 (empty, via a real double-click).
 - **File/line:** [gpa/dash.php:21-25](../gpa/dash.php#L21-L25) (`?? 'New Semester'` only applies when the field is missing).
 
-### F-20 — Credits above 10 accepted
+### <span style="color:green">✅ F-20 — Credits above 10 accepted (RESOLVED)</span>
+<span style="color:green">**Resolved 2026-11-20** by GE-05. The rule changed to D-08: credits are whole numbers 0–99; 31–99 are saved only after "Are you sure?", which is bound to the number; anything else is refused on the server. Checked with curl and in Chrome as newbie (P-129 – P-132). Original report kept below.</span>
+
 - **Status:** Confirmed · **Severity:** Low · **Scenario:** S9 · **Account:** qa_user_10
 - **Steps:** Send Add Subject with 99 credits.
 - **Expected:** Limited to 10 (form `max="10"`; Settings clamps to 10). **Actual:** 99 saved (subject 23).
 - **Reproduced:** Once.
 - **File/line:** [gpa/dash.php:37](../gpa/dash.php#L37), [gpa/dash.php:59](../gpa/dash.php#L59) (lower bound only).
+
+### F-35 — Credits typed as "3.0" or "1e1" pass the browser but are refused silently
+- **Status:** Suspected · **Severity:** Low · **Found:** 2026-11-20, while recording GE-05 · **Account:** newbie
+- **Steps:** In a Credits box, type `3.0` (or `1e1`, which means 10) and save.
+- **Expected:** Saved as 3 (or 10): both are whole numbers, as D-08 asks. **Actual (expected from the code):** nothing saved, no message.
+- **Checked:** in Chrome, the Credits box accepts `3.0` and `1e1` and would send them as typed (`checkValidity()` true); `03` is sent as "03" and saved as 3. Not yet sent to the server.
+- **Cause:** `validCourseCredits()` in [gpa/bootstrap.php](../gpa/bootstrap.php) uses `ctype_digit()`, which only allows the digits 0–9, so "3.0" (dot) and "1e1" (letter) are refused.
+- **Suggested fix:** accept any value that is a whole number ("3.0" → 3, "1e1" → 10), with tests first. Owner to decide.
 
 ### F-23 — Emoji saved as "????"
 - **Status:** Confirmed · **Severity:** Low · **Scenario:** S15 · **Account:** qa_ügyfél_15

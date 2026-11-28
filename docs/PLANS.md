@@ -13,6 +13,7 @@ Features planned for future versions. These are things GRADEIQ doesn't do yet, n
 | PL-05 | Future semesters and planned courses | Planned | 2026-11-15 |
 | PL-06 | Degree progress (total-credits field) | Planned | 2026-11-15 |
 | PL-07 | Dashboard extras from the 19 Nov design: charts, celebrations, Needs Attention | Planned | 2026-11-19 |
+| PL-08 | Signature-only courses (*aláírás*): Signed / Not signed instead of a grade | Planned | 2026-11-20 |
 
 ---
 
@@ -130,3 +131,21 @@ The browser controls Back 3. If the user started in a new tab, there may be noth
 **Why later:** the owner kept 1.0 to the Grade Engine and the three-place structure (D-14, 19 Nov 2026), with 30 Nov as the deadline.
 
 **What it needs:** the Grade Engine's numbers per semester (averages, credits earned and failed); a celebration flash type in `$_SESSION['flash']`; the server-written chart values described in `10c-charts.css`.
+
+---
+
+## PL-08 — Signature-only courses (*aláírás*)
+
+**What it adds:** a course that has no 1–5 grade, only a signature (for example physical education), can be entered as **Signed** or **Not signed** instead of picking a grade.
+
+**Why later:** the owner kept it out of 1.0 (2026-11-20). In 1.0 the add and edit rows require a grade 1–5, and an empty grade is reserved for "Not Yet" (in progress). Signature-only courses are usually 0 credits, so leaving them out changes **no** average and **no** credits earned; only the course isn't listed. Graded 0-credit courses already work (GE-05).
+
+**Rules it follows:** signature-only subjects carry no grade (N-G5, found at TF, MATE, NYE); a credit is earned only when the requirement is met (N-G4). Never counted in any average. Credits earned only when signed.
+
+**What it needs:**
+- A small database column on `subjects`, e.g. `grade_type` ("graded" / "signature"), because an empty grade already means "in progress".
+- A "Signed" / "Not signed" option in the add and edit rows, next to 5-4-3-2-1.
+- Rows showing **Signed** or **Not signed** instead of a grade; "Not signed" counted like a failure in "Still to pass" (D-12).
+- `calcGPA` and `creditsEarned` skipping signature courses, plus tests.
+
+**Related:** D-08 (`PLAN_1.0.md` §3.1), research `HUNGARIAN_GRADING_AND_CREDITS.md` N-G5 and V9 (three-level and pass/fail results, also later).

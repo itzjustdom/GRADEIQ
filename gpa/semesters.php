@@ -39,11 +39,14 @@ foreach ($stmt->fetchAll() as $c) $bySem[(int)$c['semester_id']][] = $c;
 function semNumbers(array $courses, string $gs): array {
     $earned = creditsEarned($courses, $gs);
     $taken  = array_sum(array_column($courses, 'credits'));
+    // GE-04 part 2: only real failures (taken − earned would count courses in progress as failed)
+    $failed = array_sum(array_column(array_filter($courses, fn($c) => isFailed($c, $gs === 'hu_5')), 'credits'));
     return [
         'count'  => count($courses),
         'avg'    => calcGPA($courses, $gs),
         'earned' => $earned,
-        'failed' => $taken - $earned,
+        'failed' => $failed,
+        'prog'   => creditsInProgress($courses),
         'taken'  => $taken,
     ];
 }

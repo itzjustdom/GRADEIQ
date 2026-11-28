@@ -73,14 +73,37 @@ function percentToLetter(float $pct, string $system = 'us_4'): string {
     return 'F';
 }
 
-function calcGPA(array $subjects, string $gradingSystem): float {
+// GE-04 part 2 (20 Nov 2026): a course with no grade yet ("Not Yet") is IN PROGRESS.
+// Its grade is saved empty (NULL in the database, null in PHP). Without this check PHP
+// reads null as 0, so an in-progress course would look failed (0 ≤ 1).
+function isInProgress(array $s): bool {
+    return $s['grade_points'] === null;
+}
+
+// Credits of the courses still in progress (the amber part of the credits bar)
+function creditsInProgress(array $subjects): int {
+    $total = 0;
+    foreach ($subjects as $s) {
+        if (isInProgress($s)) $total += (int)$s['credits'];
+    }
+    return $total;
+}
+
+// The grade sent by the form means "Not Yet": empty, only spaces, or not sent at all.
+// Anything else ("0", "4.5", "4") is checked as a 1–5 grade by validHuGrade().
+function isNotYetGrade($raw): bool {
+    return trim((string)$raw) === '';
+}
+
+function calcGPA(array $subjects, string $gradingSystem): ?float {
     $totalPoints = 0; $totalCredits = 0;
     foreach ($subjects as $s) {
+        if (isInProgress($s)) continue;                       // GE-04: no grade yet, so not in the average
         if($gradingSystem === 'hu_5' && $s['grade_points'] <= 1) continue;
         $totalPoints  += $s['grade_points'] * $s['credits'];
         $totalCredits += $s['credits'];
     }
-    return $totalCredits > 0 ? round($totalPoints / $totalCredits, 2) : 0.0;
+    return $totalCredits > 0 ? $totalPoints / $totalCredits : null;
 }
 
 // Credits earned: credits of passed courses only (a failed course earns none, D-02).
@@ -88,10 +111,40 @@ function calcGPA(array $subjects, string $gradingSystem): float {
 function creditsEarned(array $subjects, string $gradingSystem): int {
     $earned = 0;
     foreach ($subjects as $s) {
+        if (isInProgress($s)) continue;                       // GE-04: no grade yet, no credits yet
         $passed = $gradingSystem === 'hu_5' ? $s['grade_points'] > 1 : $s['grade_points'] > 0;
         if ($passed) $earned += (int)$s['credits'];
     }
     return $earned;
+}
+
+// GE-04: a Hungarian grade must be exactly 1, 2, 3, 4 or 5, as typed in the form.
+// Gives back the whole number, or null for anything else (4.5, 7, 0, empty, text),
+// so a wrong grade is refused instead of being quietly changed.
+function validHuGrade($raw): ?int {
+    $raw = trim((string)$raw);
+    return in_array($raw, ['1', '2', '3', '4', '5'], true) ? (int)$raw : null;
+}
+
+// GE-05 (D-08): course credits are a whole number from 0 to 99.
+// Gives back the number, or null for anything else (2.5, -1, 100, empty, text).
+function validCourseCredits($raw): ?int {
+    $raw = trim((string)$raw);
+    if (!ctype_digit($raw)) return null;      // only the digits 0–9: no ".", no "-", not empty
+    $c = (int)$raw;
+    return $c <= 99 ? $c : null;              // 0–99 accepted; 100 and above refused (F-20)
+}
+
+// GE-05 (D-08): 31–99 credits are unusual (a thesis, an internship), so ask "Are you sure?".
+function creditsNeedConfirm(int $credits): bool {
+    return $credits >= 31;
+}
+
+// GE-05: the "Yes, N Credits" button sends N. The confirmation only counts when N is
+// exactly the credits being saved, so changing 43 to 44 and clicking "Yes, 43" asks again.
+function creditsConfirmed(int $credits, $confirmRaw): bool {
+    $raw = trim((string)$confirmRaw);
+    return ctype_digit($raw) && (int)$raw === $credits;
 }
 
 // Escape text for HTML (course and semester names, username). Shared by every page.
@@ -106,25 +159,30 @@ function huWord(int $g): string {
 
 // A failed course: 1 (elégtelen) on the Hungarian scale, F on the hidden US scale
 function isFailed(array $s, bool $isHu): bool {
+    if (isInProgress($s)) return false;                      // GE-04: no grade yet is not a fail
     return $isHu ? (int)$s['grade_points'] <= 1 : trim((string)$s['letter_grade']) === 'F';
 }
 
-// The grade field in the add and edit rows: 5–1 buttons (Hungarian) or a % box (old US accounts).
-// No "Not Yet" yet: an empty grade would be saved as a fail (Grade Engine phase 4, GE-04).
+// The grade field in the add and edit rows: Not Yet + 5–1 buttons (Hungarian) or a % box (old US accounts).
+// GE-04 part 2: "Not Yet" sends an empty grade (= in progress). It is selected when there is no
+// grade ($current null or ''), so a new course starts on Not Yet, as in the design.
 function gradeField(string $prefix, bool $isHu, $current = null): string {
     if (!$isHu) {
         $val = $current === null ? '' : h($current);
         return '<div class="field"><label for="' . $prefix . '-grade">Grade %</label>'
              . '<input class="input input-num" type="number" id="' . $prefix . '-grade" name="grade_pct" min="0" max="100" step="0.1" inputmode="decimal" value="' . $val . '" required></div>';
     }
-    $out = '<fieldset class="field"><legend class="field-label">Grade</legend><div class="seg">';
+    $noGrade = $current === null || trim((string)$current) === '';
+    $out = '<fieldset class="field"><legend class="field-label">Grade</legend><div class="seg">'
+         . '<input type="radio" name="grade_pct" id="' . $prefix . '-g0" value="" required' . ($noGrade ? ' checked' : '') . '>'
+         . '<label for="' . $prefix . '-g0" class="is-wide">Not Yet</label>';
     foreach ([5, 4, 3, 2, 1] as $g) {
         $id      = $prefix . '-g' . $g;
         $word    = huWord($g);
         $title   = $g === 1 ? $word . ': failed' : $word;
         $spoken  = $g === 1 ? $word . ', failed' : $word;
-        $req     = $g === 5 ? ' required' : '';
-        $checked = ($current !== null && (int)$current === $g) ? ' checked' : '';
+        $req     = '';                                    // "required" sits on Not Yet, the first button of the group
+        $checked = (!$noGrade && (int)$current === $g) ? ' checked' : '';
         $out .= '<input type="radio" name="grade_pct" id="' . $id . '" value="' . $g . '"' . $req . $checked . '>'
               . '<label for="' . $id . '" title="' . $title . '">' . $g . '<span class="sr-only"> ' . $spoken . '</span></label>';
     }
