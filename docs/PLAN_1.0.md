@@ -339,6 +339,7 @@ All data is synthetic.
 | 2026-11-15 | D-05 date set: 30 Nov 2026. D-06: no degree progress in 1.0 (T-10, T-12 removed; PL-06). D-07: yes, `gradeiq_test` used until hosting; step 2 ready to start. F-04/F-05 built in 1.0 after the Grade Engine. Step 7 records the peek sidebar. **All 1.0 decisions are now made** | Owner (written in by Claude) |
 | 2026-11-15 | Grade Engine first, most important to least (work order in `GRADEIQ_1.0_THESIS_READY.md`) | Owner (written in by Claude) |
 | 2026-11-19 | D-14: three-place interface (Dashboard, Semesters, One semester) from the updated design (`baseuigpa/HANDOFF.md`), migrated on a new branch off `ui-migration`. Charts, celebrations and Needs Attention: after 1.0 (PL-07) | Owner (written in by Claude) |
+| 2026-11-28 | Retest instead of assuming (TR-03 done, TR-D9): F-01, F-02, F-03, F-15, F-16, F-17, F-27 – F-32 resolved by the new design; F-09 fix tested; F-04, F-23, F-35 still open; S-11 confirmed | Claude, at the owner's request |
 | 2026-11-20 | GE-04 part 2 done: "Not Yet" = in progress, built by Claude at the owner's request for review next session (GE-D14) | Claude, at the owner's request |
 | 2026-11-20 | D-16 decided: a graded course can be set back to Not Yet | Owner (written in by Claude) |
 | 2026-11-20 | GE-06 done: 0-credit courses proved by 5 tests and a Chrome check (GE-D13); phase 2 complete | Claude, on the owner's approval |

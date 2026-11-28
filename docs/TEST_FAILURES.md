@@ -61,7 +61,7 @@ All users use `gradeiq-test-NN@example.com` unless noted. Every record except su
 | **1 Security & account access** | <span style="color:green">✅ **F-24**</span> | <span style="color:green">Password set in Settings with surrounding spaces locks the account</span> | <span style="color:green">**Resolved 2026-10-31**</span> | High |
 | | <span style="color:green">✅ **F-25**</span> | <span style="color:green">Session ID never changes; session cookie readable by scripts</span> | <span style="color:green">**Resolved 2026-11-04**</span> | Medium |
 | | <span style="color:green">✅ **F-10**</span> | <span style="color:green">A user can attach a subject to another user's semester</span> | <span style="color:green">**Resolved 2026-11-07**</span> | Medium |
-| | F-09 | Server accepts deleting the last semester, which the UI hides | **Fix written 2026-11-19** (`semester.php` counts semesters first); refusal not yet tested | Medium |
+| | <span style="color:green">✅ **F-09**</span> | <span style="color:green">Server accepts deleting the last semester, which the UI hides</span> | <span style="color:green">**Resolved 2026-11-28** (fix 19 Nov, `semester.php` counts semesters first; refusal tested, P-142)</span> | Medium |
 | | S-10 | No CSRF protection on any form | Suspected | — |
 | | S-13 | Disabled login-bypass code in `requireLogin` | **Not a failure — intentional** (owner decision, 2026-10-31) | — |
 | | S-14 | Database connection errors shown to visitors | Suspected (code) | Medium |
@@ -74,33 +74,35 @@ All users use `gradeiq-test-NN@example.com` unless noted. Every record except su
 | | <span style="color:green">✅ **F-19**</span> | <span style="color:green">Editing a subject can save a blank name</span> | <span style="color:green">**Resolved 2026-11-19** (P-112)</span> | Low |
 | | <span style="color:green">✅ **F-18**</span> | <span style="color:green">Blank semester names accepted</span> | <span style="color:green">**Resolved 2026-11-19** (P-113)</span> | Low |
 | | <span style="color:green">✅ **F-20**</span> | <span style="color:green">Credits above 10 accepted</span> | <span style="color:green">**Resolved 2026-11-20** (GE-05, replaced by D-08): above 99 refused; 31–99 only after "Are you sure?" (P-129 – P-132)</span> | Low |
-| | F-23 | Emoji saved as "????" | Confirmed | Low |
-| | F-35 | Credits typed as "3.0" or "1e1" pass the browser but are refused silently | Suspected (browser part checked, server part from the code) | Low |
+| | F-23 | Emoji saved as "????" | Confirmed; **reproduced again 2026-11-28** on the new pages | Low |
+| | F-35 | Credits typed as "3.0" or "1e1" pass the browser but are refused silently | **Confirmed 2026-11-28** (sent to the server: not saved) | Low |
 | | <span style="color:green">✅ **F-34**</span> | <span style="color:green">Saving a form leaves old pages in history: Back and resubmission repeat or undo saves (dashboard and Settings)</span> | <span style="color:green">**Resolved 2026-11-14** (one follow-up noted)</span> | High (provisional) |
-| **3 Core functionality** | F-27 | Dashboard unusable on phones | Confirmed | Critical |
-| | F-28 | Dashboard cut off on tablets | Confirmed | High |
-| | F-29 | Landing page: Login hidden; page can't scroll on phones | Confirmed | High |
+| **3 Core functionality** | <span style="color:green">✅ **F-27**</span> | <span style="color:green">Dashboard unusable on phones</span> | <span style="color:green">**Resolved 2026-11-28** by the new design (P-138)</span> | Critical |
+| | <span style="color:green">✅ **F-28**</span> | <span style="color:green">Dashboard cut off on tablets</span> | <span style="color:green">**Resolved 2026-11-28** by the new design (P-138)</span> | High |
+| | <span style="color:green">✅ **F-29**</span> | <span style="color:green">Landing page: Login hidden; page can't scroll on phones</span> | <span style="color:green">**Resolved 2026-11-28** by the new design (P-140)</span> | High |
 | | <span style="color:green">✅ **F-06**</span> | <span style="color:green">Username blank after registration</span> | <span style="color:green">**Resolved 2026-10-31**</span> | Medium |
 | | <span style="color:green">✅ **F-07**</span> | <span style="color:green">Username blank after login</span> | <span style="color:green">**Resolved 2026-10-31**</span> | Medium |
-| | F-30 | Guide: Login button cut off on phones | Confirmed | Medium |
-| | F-31 | Settings: Log Out unreachable on phones | Confirmed | Medium |
-| | F-01 | Guide "Get Started Free" → 404 | Confirmed | Medium |
-| | F-04 | Dead placeholder links (incl. "Forgot password?") | Confirmed | Low–Medium |
-| | F-05 | "Remember me" does nothing | Confirmed | Low |
+| | <span style="color:green">✅ **F-30**</span> | <span style="color:green">Guide: Login button cut off on phones</span> | <span style="color:green">**Resolved 2026-11-28** by the new design (P-140)</span> | Medium |
+| | <span style="color:green">✅ **F-31**</span> | <span style="color:green">Settings: Log Out unreachable on phones</span> | <span style="color:green">**Resolved 2026-11-28** by the new design (P-139)</span> | Medium |
+| | <span style="color:green">✅ **F-01**</span> | <span style="color:green">Guide "Get Started Free" → 404</span> | <span style="color:green">**Resolved 2026-11-28** by the new design (P-136)</span> | Medium |
+| | F-04 | Dead placeholder links (incl. "Forgot password?") | **Partly resolved 2026-11-28** (P-136, P-143): the old dead links are gone, but `creator.html` GitHub (`[GITHUB_URL]`) and Email (`[EMAIL_LINK]`) still lead nowhere (404). "Forgot password?" is no longer on the page; the feature itself is planned (PLAN §7) | Low–Medium |
+| | F-05 | "Remember me" does nothing | **Control removed 2026-11-28** (P-143): the new login page has no "Remember me" box, so nothing pretends to work; the feature itself is planned (PLAN §7) | Low |
 | | <span style="color:green">✅ **S-15**</span> | <span style="color:green">Inconsistent session key `user_name` vs `username`</span> | <span style="color:green">**Resolved 2026-10-31**</span> | Low |
 | | <span style="color:green">✅ **F-33**</span> | <span style="color:green">Logged-in user could return to the login page with Back</span> | <span style="color:green">**Resolved 2026-11-07**</span> | Low |
-| **4 Grades & GPA display** | F-15 | Hungarian failing grade styled as a top grade | Confirmed | Medium |
+| **4 Grades & GPA display** | <span style="color:green">✅ **F-15**</span> | <span style="color:green">Hungarian failing grade styled as a top grade</span> | <span style="color:green">**Resolved 2026-11-28** by the new design (P-137)</span> | Medium |
 | | F-13 | US reference table contradicts the saved grade | Confirmed | Medium |
 | | F-26 | Displayed percentage contradicts the letter | Confirmed | Low |
-| | F-16 | Hungarian saved labels differ from preview | Confirmed | Low |
-| | F-17 | Hungarian reference text broken ("Jeles — lent") | Confirmed | Low |
+| | <span style="color:green">✅ **F-16**</span> | <span style="color:green">Hungarian saved labels differ from preview</span> | <span style="color:green">**Resolved 2026-11-28** on screen (P-137); the unused `letter_grade` column still stores the old letters</span> | Low |
+| | <span style="color:green">✅ **F-17**</span> | <span style="color:green">Hungarian reference text broken ("Jeles — lent")</span> | <span style="color:green">**Resolved 2026-11-28**: the old reference table is gone (P-137)</span> | Low |
 | | S-12 | "Needed %" uses a straight-line conversion that contradicts the US scale | Suspected (code) | Medium |
-| **5 Layout & content** | F-32 | Login page: logo overlaps link bar on phones | Confirmed | Low |
-| | F-02 | Footer "About" → 404 | Confirmed | Low |
-| | F-03 | Creator page requests missing `shared.css` | Confirmed | Low |
-| | S-11 | Help text describes features the app lacks | Suspected | — |
+| **5 Layout & content** | <span style="color:green">✅ **F-32**</span> | <span style="color:green">Login page: logo overlaps link bar on phones</span> | <span style="color:green">**Resolved 2026-11-28** by the new design (P-141)</span> | Low |
+| | <span style="color:green">✅ **F-02**</span> | <span style="color:green">Footer "About" → 404</span> | <span style="color:green">**Resolved 2026-11-28** by the new design (P-136)</span> | Low |
+| | <span style="color:green">✅ **F-03**</span> | <span style="color:green">Creator page requests missing `shared.css`</span> | <span style="color:green">**Resolved 2026-11-28** by the new design (P-136)</span> | Low |
+| | S-11 | Help text describes features the app lacks | **Confirmed 2026-11-28** (code review): `guide.html`, `about.html` and `index.html` describe features not built yet (academic year + half, totals semesters, possible range, grades needed for a goal, Passed Later / Won't Retake) | Medium |
 
 Suspected causes and unverified items are listed after the confirmed failures.
+
+**Retest of 2026-11-28** (Chrome on Windows, `gradeiq_test`; widths measured in exact-width frames, not on real devices, see U-05): every finding the new design was expected to fix was tested again instead of assumed. F-01, F-02, F-03, F-15, F-16, F-17 and F-27 – F-32 are resolved; F-09's fix works; F-04 is only partly resolved; F-05's control is gone; F-23 and F-35 still happen; S-11 is confirmed. Passes: P-136 – P-143 in `docs/TEST_PASSED.md`. Older entries below keep the file names and line numbers from when they were found.
 
 **Fix order:** F-34 was resolved on 2026-11-14. The order of remaining work is set in `docs/PLAN_1.0.md`.
 
@@ -142,7 +144,9 @@ Suspected causes and unverified items are listed after the confirmed failures.
 - **Reproduced:** Once.
 - **File/line:** [gpa/dash.php:34-46](../gpa/dash.php#L34-L46) (no check that `semester_id` belongs to the user).
 
-### F-09 — Server accepts deleting the last semester; new subjects then disappear
+### <span style="color:green">✅ F-09 — Server accepts deleting the last semester; new subjects then disappear (RESOLVED)</span>
+<span style="color:green">**Resolved 2026-11-28.** Since 19 Nov, `semester.php` counts the student's semesters before deleting and refuses when only one is left. Tested as new account `qa_user_27` (P-142): the Delete Semester control is hidden with one semester; a delete request for it is refused (back to the semester page, semester still there); with two semesters the control shows and deleting one works. Original report kept below.</span>
+
 - **Status:** Confirmed · **Severity:** Medium · **Scenario:** S5 · **Account:** qa_user_05
 - **Steps:**
   1. With only one semester left (5), send a delete-semester request for it (the UI hides the × in this case).
@@ -226,7 +230,8 @@ Suspected causes and unverified items are listed after the confirmed failures.
 - **File/line:** [gpa/dash.php:37](../gpa/dash.php#L37), [gpa/dash.php:59](../gpa/dash.php#L59) (lower bound only).
 
 ### F-35 — Credits typed as "3.0" or "1e1" pass the browser but are refused silently
-- **Status:** Suspected · **Severity:** Low · **Found:** 2026-11-20, while recording GE-05 · **Account:** newbie
+- **Status:** Confirmed 2026-11-28 · **Severity:** Low · **Found:** 2026-11-20, while recording GE-05 · **Account:** newbie (browser part), qa_user_27 (server part)
+- **Reproduced 2026-11-28:** Add Course sent with credits `3.0` and `1e1` (grade 4) to semester 58: nothing saved, no message. Control: `03` saved as 3 credits. Test course deleted.
 - **Steps:** In a Credits box, type `3.0` (or `1e1`, which means 10) and save.
 - **Expected:** Saved as 3 (or 10): both are whole numbers, as D-08 asks. **Actual (expected from the code):** nothing saved, no message.
 - **Checked:** in Chrome, the Credits box accepts `3.0` and `1e1` and would send them as typed (`checkValidity()` true); `03` is sent as "03" and saved as 3. Not yet sent to the server.
@@ -237,7 +242,7 @@ Suspected causes and unverified items are listed after the confirmed failures.
 - **Status:** Confirmed · **Severity:** Low · **Scenario:** S15 · **Account:** qa_ügyfél_15
 - **Steps:** Add subject "QA 📚 Reading"; view the list and edit form.
 - **Expected:** Name kept. **Actual:** "QA ???? Reading" (subject 44). Accents and Chinese characters were kept.
-- **Reproduced:** Once.
+- **Reproduced:** Once; **again on 2026-11-28** on the new semester page (qa_user_27, semester 58): "QA27 📚 Reading" saved as "QA27 ???? Reading", while "árvíztűrő" was kept. Test courses deleted. The connection in `getDB()` ([gpa/bootstrap.php](../gpa/bootstrap.php)) still uses `charset=utf8`.
 - **File/line:** [gpa/config.example.php:15](../gpa/config.example.php#L15) — the connection uses `charset=utf8`, MariaDB's 3-byte character set, which can't store emoji; the tables are `utf8mb4`. Cause C-01, confirmed in the sanitized copy.
 
 ### <span style="color:green">✅ F-34 — Saving a form leaves old pages in history: Back and resubmission repeat or undo saves (RESOLVED)</span>
@@ -444,7 +449,7 @@ Which grading rules are correct is **unverified** (U-01). These failures are int
 | ID | Finding | Evidence | What would confirm it |
 |---|---|---|---|
 | S-10 | No CSRF protection on any form | No token fields in `dash.php` or `settings.php` forms | A page on another origin submitting a form to the app for a logged-in test user |
-| S-11 | Help text describes features the app lacks | `about.html`/`guide.html` mention percentage and letter-grade systems and grading weights; Settings offers only US 4.0 and Hungarian 5.0 | Owner decision on intended features |
+| S-11 | Help text describes features the app lacks | `about.html`/`guide.html` mention percentage and letter-grade systems and grading weights; Settings offers only US 4.0 and Hungarian 5.0 | **Confirmed 2026-11-28 (code review of the new pages):** the old claims are gone, but the new texts describe features not built yet. `guide.html`: picking academic year and half, Courses vs Totals, "What's still possible", whole grades that reach the goal, "Not reachable this semester", semester finishing on its own, Passed Later / Won't Retake. `about.html`: the possible range, example grades, totals semesters, a label on every number. `index.html`: the steps and the "Starting in a later year?" box. Fix: describe only what 1.0 does, or mark the rest "coming soon" |
 | S-12 | "Needed %" uses a straight-line conversion that contradicts the US scale | `neededGrade` turns needed points into a percentage with points × 25, capped at 0–100 ([gpa/config.example.php:98](../gpa/config.example.php#L98)), but the app's own scale isn't linear ([gpa/config.example.php:37-48](../gpa/config.example.php#L37-L48)). Arithmetic: needing 3.00 points would show "75%", which the same scale grades as C (2.0 points, line 44). Consistent with S6, where 3.76 needed points showed "approximately 94%" (3.76 × 25). The 100% cap explains the impossible-target message (U-02). | A browser test where the needed points come to about 3.0 |
 | S-13 | Disabled login-bypass code left in `requireLogin` | [gpa/config.example.php:102-106](../gpa/config.example.php#L102-L106): a `dev` URL parameter would set `user_id` 1 without a password. It is switched off because `false & isset(...)` is always false (`&` binds tighter than `&&`). If `false` were changed, anyone knowing the value could log in as user 1. | **Owner decision, 2026-10-31: intentional, not a failure.** The bypass is a deliberate developer shortcut and is switched off (`false &`) in both files. Note for later: remove or keep it disabled before any deployment outside the owner's machine. |
 | S-14 | Database connection errors shown to visitors | [gpa/config.example.php:21](../gpa/config.example.php#L21) prints `$e->getMessage()`, which can include the host and username | Stopping MariaDB and loading a page (not done) |

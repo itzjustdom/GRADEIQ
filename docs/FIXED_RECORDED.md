@@ -4,6 +4,39 @@ One entry per resolved failure, newest first. Failure IDs match `docs/TEST_FAILU
 
 ---
 
+## Retest of 2026-11-28 — findings fixed by the new design, and F-09
+
+| | |
+|---|---|
+| **Status** | ✅ Resolved: F-01, F-02, F-03, F-09, F-15, F-16, F-17, F-27, F-28, F-29, F-30, F-31, F-32. Chrome on Windows, `gradeiq_test`. |
+| **Date verified** | 2026-11-28 |
+| **Fixed by** | The 19 Nov design migration (`ui1.0`, TR-D8): new pages, stylesheets and course rows. F-09: the last-semester check in `semester.php` (19 Nov). Retested by Claude at the owner's request, instead of assuming the migration fixed them. |
+| **Original evidence** | `docs/TEST_FAILURES.md` (scenarios S4, S5 and the responsiveness check) |
+
+### What fixed each one
+| Finding | Cause before | Now |
+|---|---|---|
+| F-01, F-02 | Links to `signup.html` and `about2.html`, which don't exist | All links point to existing pages |
+| F-03 | `creator.html` requested `shared.css` | Every page loads only `assets/css/main.css` and `assets/enhance.js` |
+| F-15 | `str_contains($letter, 'a')` gave "Fail" the top-grade style | Rows style a 1 with `.grade.is-failed` and a "Failed" status in rose |
+| F-16, F-17 | Invented letters (A–D, "Fail (1)") and a broken reference table | Grades show the digit and the Hungarian word (`huWord()`); the reference table is gone |
+| F-27 – F-31 | No `@media` rules and `overflow: hidden` on the old stylesheets | Phone-first layouts; a tab bar on phones; a Menu with Log In on the public pages |
+| F-32 | The login page's link bar under the logo | The new login page has only the logo at the top |
+| F-09 | Delete Semester had no count check | `semester.php` deletes only when the student has more than one semester |
+
+### Verification — 2026-11-28
+P-136 – P-143 in `docs/TEST_PASSED.md`. Widths were tested in exact-width frames in desktop Chrome (375 × 667, 320 × 568, 667 × 375, 768 × 1024): no page scrolled sideways, and every button, link and field checked was inside the screen.
+
+### Not verified / left as it is
+- Real phones, tablets and other browsers (U-05).
+- F-16: the `letter_grade` column still stores the old letters ("A ", "B " … "Fail (1)"); nothing displays it.
+- Still open after the same retest: F-04 (creator placeholders), F-23 (emoji), F-35 ("3.0" credits), S-11 (help text describes features not built yet).
+
+### Test data left
+New account `qa_user_27` with semester 58 "Semester 1" (kept, as with other QA accounts). Semester 59 and courses 154–156 were created and deleted.
+
+---
+
 ## F-11 — Target GPA lost on logout
 
 | | |

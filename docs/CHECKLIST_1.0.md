@@ -107,25 +107,29 @@ Created 2026-11-15 from `PLAN_1.0.md`, `TEST_FAILURES.md` and the current state 
 
 Some may already be fixed by the new design: **retest before fixing**.
 
-- [ ] F-09 Server accepts deleting the last semester (handler needs a count check)
-- [ ] F-18 Blank semester names accepted (server side)
-- [ ] F-19 Editing a subject can save a blank name (server side)
-- [ ] F-23 Emoji saved as "????" (step 2)
-- [ ] S-14 Database connection errors shown to visitors (`getDB()` in `bootstrap.php` prints the error)
-- [ ] F-27 Dashboard unusable on phones — *likely fixed by migration, retest*
-- [ ] F-28 Dashboard cut off on tablets — *likely fixed, retest*
-- [ ] F-29 Landing page: Login hidden / no scroll on phones — *likely fixed, retest*
-- [ ] F-30 Guide: Login button cut off on phones — *likely fixed, retest*
-- [ ] F-31 Settings: Log Out unreachable on phones — *fixed once Settings is migrated, retest*
-- [ ] F-01 Guide "Get Started Free" leads to a missing page — *retest*
-- [ ] F-02 Footer "About" leads to a missing page — *retest*
-- [ ] F-03 Creator page requests a missing stylesheet — *likely fixed (`shared.css` gone), retest*
-- [ ] F-16 Hungarian labels differ between preview and reference — *dashboard now uses jeles … elégtelen, retest*
-- [ ] F-17 Hungarian reference text broken — *old reference table removed, retest*
-- [ ] S-11 Help text describes features the app lacks — check `guide.html` / `about.html` describe only 1.0
-- [ ] F-15, U-03 — retest after steps 3–4
-- [ ] Should fix if time: S-10 (CSRF tokens on forms), F-32 (login logo on phones — likely fixed)
-- [ ] Record every fix in `TEST_FAILURES.md`, `TEST_PASSED.md`, `FIXED_RECORDED.md`
+**Retested 2026-11-28** (P-136 – P-143): results below are tested, not assumed.
+
+- [x] F-09 Server accepts deleting the last semester — fixed 19 Nov, refusal tested 28 Nov (P-142)
+- [x] F-18 Blank semester names accepted — 19 Nov (P-113)
+- [x] F-19 Editing a subject can save a blank name — 19 Nov (P-112)
+- [ ] F-23 Emoji saved as "????" — **still happens** (retested 28 Nov); fix: `utf8mb4` in `getDB()`
+- [ ] S-14 Database connection errors shown to visitors (`getDB()` in `bootstrap.php` prints the error) — not tested: needs MySQL stopped
+- [x] F-27 Dashboard unusable on phones — resolved by the new design (P-138)
+- [x] F-28 Dashboard cut off on tablets — resolved (P-138)
+- [x] F-29 Landing page: Login hidden / no scroll on phones — resolved (P-140)
+- [x] F-30 Guide: Login button cut off on phones — resolved (P-140)
+- [x] F-31 Settings: Log Out unreachable on phones — resolved (P-139)
+- [x] F-01 Guide "Get Started Free" leads to a missing page — resolved (P-136)
+- [x] F-02 Footer "About" leads to a missing page — resolved (P-136)
+- [x] F-03 Creator page requests a missing stylesheet — resolved (P-136)
+- [x] F-16 Hungarian labels differ between preview and reference — resolved on screen (P-137)
+- [x] F-17 Hungarian reference text broken — resolved (P-137)
+- [ ] S-11 Help text describes features the app lacks — **confirmed 28 Nov**: Guide, About and the landing page describe features not built yet
+- [x] F-15 — resolved (P-137); U-03 answered by GE-01 (failed courses left out, D-03)
+- [ ] F-04 creator placeholders (`[GITHUB_URL]`, `[EMAIL_LINK]`) still lead nowhere; F-35 ("3.0" credits refused silently) confirmed 28 Nov
+- [ ] Should fix if time: S-10 (CSRF tokens on forms)
+- [x] F-32 (login logo on phones) — resolved (P-141)
+- [x] Record every fix in `TEST_FAILURES.md`, `TEST_PASSED.md`, `FIXED_RECORDED.md` — done for the 28 Nov retest
 
 ## I. Security and release checks
 

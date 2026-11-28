@@ -11,7 +11,7 @@ Created 2026-11-15. **Target: 30 November 2026** (D-05). **All 1.0 decisions are
 | List | Done | To do |
 |---|---|---|
 | Grade Engine (GE) | 13 | 9 (GE-12 part done; GE-16 started) |
-| Thesis-ready (TR) | 8 | 10 |
+| Thesis-ready (TR) | 9 | 9 |
 
 ---
 
@@ -97,8 +97,8 @@ Everything else needed to finish the thesis version.
 |---|---|---|
 | TR-01 | Finish the design: Settings grading-scale section follows `SHOW_US_SCALE`; `pageshow` on Settings; test the account, password and scale forms; delete `gpa/videos/`; push `ui-migration` | Checklist A |
 | ~~TR-12~~ | ~~Migrate the 19 Nov design (D-14)~~ ✅ Done 19 Nov on `ui1.0` (TR-D8). Grade Engine screens go straight into these pages from now on | `baseuigpa/HANDOFF.md` |
-| TR-02 | Fix the confirmed bugs: F-09 (last semester can be deleted), F-18 (blank semester name), F-19 (blank subject name on edit), F-23 (emoji → "????", `utf8mb4`), S-14 (database errors shown to visitors) | Checklist H |
-| TR-03 | Retest the bugs the new design probably fixed: F-01, F-02, F-03, F-16, F-17, F-27 (Critical), F-28, F-29 (High), F-30, F-31, S-11 | Checklist H |
+| TR-02 | Fix the confirmed bugs: ~~F-09~~, ~~F-18~~, ~~F-19~~ (done; F-09 tested 28 Nov), F-23 (emoji → "????", `utf8mb4`; still happens 28 Nov), S-14 (database errors shown to visitors), F-35 ("3.0" credits refused silently; confirmed 28 Nov), F-04 (creator placeholders) | Checklist H |
+| ~~TR-03~~ | ~~Retest the bugs the new design probably fixed~~ ✅ done 28 Nov (TR-D9): F-01, F-02, F-03, F-15, F-16, F-17, F-27 – F-32 resolved. **S-11 confirmed**: Guide, About and the landing page describe features not built yet (fix in TR-04) | Checklist H |
 | TR-04 | Help text: "GradeIQ 1.0 uses the Hungarian grading scale only, for now"; where to find the numbers in Neptun for totals semesters | Checklist H (S-11) |
 | TR-05 | Database: back up `gradeiq_test` before step 2; update `gradeiq_schema.sql` afterwards; `gradeiq` stays frozen | Step 2 |
 | TR-06 | Length limits on semester and course names | Step 4 |
@@ -118,4 +118,5 @@ Everything else needed to finish the thesis version.
 | TR-D5 | Settings in the new design: preview parts removed, real user data, real semesters in the sidebar, success and error messages, Log Out ends the session | 15 Nov 2026 |
 | TR-D6 | Peek-and-pin sidebar on dashboard and Settings (hover the toolbar button to peek, click to pin) | 15 Nov 2026 |
 | TR-D8 | **19 Nov design migrated (TR-12, D-14)** on branch `ui1.0`, by Claude at the owner's request: new CSS (split `10-grades`, `10a-overview`, `10b-semesters`, `10c-charts`; `99-preview` removed) and `enhance.js` with the **peek and pin re-applied**; public pages `index`, `about`, `guide`; new `settings.php` (This Device, scale as information unless `SHOW_US_SCALE`, Help, `pageshow`); new `dash.php` (overall standing, current semester, goal card); **new `semesters.php` and `semester.php?id=`**. Shared code: `partials/sidebar.php` (keeps the owner's Log Out button), `partials/tabbar.php`, `partials/course_list.php`, `course_actions.php`; `h()`, `huWord()`, `isFailed()`, `gradeField()`, `userSemesters()`, `currentSemesterId()` moved into `bootstrap.php`. Interim: current semester = newest; credits boxes 1–30 until GE-05. Fixed along the way: F-18, F-19 (blank names), F-09 (last semester; refusal not yet tested). Checked: `php -l` on all files, tests PASS, partials return 404 when opened directly, every form in Chrome (qa_user_25), phone width on all 4 pages, peek, console clean | 19 Nov 2026 |
+| TR-D9 | **Retest instead of assuming** (TR-03, at the owner's request): every finding the new design was expected to fix was tested again in Chrome. Resolved: F-01, F-02, F-03, F-15, F-16, F-17, F-27, F-28, F-29, F-30, F-31, F-32; F-09's fix works. Still open: F-04 (creator placeholders), F-23 (emoji), F-35 ("3.0" credits); S-11 confirmed. Widths in exact-width frames, not real devices. New QA account `qa_user_27`. P-136 – P-143; `FIXED_RECORDED.md` | 28 Nov 2026 |
 | TR-D7 | All 1.0 decisions made and recorded: D-03, D-05 (30 Nov), D-06 (no), D-07 (yes), D-08, D-09, D-12, D-13, F-04/F-05 (after GE) | 15 Nov 2026 |
