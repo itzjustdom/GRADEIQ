@@ -13,3 +13,5 @@ gpa/config.example.php
 
 # Local-only test account list for the gradeiq_test database
 docs/test-accounts.local.md
+
+.DS_Store
