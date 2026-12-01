@@ -15,3 +15,5 @@ gpa/config.example.php
 docs/test-accounts.local.md
 
 .DS_Store
+
+tdf.md
